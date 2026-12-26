@@ -1,0 +1,146 @@
+{
+  "name": "Agentic Lead Triage & Enrichment",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "webhook-lead-inbound",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Inbound Webhook Lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "lead-triage-v1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $input.item.json.body || $input.item.json;
+const email = lead.email || '';
+const domain = email.split('@')[1] || '';
+const score = domain.includes('gmail') || domain.includes('yahoo') ? 30 : 85;
+
+return {
+  json: {
+    ...lead,
+    companyDomain: domain,
+    leadScore: score,
+    tier: score >= 80 ? 'Tier 1 (Hot)' : 'Tier 2 (Standard)',
+    triagedAt: new Date().toISOString()
+  }
+};"
+      },
+      "name": "Lead Scoring & Enrichment Logic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.leadScore }}",
+              "operation": "largerEqual",
+              "value2": 80
+            }
+          ]
+        }
+      },
+      "name": "Filter Hot Leads",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [710, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://hooks.slack.com/services/T00/B00/XXXX",
+        "method": "POST",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "🔥 *Hot Lead Triaged!*
+*Name:* {{ $json.name }}
+*Email:* {{ $json.email }}
+*Company:* {{ $json.companyDomain }}
+*Score:* {{ $json.leadScore }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Slack Alert - Urgent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [940, 200]
+    },
+    {
+      "parameters": {
+        "url": "https://hooks.slack.com/services/T00/B00/YYYY",
+        "method": "POST",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "📋 Standard Lead Logged: {{ $json.email }} (Score: {{ $json.leadScore }})"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Slack Alert - Standard",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [940, 420]
+    }
+  },
+  "connections": {
+    "Inbound Webhook Lead": {
+      "main": [
+        [
+          {
+            "node": "Lead Scoring & Enrichment Logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ],
+    },
+    "Lead Scoring & Enrichment Logic": {
+      "main": [
+        [
+          {
+            "node": "Filter Hot Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ],
+    },
+    "Filter Hot Leads": {
+      "main": [
+        [
+          {
+            "node": "Slack Alert - Urgent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack Alert - Standard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

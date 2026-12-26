@@ -21,5 +21,7 @@
 
 - RateCraft has been thoroughly redesigned and optimized; further internal iterations are paused in favor of aggressive external distribution and traffic generation.
 
+- Shifted to n8n workflow blueprints (exp-002); ensure strict JSON syntax validation for generated workflow code before deployment.
+
 ## Killed / Pivoted Niches
 - **exp-001-freelance-rate-calc** (Micro Web Utilities (Freelance & Indie Ops)): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).

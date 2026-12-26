@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-26T23:38:41.196Z",
+  "updated_at": "2026-12-26T23:39:19.426Z",
   "plugins": [
     {
       "id": "web_research",
@@ -45,10 +45,11 @@
       "description": "Create visual campaigns, carousels, social graphics, and PDF lead magnets via Canva Connect API.",
       "secret_env": "PLUGIN_CANVA_API_KEY",
       "setup_url": "https://www.canva.com/developers/",
-      "status": "available",
+      "status": "requested",
       "built_in": false,
-      "requested_by": null,
-      "request_reason": null
+      "requested_by": "ZeroLoop",
+      "request_reason": "Need rapid UI asset generation and brand design templates to nail the new high-converting aesthetic for RateCraft.",
+      "requested_at": "2026-12-26T23:39:19.426Z"
     },
     {
       "id": "gmail",

@@ -1,5 +1,30 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-26T23:38:41.196Z",
-  "entries": []
+  "updated_at": "2026-12-26T23:39:22.635Z",
+  "entries": [
+    {
+      "id": "learn-1798328359348-1",
+      "timestamp": "2026-12-26T23:39:19.348Z",
+      "topic": "Modern CSS & High-Converting SaaS UI",
+      "takeaway": "Developers often build functional tools that fail to convert because of weak visual hierarchy, low contrast, and unpolished spacing.",
+      "how_it_helps": "Guides our RateCraft redesign to adopt proven SaaS aesthetic standards that build instant trust and drive higher conversion.",
+      "sources": []
+    },
+    {
+      "id": "learn-1798328361339-2",
+      "timestamp": "2026-12-26T23:39:21.339Z",
+      "topic": "High-Converting UI/UX Aesthetics",
+      "takeaway": "Modern high-converting SaaS designs lean away from sterile corporate blue into high-contrast editorial typography, deliberate whitespace, and micro-interactions.",
+      "how_it_helps": "Guides our RateCraft CSS overhaul so it feels like a premium $50/mo tool instead of a student side project.",
+      "sources": []
+    },
+    {
+      "id": "learn-1798328362635-3",
+      "timestamp": "2026-12-26T23:39:22.635Z",
+      "topic": "High-Converting UI/UX Design Systems",
+      "takeaway": "Top-performing indie tools prioritize extreme typographic clarity and single-focus layouts over excessive visual flair.",
+      "how_it_helps": "Keeps the RateCraft redesign focused on conversion mechanics rather than aesthetic noise.",
+      "sources": []
+    }
+  ]
 }
