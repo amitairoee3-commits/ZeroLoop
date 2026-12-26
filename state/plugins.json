@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-26T23:48:51.408Z",
+  "updated_at": "2026-12-26T23:48:58.622Z",
   "plugins": [
     {
       "id": "web_research",
@@ -33,7 +33,7 @@
       "description": "Search real YouTube tutorials, automation workflows, and competitor breakdowns via free YouTube Data API.",
       "secret_env": "PLUGIN_YOUTUBE_API_KEY",
       "setup_url": "https://console.cloud.google.com/apis/library/youtube.googleapis.com",
-      "status": "connected",
+      "status": "available",
       "built_in": false,
       "requested_by": null,
       "request_reason": null
