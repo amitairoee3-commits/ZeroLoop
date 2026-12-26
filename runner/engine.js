@@ -257,16 +257,20 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
     // Persist validated files inside jailed workspaces/<experimentId>/
     const writtenFiles = [];
     for (const file of files) {
-      const targetPath = resolveSafeWorkspacePath(repoRoot, experimentId, file.path);
+      const normalizedRelPath = String(file.path ?? '')
+        .replace(/\\/g, '/')
+        .replace(/^\.\//, '')
+        .replace(new RegExp(`^workspaces/${experimentId}/`), '');
+      const targetPath = resolveSafeWorkspacePath(repoRoot, experimentId, normalizedRelPath);
       const secretCheck = scanForSecrets(String(file.content ?? ''));
       if (!secretCheck.clean) {
-        console.warn(`[guardrails] Blocked writing ${file.path} due to detected secret: ${secretCheck.findings.join(', ')}`);
+        console.warn(`[guardrails] Blocked writing ${normalizedRelPath} due to detected secret: ${secretCheck.findings.join(', ')}`);
         continue;
       }
       await fs.mkdir(path.dirname(targetPath), { recursive: true });
       await fs.writeFile(targetPath, String(file.content ?? ''), 'utf8');
       writtenFiles.push({
-        path: `workspaces/${experimentId}/${file.path}`,
+        path: `workspaces/${experimentId}/${normalizedRelPath}`,
         summary: file.summary || '',
         size_bytes: Buffer.byteLength(String(file.content ?? ''), 'utf8'),
       });
