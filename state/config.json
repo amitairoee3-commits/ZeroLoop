@@ -7,11 +7,11 @@
   "max_daily_cycles": 96,
   "max_stalled_cycles": 5,
   "starting_capital_usd": 0,
-  "manual_directive": "",
+  "manual_directive": "Pause feature work and distribution. Research UI/UX best practices and modern CSS styling workflows to redesign RateCraft with a clean, high-converting aesthetic before proceeding.",
   "llm": {
     "provider_env": "LLM_PROVIDER",
     "default_provider": "gemini",
     "dry_run_default": true
   },
-  "updated_at": "2026-12-26T22:50:00.000Z"
+  "updated_at": "2026-12-26T23:26:56.368Z"
 }

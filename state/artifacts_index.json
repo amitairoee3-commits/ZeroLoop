@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T22:55:45.575Z",
+  "generated_at": "2026-12-26T23:27:32.014Z",
   "workspace_count": 1,
   "total_files": 8,
   "workspaces": [
@@ -8,17 +8,17 @@
       "experiment_id": "exp-001-freelance-rate-calc",
       "title": "RateCraft — Freelance Rate & Scope Quote Calculator",
       "niche": "Micro Web Utilities (Freelance & Indie Ops)",
-      "status": "active",
+      "status": "killed_pivoted",
       "entry_url": "workspaces/exp-001-freelance-rate-calc/index.html",
       "file_count": 8,
-      "total_bytes": 23430,
+      "total_bytes": 30752,
       "files": [
         {
           "name": "app.js",
           "path": "workspaces/exp-001-freelance-rate-calc/app.js",
           "type": "script",
           "size_bytes": 3874,
-          "updated_at": "2026-12-26T22:55:20.199Z",
+          "updated_at": "2026-12-26T23:26:51.187Z",
           "summary": "(() => {",
           "previewable": false
         },
@@ -27,7 +27,7 @@
           "path": "workspaces/exp-001-freelance-rate-calc/change_order_checklist.md",
           "type": "document",
           "size_bytes": 900,
-          "updated_at": "2026-12-26T22:55:20.199Z",
+          "updated_at": "2026-12-26T23:26:51.187Z",
           "summary": "Change-Order & Scope Protection Checklist",
           "previewable": false
         },
@@ -35,9 +35,9 @@
           "name": "index.html",
           "path": "workspaces/exp-001-freelance-rate-calc/index.html",
           "type": "web-app",
-          "size_bytes": 10603,
-          "updated_at": "2026-12-26T22:55:43.144Z",
-          "summary": "Calculate your exact hourly and project rates instantly. Ensure you cover taxes, expenses, and profit margins.",
+          "size_bytes": 17890,
+          "updated_at": "2026-12-26T23:27:30.182Z",
+          "summary": "Calculate your true freelance hourly rate, project minimums, and generate professional client-ready scope quotes instantly.",
           "previewable": true
         },
         {
@@ -45,7 +45,7 @@
           "path": "workspaces/exp-001-freelance-rate-calc/outreach_drafts.md",
           "type": "document",
           "size_bytes": 1118,
-          "updated_at": "2026-12-26T22:55:20.199Z",
+          "updated_at": "2026-12-26T23:26:51.187Z",
           "summary": "Value-First Distribution Drafts (NOT SENT)",
           "previewable": false
         },
@@ -54,7 +54,7 @@
           "path": "workspaces/exp-001-freelance-rate-calc/outreach/indie_hackers_post.md",
           "type": "document",
           "size_bytes": 769,
-          "updated_at": "2026-12-26T22:55:43.146Z",
+          "updated_at": "2026-12-26T23:26:51.187Z",
           "summary": "Title: How I launched RateCraft: A free freelance calculator with a $19 digital product upsell",
           "previewable": false
         },
@@ -63,7 +63,7 @@
           "path": "workspaces/exp-001-freelance-rate-calc/outreach/reddit_r_freelance.md",
           "type": "document",
           "size_bytes": 901,
-          "updated_at": "2026-12-26T22:55:43.145Z",
+          "updated_at": "2026-12-26T23:26:51.187Z",
           "summary": "Title: I built a free rate & scope calculator after watching too many freelancers undercharge due to hidden taxes and expenses.",
           "previewable": false
         },
@@ -71,9 +71,9 @@
           "name": "README.md",
           "path": "workspaces/exp-001-freelance-rate-calc/README.md",
           "type": "document",
-          "size_bytes": 747,
-          "updated_at": "2026-12-26T22:55:20.199Z",
-          "summary": "RateCraft — Freelance Rate & Scope Quote Calculator (Cycle 3)",
+          "size_bytes": 782,
+          "updated_at": "2026-12-26T23:27:30.182Z",
+          "summary": "RateCraft — Professional Freelance Rate & Quote Calculator",
           "previewable": false
         },
         {
@@ -81,7 +81,7 @@
           "path": "workspaces/exp-001-freelance-rate-calc/styles.css",
           "type": "stylesheet",
           "size_bytes": 4518,
-          "updated_at": "2026-12-26T22:55:20.199Z",
+          "updated_at": "2026-12-26T23:26:51.187Z",
           "summary": ":root {",
           "previewable": false
         }

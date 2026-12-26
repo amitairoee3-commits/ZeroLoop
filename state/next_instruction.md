@@ -1,1 +1,1 @@
-Execute the live distribution phase by posting the approved outreach assets to targeted communities (r/freelance, Indie Hackers) and monitor real-world traffic, click-through rates, and conversion metrics on the RateCraft tool.
+Stop all internal code changes and feature additions. Execute outbound distribution for RateCraft by posting to targeted communities (e.g., Reddit r/freelance, Indie Hackers, Twitter/X) to drive initial traffic and gather real user metrics.

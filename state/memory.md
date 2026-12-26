@@ -19,5 +19,7 @@
 
 - RateCraft tool and outreach assets are fully built and verified; focus must now shift entirely to live execution and tracking initial user traffic.
 
+- RateCraft has been thoroughly redesigned and optimized; further internal iterations are paused in favor of aggressive external distribution and traffic generation.
+
 ## Killed / Pivoted Niches
-- _(None yet.)_
+- **exp-001-freelance-rate-calc** (Micro Web Utilities (Freelance & Indie Ops)): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).
