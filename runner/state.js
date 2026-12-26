@@ -27,6 +27,7 @@ export const STATE_FILES = Object.freeze({
   approvalQueue: 'approval_queue.json',
   selfDialogue: 'self_dialogue.jsonl',
   artifactsIndex: 'artifacts_index.json',
+  chat: 'chat.jsonl',
 });
 
 export function createDefaultConfig() {
@@ -34,8 +35,9 @@ export function createDefaultConfig() {
     schema_version: 1,
     project_name: 'ZeroLoop',
     paused: false,
-    cycle_interval_hours: 4,
-    max_daily_cycles: 6,
+    cycle_interval_minutes: 15,
+    cycle_interval_hours: 0.25,
+    max_daily_cycles: 96,
     max_stalled_cycles: 5,
     starting_capital_usd: 0,
     manual_directive: '',
@@ -182,6 +184,7 @@ export async function initStateIfMissing(repoRoot) {
     [STATE_FILES.memory, createDefaultMemory()],
     [STATE_FILES.nextInstruction, createDefaultNextInstruction()],
     [STATE_FILES.selfDialogue, ''],
+    [STATE_FILES.chat, ''],
   ];
 
   for (const [filename, value] of textSeeds) {
@@ -240,6 +243,22 @@ export async function appendDialogueEntry(repoRoot, entry) {
   const target = path.join(repoRoot, 'state', STATE_FILES.selfDialogue);
   await fs.mkdir(path.dirname(target), { recursive: true });
   await fs.appendFile(target, `${JSON.stringify(entry)}\n`, 'utf8');
+}
+
+export async function loadChatMessages(repoRoot) {
+  const target = path.join(repoRoot, 'state', STATE_FILES.chat);
+  const raw = await readTextSafe(target, '');
+  return raw
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => JSON.parse(line));
+}
+
+export async function appendChatMessage(repoRoot, message) {
+  const target = path.join(repoRoot, 'state', STATE_FILES.chat);
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  await fs.appendFile(target, `${JSON.stringify(message)}\n`, 'utf8');
 }
 
 async function listFilesRecursive(dirPath, rootDir) {

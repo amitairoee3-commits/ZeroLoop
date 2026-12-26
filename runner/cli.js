@@ -17,6 +17,7 @@
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { processPendingChat } from './chat.js';
 import { runCycle } from './engine.js';
 import {
   commitApprovedSpend,
@@ -61,6 +62,38 @@ async function main() {
   const stateDir = path.join(repoRoot, 'state');
 
   switch (command) {
+    case 'reply-chat': {
+      const dryRun = flags['dry-run'] ? true : undefined;
+      const res = await processPendingChat({ repoRoot, env: process.env, dryRun });
+      console.log(`[zeroloop] chat status=${res.status} replied=${res.replied_count} trigger_cycle=${res.trigger_cycle_now}`);
+      if (res.trigger_cycle_now && !flags['no-cycle']) {
+        await runCycle({ repoRoot, env: process.env, dryRun, force: Boolean(flags.force) });
+      }
+      break;
+    }
+
+    case 'heartbeat': {
+      const dryRun = flags['dry-run'] ? true : undefined;
+      const chatRes = await processPendingChat({ repoRoot, env: process.env, dryRun });
+      if (chatRes.status === 'quota_limited') {
+        process.exit(0);
+      }
+      if (flags['chat-only'] && !chatRes.trigger_cycle_now) {
+        break;
+      }
+      const result = await runCycle({
+        repoRoot,
+        env: process.env,
+        dryRun,
+        force: Boolean(flags.force),
+      });
+      if (result.status === 'quota_limited') {
+        console.log('[zeroloop] Exiting 0 so cron waits cleanly until quota resets.');
+        process.exit(0);
+      }
+      break;
+    }
+
     case 'run-once': {
       const dryRun = flags['dry-run'] ? true : undefined;
       const result = await runCycle({
@@ -81,14 +114,16 @@ async function main() {
       const minutes = Number(
         flags['interval-minutes'] ||
           process.env.LOOP_INTERVAL_MINUTES ||
-          (state.config.cycle_interval_hours || 4) * 60
+          state.config.cycle_interval_minutes ||
+          15
       );
       const intervalMs = Math.max(1, minutes) * 60_000;
-      console.log(`[zeroloop] Starting local loop (every ${minutes} min). Press Ctrl+C to stop.`);
+      console.log(`[zeroloop] Starting continuous loop (every ${minutes} min). Press Ctrl+C to stop.`);
       while (true) {
+        await processPendingChat({ repoRoot, env: process.env, dryRun: flags['dry-run'] ? true : undefined });
         const res = await runCycle({ repoRoot, env: process.env, dryRun: flags['dry-run'] ? true : undefined });
         if (res.status === 'paused') {
-          console.log('[zeroloop] Engine is paused. Checking again next interval.');
+          console.log('[zeroloop] Engine is paused. Listening for chat messages.');
         }
         await sleep(intervalMs);
       }

@@ -2,8 +2,9 @@
   "schema_version": 1,
   "project_name": "ZeroLoop",
   "paused": false,
-  "cycle_interval_hours": 4,
-  "max_daily_cycles": 6,
+  "cycle_interval_minutes": 15,
+  "cycle_interval_hours": 0.25,
+  "max_daily_cycles": 96,
   "max_stalled_cycles": 5,
   "starting_capital_usd": 0,
   "manual_directive": "",
@@ -12,5 +13,5 @@
     "default_provider": "gemini",
     "dry_run_default": true
   },
-  "updated_at": "2026-12-26T22:25:39.557Z"
+  "updated_at": "2026-12-26T22:50:00.000Z"
 }

@@ -1,12 +1,28 @@
-name: ZeroLoop Autonomous Heartbeat
+name: ZeroLoop Alive Heartbeat
 
 on:
+  # Runs continuously every 15 minutes (feels alive 24/7 on free tier).
   schedule:
-    # Default: every 4 hours (6 cycles/day) — stays well inside GitHub Actions free tier.
-    # To slow down or speed up, edit this cron expression and state/config.json -> max_daily_cycles.
-    - cron: '0 */4 * * *'
+    - cron: '*/15 * * * *'
+
+  # Wakes up almost immediately whenever you send a chat message from your phone.
+  push:
+    branches:
+      - main
+    paths:
+      - 'state/chat.jsonl'
+
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'auto (reply + cycle), chat (reply only), or cycle (work only)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - 'auto'
+          - 'chat'
+          - 'cycle'
       dry_run:
         description: 'Run in deterministic DRY_RUN mode (no API key needed)'
         required: false
@@ -30,7 +46,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: zeroloop-heartbeat
+  group: zeroloop-alive
   cancel-in-progress: false
 
 jobs:
@@ -41,26 +57,37 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: main
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Check kill switch (state/config.json -> paused)
-        id: killswitch
+      - name: Check kill switch & unanswered chat
+        id: check
         run: |
-          PAUSED=$(node -e "const fs=require('fs'); try { const c=JSON.parse(fs.readFileSync('state/config.json','utf8')); console.log(c.paused===true?'true':'false'); } catch { console.log('false'); }")
-          echo "paused=$PAUSED" >> "$GITHUB_OUTPUT"
-          echo "Kill switch paused=$PAUSED"
+          node -e "
+            const fs = require('fs');
+            let paused = false;
+            try { paused = JSON.parse(fs.readFileSync('state/config.json','utf8')).paused === true; } catch {}
+            let pending = 0;
+            try {
+              const lines = fs.readFileSync('state/chat.jsonl','utf8').split('\n').map(s=>s.trim()).filter(Boolean).map(JSON.parse);
+              const replied = new Set(lines.filter(m=>m.role==='assistant' && m.in_reply_to).map(m=>m.in_reply_to));
+              pending = lines.filter(m=>m.role==='user' && m.id && !replied.has(m.id)).length;
+            } catch {}
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'paused=' + paused + '\n');
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'pending_chat=' + pending + '\n');
+            console.log('paused=' + paused + ' pending_chat=' + pending);
+          "
 
       - name: Verify $0 financial ledger invariant
-        if: steps.killswitch.outputs.paused != 'true'
+        if: steps.check.outputs.paused != 'true' || steps.check.outputs.pending_chat != '0'
         run: node runner/cli.js verify-ledger
 
-      - name: Run ZeroLoop heartbeat cycle
-        if: steps.killswitch.outputs.paused != 'true'
+      - name: Run ZeroLoop (instant chat reply + continuous cycle)
+        if: steps.check.outputs.paused != 'true' || steps.check.outputs.pending_chat != '0'
         env:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run || (secrets.LLM_API_KEY == '' && 'true' || 'false') }}
           LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
@@ -70,30 +97,43 @@ jobs:
           LLM_MAX_RETRIES: '4'
           LLM_BASE_BACKOFF_MS: '2000'
         run: |
+          EVENT="${{ github.event_name }}"
+          MODE="${{ github.event.inputs.mode || 'auto' }}"
           FORCE_FLAG=""
           if [ "${{ github.event.inputs.force }}" = "true" ]; then
             FORCE_FLAG="--force"
           fi
-          node runner/cli.js run-once $FORCE_FLAG
+
+          if [ "$EVENT" = "push" ] || [ "$MODE" = "chat" ]; then
+            if [ "${{ steps.check.outputs.pending_chat }}" != "0" ]; then
+              node runner/cli.js heartbeat --chat-only $FORCE_FLAG
+            else
+              echo "No unanswered user chat messages."
+            fi
+          elif [ "$MODE" = "cycle" ]; then
+            node runner/cli.js run-once $FORCE_FLAG
+          else
+            node runner/cli.js heartbeat $FORCE_FLAG
+          fi
 
       - name: Commit updated state and workspaces
-        if: steps.killswitch.outputs.paused != 'true'
         run: |
           git config user.name "zeroloop-bot[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add state/ workspaces/
           if git diff --cached --quiet; then
-            echo "No state or workspace changes to commit."
+            echo "No changes to commit."
           else
             CYCLE=$(node -e "console.log(JSON.parse(require('fs').readFileSync('state/metrics.json','utf8')).total_cycles || 0)")
-            git commit -m "chore(zeroloop): heartbeat cycle #${CYCLE} [skip ci]"
-            git push
+            git commit -m "chore(zeroloop): heartbeat #${CYCLE} [skip ci]"
+            git pull --rebase origin main
+            git push origin main
           fi
 
-      - name: Build static control dashboard
+      - name: Build minimal chat UI
         run: npm run build
 
-      - name: Upload dashboard artifact for GitHub Pages
+      - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -105,6 +145,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy dashboard to GitHub Pages
+      - name: Deploy chat UI to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

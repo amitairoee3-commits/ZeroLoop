@@ -3,371 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="ZeroLoop — Mobile-first control dashboard for a $0.00 self-prompting autonomous venture engine." />
-  <meta name="theme-color" content="#090b0f" />
-  <title>ZeroLoop — Control Dashboard</title>
+  <meta name="description" content="ZeroLoop — Chat directly with your always-on $0 autonomous venture engine." />
+  <meta name="theme-color" content="#0a0c10" />
+  <title>ZeroLoop</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232dd4a0'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='700' font-size='14' fill='%23052017'%3E0L%3C/text%3E%3C/svg%3E" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="shell">
-    <!-- Desktop Sidebar -->
-    <aside class="sidebar" aria-label="Primary Navigation">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">0L</div>
-        <div class="brand-text">
-          <span class="brand-title">ZeroLoop</span>
-          <span class="brand-sub">$0 Venture Engine</span>
+  <div class="app">
+    <header class="topbar">
+      <div class="identity">
+        <span class="live-dot" id="status-dot" aria-hidden="true"></span>
+        <div class="identity-text">
+          <h1>ZeroLoop</h1>
+          <p id="status-subtitle">Connecting…</p>
         </div>
       </div>
 
-      <nav class="nav-list" role="tablist">
-        <button class="nav-item active" data-tab="feed" role="tab" aria-selected="true" id="nav-feed">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <span>Self-Talk Feed</span>
-        </button>
-        <button class="nav-item" data-tab="wallet" role="tab" aria-selected="false" id="nav-wallet">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M16 14h2"/></svg>
-          <span>Wallet &amp; Pivots</span>
-        </button>
-        <button class="nav-item" data-tab="artifacts" role="tab" aria-selected="false" id="nav-artifacts">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
-          <span>Artifacts</span>
-        </button>
-        <button class="nav-item" data-tab="control" role="tab" aria-selected="false" id="nav-control">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span>Approvals &amp; Kill</span>
-          <span class="nav-badge" id="pending-badge" hidden>0</span>
-        </button>
-      </nav>
+      <button class="icon-btn" id="btn-settings" aria-label="Chat settings">
+        <span class="dot-alert" id="connect-dot" hidden></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+    </header>
 
-      <div class="sidebar-footer">
-        <div class="status-row">
-          <span class="status-dot" id="sidebar-status-dot"></span>
-          <span id="sidebar-status-label">Loading state…</span>
-        </div>
-        <div class="mini-kpi">
-          <span>Unlocked</span>
-          <strong id="sidebar-unlocked">$0.00</strong>
-        </div>
-        <div class="mini-kpi">
-          <span>Cycles</span>
-          <strong id="sidebar-cycles">0</strong>
-        </div>
-      </div>
-    </aside>
+    <main class="messages" id="messages" aria-live="polite"></main>
 
-    <!-- Main Workspace -->
-    <div class="main-wrap">
-      <header class="topbar">
-        <div class="topbar-left">
-          <h1 id="page-title">Self-Talk Feed</h1>
-          <p id="page-subtitle" class="subtitle">Live Strategist → Builder → Critic dialogue</p>
-        </div>
-        <div class="topbar-right">
-          <button class="chip-btn" id="btn-refresh" title="Reload state files">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            <span>Refresh</span>
+    <footer class="composer-wrap">
+      <div class="mode-bar">
+        <div class="mode-switch" role="tablist" aria-label="Chat mode">
+          <button type="button" class="mode-btn active" id="mode-ask" data-mode="ask" role="tab" aria-selected="true">
+            Ask
           </button>
-          <button class="status-pill" id="header-kill-pill" title="Toggle Pause / Resume">
-            <span class="dot"></span>
-            <span id="header-kill-text">ACTIVE</span>
+          <button type="button" class="mode-btn" id="mode-order" data-mode="order" role="tab" aria-selected="false">
+            Order / Idea
           </button>
         </div>
-      </header>
-
-      <div id="sync-banner" class="sync-banner" hidden>
-        <div>
-          <strong>Unsynced local changes queued.</strong>
-          <span id="sync-banner-count">0 pending edit(s).</span>
-        </div>
-        <div class="sync-banner-actions">
-          <button class="btn-small btn-primary" id="btn-open-sync">Export / Commit</button>
-          <button class="btn-small btn-ghost" id="btn-discard-local">Discard</button>
-        </div>
+        <span class="mode-hint" id="mode-hint">Ask about what he's working on</span>
       </div>
 
-      <main class="content" id="main-content">
-        <div id="error-banner" class="alert-error" role="alert" hidden></div>
-
-        <!-- TAB 1: SELF-TALK FEED -->
-        <section id="view-feed" class="view active" aria-labelledby="nav-feed">
-          <div class="panel handoff-card">
-            <div class="panel-head">
-              <h2>Next Wake-Up Prompt</h2>
-              <span class="mono-tag">state/next_instruction.md</span>
-            </div>
-            <pre id="next-instruction-text" class="handoff-pre">Loading handoff instruction…</pre>
-          </div>
-
-          <div class="section-header">
-            <h2>Cycle Timeline</h2>
-            <span class="muted-text" id="dialogue-count-label">0 cycles logged</span>
-          </div>
-
-          <div id="dialogue-feed" class="timeline"></div>
-        </section>
-
-        <!-- TAB 2: WALLET & PIVOT BOARD -->
-        <section id="view-wallet" class="view" aria-labelledby="nav-wallet">
-          <div class="kpi-grid">
-            <div class="kpi-card">
-              <span class="kpi-label">Starting Capital</span>
-              <strong class="kpi-value" id="kpi-starting">$0.00</strong>
-              <span class="kpi-foot">Hardcoded invariant</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Verified Revenue</span>
-              <strong class="kpi-value accent" id="kpi-revenue">$0.00</strong>
-              <span class="kpi-foot">Human / webhook only</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Spent / Pending</span>
-              <strong class="kpi-value" id="kpi-spent">$0.00</strong>
-              <span class="kpi-foot" id="kpi-pending-foot">$0.00 reserved</span>
-            </div>
-            <div class="kpi-card highlight">
-              <span class="kpi-label">Unlocked Budget</span>
-              <strong class="kpi-value" id="kpi-unlocked">$0.00</strong>
-              <span class="kpi-foot" id="kpi-invariant-status">Checking invariant…</span>
-            </div>
-          </div>
-
-          <div class="formula-strip">
-            <span class="mono-label">Ledger Guard</span>
-            <code>unlocked_budget_usd = max(0, verified_revenue_usd - spent_usd - pending_spend_usd)</code>
-          </div>
-
-          <div class="two-col">
-            <div class="panel">
-              <div class="panel-head">
-                <h2>+ Log Verified Revenue</h2>
-                <span class="badge-emerald">Unlocks Budget</span>
-              </div>
-              <p class="panel-desc">Only log real, settled revenue from your payment dashboard. ZeroLoop never fabricates earnings.</p>
-              <form id="revenue-form" class="stack-form">
-                <div class="field-row-2">
-                  <div class="field">
-                    <label for="rev-amount">Amount (USD)</label>
-                    <input id="rev-amount" type="number" step="0.01" min="0.01" placeholder="19.00" required />
-                  </div>
-                  <div class="field">
-                    <label for="rev-source">Source</label>
-                    <input id="rev-source" type="text" placeholder="Gumroad / Stripe" required />
-                  </div>
-                </div>
-                <div class="field">
-                  <label for="rev-ref">Order / Payout Reference ID</label>
-                  <input id="rev-ref" type="text" placeholder="ORD-2026-001" required />
-                </div>
-                <div class="field">
-                  <label for="rev-note">Note (optional)</label>
-                  <input id="rev-note" type="text" placeholder="Proposal & Change-Order Pack sale" />
-                </div>
-                <button type="submit" class="btn-primary full-w">Log Verified Revenue</button>
-              </form>
-            </div>
-
-            <div class="panel">
-              <div class="panel-head">
-                <h2>Active Experiment</h2>
-                <span class="badge-emerald" id="active-exp-status">Active</span>
-              </div>
-              <div id="active-experiment-card"></div>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <h2>Experiment &amp; Pivot History</h2>
-              <span class="muted-text" id="exp-count-label">0 total</span>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Experiment</th>
-                    <th>Niche</th>
-                    <th>Cycles</th>
-                    <th>Real Traction</th>
-                    <th>Status</th>
-                    <th>Pivot Reason</th>
-                  </tr>
-                </thead>
-                <tbody id="experiments-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <h2>Financial Audit Log</h2>
-              <span class="muted-text">Includes refused spends</span>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Time</th>
-                    <th>Event</th>
-                    <th>Amount</th>
-                    <th>Source</th>
-                    <th>Note</th>
-                  </tr>
-                </thead>
-                <tbody id="transactions-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 3: ARTIFACTS BROWSER -->
-        <section id="view-artifacts" class="view" aria-labelledby="nav-artifacts">
-          <div class="section-header">
-            <h2>Generated Workspaces</h2>
-            <span class="muted-text" id="artifacts-summary">Scanning workspaces/…</span>
-          </div>
-          <div id="artifacts-list" class="artifacts-grid"></div>
-        </section>
-
-        <!-- TAB 4: APPROVALS & KILL SWITCH -->
-        <section id="view-control" class="view" aria-labelledby="nav-control">
-          <div class="two-col">
-            <div class="panel kill-panel">
-              <div class="panel-head">
-                <h2>Global Kill Switch</h2>
-                <span class="mono-tag">state/config.json</span>
-              </div>
-              <p class="panel-desc">Every scheduled GitHub Actions heartbeat and local loop checks <code>paused</code> before calling any model or modifying files.</p>
-              <div class="kill-controls">
-                <div>
-                  <strong id="kill-state-heading">Engine Running</strong>
-                  <p class="muted-text" id="kill-state-sub">Scheduled every 4 hours (max 6 cycles/day)</p>
-                </div>
-                <button id="btn-toggle-kill" class="btn-danger-outline">Pause Engine</button>
-              </div>
-            </div>
-
-            <div class="panel">
-              <div class="panel-head">
-                <h2>Override Directive</h2>
-                <span class="mono-tag">manual_directive</span>
-              </div>
-              <p class="panel-desc">Steer the Strategist on the next wake-up cycle without editing code.</p>
-              <form id="directive-form" class="stack-form">
-                <textarea id="directive-input" rows="3" placeholder="e.g., Focus on developer CSV/JSON browser micro-utilities and avoid B2B cold outreach this week."></textarea>
-                <div class="row-actions">
-                  <button type="submit" class="btn-primary">Save Directive</button>
-                  <button type="button" id="btn-clear-directive" class="btn-secondary">Clear</button>
-                </div>
-              </form>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <h2>Approval Queue</h2>
-              <span class="muted-text" id="approval-summary">0 pending</span>
-            </div>
-            <div id="approval-list" class="approval-list"></div>
-          </div>
-
-          <div class="panel" id="sync-panel">
-            <div class="panel-head">
-              <h2>State Sync Mode</h2>
-              <span class="badge-slate" id="sync-mode-badge">Static Patch Mode</span>
-            </div>
-            <p class="panel-desc">
-              No secrets are hardcoded in this dashboard. Use copy-ready CLI commands/patches (default), or optionally connect a fine-grained GitHub token stored <strong>only in your browser's localStorage</strong> to commit state edits straight from your phone.
-            </p>
-
-            <div class="two-col sync-cols">
-              <div class="subpanel">
-                <h3>1. GitHub API Direct Commit (Optional)</h3>
-                <form id="github-config-form" class="stack-form">
-                  <div class="field-row-2">
-                    <div class="field">
-                      <label for="gh-repo">Repository (owner/repo)</label>
-                      <input id="gh-repo" type="text" placeholder="username/ZeroLoop" />
-                    </div>
-                    <div class="field">
-                      <label for="gh-branch">Branch</label>
-                      <input id="gh-branch" type="text" value="main" />
-                    </div>
-                  </div>
-                  <div class="field">
-                    <label for="gh-token">Fine-grained PAT (Contents: Read/Write)</label>
-                    <input id="gh-token" type="password" placeholder="github_pat_… (localStorage only)" autocomplete="off" />
-                  </div>
-                  <div class="row-actions">
-                    <button type="submit" class="btn-secondary">Save in Browser</button>
-                    <button type="button" id="btn-forget-token" class="btn-ghost">Forget Token</button>
-                    <button type="button" id="btn-commit-github" class="btn-primary">Commit Queued Changes</button>
-                  </div>
-                </form>
-              </div>
-
-              <div class="subpanel">
-                <h3>2. Copy-Ready CLI &amp; State Patch</h3>
-                <pre id="patch-preview" class="code-box">No pending edits yet. Toggle Pause, approve an item, set a directive, or log verified revenue to generate a patch.</pre>
-                <div class="row-actions">
-                  <button type="button" id="btn-copy-patch" class="btn-secondary">Copy Patch / CLI</button>
-                  <button type="button" id="btn-download-patch" class="btn-secondary">Download JSON Bundle</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-
-    <!-- Mobile Bottom Navigation -->
-    <nav class="bottom-nav" aria-label="Mobile Navigation">
-      <button class="bottom-tab active" data-tab="feed">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        <span>Feed</span>
-      </button>
-      <button class="bottom-tab" data-tab="wallet">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-        <span>Wallet</span>
-      </button>
-      <button class="bottom-tab" data-tab="artifacts">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
-        <span>Artifacts</span>
-      </button>
-      <button class="bottom-tab" data-tab="control">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <span>Control</span>
-      </button>
-    </nav>
+      <form class="composer" id="chat-form">
+        <textarea
+          id="chat-input"
+          rows="1"
+          placeholder="Ask what ZeroLoop is working on…"
+          aria-label="Message ZeroLoop"
+        ></textarea>
+        <button type="submit" class="send-btn" id="btn-send" aria-label="Send message">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 19V5" />
+            <path d="M5 12l7-7 7 7" />
+          </svg>
+        </button>
+      </form>
+    </footer>
   </div>
 
-  <!-- Artifact Preview Modal -->
-  <div id="preview-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-backdrop" id="modal-close-bg"></div>
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <div>
-          <h2 id="modal-title">Preview</h2>
-          <span class="mono-tag" id="modal-path"></span>
-        </div>
-        <div class="row-actions">
-          <a id="modal-open-link" class="btn-small btn-secondary" target="_blank" rel="noopener">Open Standalone</a>
-          <button id="modal-close" class="btn-small btn-ghost" aria-label="Close preview">Close</button>
-        </div>
+  <!-- Minimal Settings Sheet -->
+  <div class="sheet-modal" id="settings-modal" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-bg" id="sheet-close-bg"></div>
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="sheet-title">Connection &amp; Control</h2>
+        <button type="button" class="text-btn" id="btn-close-settings">Done</button>
       </div>
-      <div class="modal-body">
-        <iframe id="modal-iframe" sandbox="allow-scripts allow-forms" title="Artifact live preview" hidden></iframe>
-        <pre id="modal-code" class="code-viewer" hidden></pre>
+
+      <div class="sheet-body">
+        <div class="toggle-row">
+          <div>
+            <strong id="pause-label">Engine Running</strong>
+            <span class="muted">Wakes every 15 min &amp; on every message</span>
+          </div>
+          <button type="button" class="pill-btn" id="btn-toggle-pause">Pause</button>
+        </div>
+
+        <form id="token-form" class="token-form">
+          <label for="gh-token">GitHub Token (stored only on this phone)</label>
+          <input
+            id="gh-token"
+            type="password"
+            placeholder="github_pat_… (Contents: Read & write)"
+            autocomplete="off"
+          />
+          <p class="hint">
+            Needed once to send live messages straight to <code>amitairoee3-commits/ZeroLoop</code>.
+          </p>
+          <div class="btn-row">
+            <button type="submit" class="primary-btn">Save Token</button>
+            <button type="button" class="ghost-btn" id="btn-clear-token">Clear</button>
+          </div>
+        </form>
+
+        <div class="quick-links">
+          <a id="link-app" href="./workspaces/exp-001-freelance-rate-calc/index.html" target="_blank" rel="noopener">Open Latest Built App</a>
+          <a href="https://github.com/amitairoee3-commits/ZeroLoop" target="_blank" rel="noopener">GitHub Repo</a>
+        </div>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="toast-float" role="status" aria-live="polite" hidden></div>
+  <div class="toast" id="toast" hidden role="status"></div>
 
   <script src="./app.js" type="module"></script>
 </body>

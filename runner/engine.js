@@ -27,6 +27,7 @@ import { callLLM, parseJsonFromModel, QuotaExhaustedError } from './llm.js';
 import { runMockBuilder, runMockCritic, runMockStrategist } from './mock.js';
 import { applyPivotArchive, evaluatePivotDecision, VERDICTS } from './pivot.js';
 import {
+  appendChatMessage,
   appendDialogueEntry,
   loadAllState,
   rebuildArtifactsIndex,
@@ -448,6 +449,16 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
       next_self_prompt: nextInstructionText.trim(),
     };
 
+    const chatStatus = {
+      id: `msg-cycle-${cycleNumber}-${Date.now()}`,
+      timestamp: startedAt,
+      role: 'assistant',
+      mode: 'status',
+      cycle: cycleNumber,
+      experiment_id: experimentId,
+      text: `Cycle #${cycleNumber} done (${pivotDecision.verdict}, ${critic.score}/100) — ${builder.summary}`,
+    };
+
     // Final safety scan before writing config/memory/state
     await Promise.all([
       writeJsonAtomic(path.join(stateDir, STATE_FILES.ledger), nextLedger),
@@ -457,6 +468,7 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
       writeTextAtomic(path.join(stateDir, STATE_FILES.memory), nextMemoryText),
       writeTextAtomic(path.join(stateDir, STATE_FILES.nextInstruction), nextInstructionText),
       appendDialogueEntry(repoRoot, dialogueEntry),
+      appendChatMessage(repoRoot, chatStatus),
     ]);
 
     // Clear one-shot manual directive if it was consumed? Keep optional note so user sees it explicitly — better to leave cleared only if user wants.

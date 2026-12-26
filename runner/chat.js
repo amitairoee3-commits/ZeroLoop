@@ -1,0 +1,294 @@
+/**
+ * ZeroLoop 2-Mode Chat Handler (state/chat.jsonl)
+ *
+ * Modes:
+ *   - "ask":   Read-only Q&A about what ZeroLoop is working on, built, or planning.
+ *              NEVER alters state/config.json, directives, or experiments.
+ *   - "order": Orders, ideas, and brainstorming. Responds conversationally AND
+ *              persists actionable directives (or pause/resume) into state/.
+ *              Can request an immediate work cycle after replying.
+ */
+
+import path from 'node:path';
+import { scanForForbiddenContent, scanForSecrets } from './guardrails.js';
+import { callLLM, parseJsonFromModel, QuotaExhaustedError } from './llm.js';
+import {
+  appendChatMessage,
+  loadAllState,
+  loadChatMessages,
+  STATE_FILES,
+  writeJsonAtomic,
+  writeTextAtomic,
+} from './state.js';
+
+function buildContextSummary(state, chatHistory) {
+  const active = state.experiments.experiments.find(
+    (e) => e.id === state.experiments.active_experiment_id
+  );
+  const recentCycles = state.dialogue.slice(-3).map((d) => ({
+    cycle: d.cycle,
+    mode: d.mode,
+    experiment_id: d.experiment_id,
+    verdict: d.critic?.verdict,
+    score: d.critic?.score,
+    built_summary: d.builder?.summary,
+    files: (d.builder?.files_written || []).map((f) => f.path),
+    next_prompt: String(d.next_self_prompt || '').slice(0, 350),
+  }));
+
+  const pendingApprovals = state.approvalQueue.items
+    .filter((i) => i.status === 'pending')
+    .map((i) => ({ id: i.id, title: i.title, cost_usd: i.estimated_cost_usd, risk: i.risk_level }));
+
+  return {
+    status: state.config.paused ? 'PAUSED' : 'ALIVE',
+    total_cycles: state.metrics.total_cycles,
+    unlocked_budget_usd: state.ledger.unlocked_budget_usd,
+    verified_revenue_usd: state.ledger.verified_revenue_usd,
+    spent_usd: state.ledger.spent_usd,
+    pending_spend_usd: state.ledger.pending_spend_usd,
+    manual_directive: state.config.manual_directive || null,
+    active_experiment: active
+      ? {
+          id: active.id,
+          title: active.title,
+          niche: active.niche,
+          hypothesis: active.hypothesis,
+          cycles: active.cycle_count,
+          metrics: active.metrics,
+        }
+      : null,
+    next_instruction: state.nextInstruction.slice(0, 900),
+    pending_approvals: pendingApprovals,
+    recent_cycles: recentCycles,
+    recent_chat: chatHistory.slice(-14).map((m) => ({
+      role: m.role,
+      mode: m.mode,
+      text: m.text,
+    })),
+  };
+}
+
+function mockReply(userMsg, state) {
+  const active = state.experiments.experiments.find(
+    (e) => e.id === state.experiments.active_experiment_id
+  );
+  const name = active ? active.title : 'a new $0 digital experiment';
+  const text = String(userMsg.text || '').toLowerCase();
+
+  if (userMsg.mode === 'ask') {
+    return {
+      reply: `I'm currently ${state.config.paused ? 'paused' : 'active'} on Cycle #${state.metrics.total_cycles}, working on ${name}. Budget is strictly $0.00 ($${state.ledger.unlocked_budget_usd.toFixed(2)} unlocked, $${state.ledger.verified_revenue_usd.toFixed(2)} verified revenue). Next up: ${state.nextInstruction.split('\n')[0].slice(0, 180)}`,
+      action_type: 'none',
+      manual_directive: null,
+      trigger_cycle_now: false,
+    };
+  }
+
+  if (/\bpause\b|\bstop\b/.test(text)) {
+    return {
+      reply: 'Got it — pausing my autonomous cycles now. Switch back to Order mode and tell me "resume" anytime you want me moving again.',
+      action_type: 'pause',
+      manual_directive: null,
+      trigger_cycle_now: false,
+    };
+  }
+
+  if (/\bresume\b|\bstart\b|\bwake\b/.test(text)) {
+    return {
+      reply: 'Back online and resuming continuous cycles. Starting my next pass now.',
+      action_type: 'resume',
+      manual_directive: null,
+      trigger_cycle_now: true,
+    };
+  }
+
+  const isBrainstorm = text.includes('?') || /\bwhat do you think\b|\bidea\b|\bbrainstorm\b/.test(text);
+  if (isBrainstorm) {
+    return {
+      reply: `Love thinking through "${userMsg.text.trim().slice(0, 100)}". On a $0.00 budget, I'd test the simplest static version first so we can see real traction before spending anything. Tell me "do it" if you want me to pivot or queue it as my next build.`,
+      action_type: 'brainstorm',
+      manual_directive: null,
+      trigger_cycle_now: false,
+    };
+  }
+
+  return {
+    reply: `Understood — saved your directive: "${userMsg.text.trim().slice(0, 140)}". I'll prioritize this right away while keeping spending locked at $0.00.`,
+    action_type: 'directive',
+    manual_directive: userMsg.text.trim(),
+    trigger_cycle_now: true,
+  };
+}
+
+function buildAskPrompts(context, userText) {
+  return {
+    systemPrompt: `You are ZeroLoop, an autonomous $0.00 venture engine chatting directly with your owner on their phone.
+CURRENT MODE: ASK (read-only Q&A).
+Rules:
+- Answer questions clearly, concisely, and honestly using ONLY the provided real state.
+- Never fabricate clicks, revenue, users, or work that hasn't happened.
+- Do NOT claim you changed any files, plans, or directives in ASK mode. If the user wants to give an order or brainstorm, gently mention they can switch to the "Order / Idea" toggle.
+- Keep your reply natural, mobile-friendly, and crisp (usually 2–5 short sentences).
+Return ONLY valid JSON: { "reply": "string" }`,
+    userPrompt: JSON.stringify({ state: context, question: userText }),
+  };
+}
+
+function buildOrderPrompts(context, userText) {
+  return {
+    systemPrompt: `You are ZeroLoop, an autonomous $0.00 venture engine chatting directly with your owner on their phone.
+CURRENT MODE: ORDER / BRAINSTORM (directives, ideas, strategy discussion).
+Rules:
+- Respond like a sharp, concise co-founder texting back on mobile.
+- If the user is purely brainstorming or asking "what do you think?", bounce back concrete $0 ideas and set action_type="brainstorm" and manual_directive=null.
+- If the user gives a clear order/focus/pivot, set action_type="directive" or "pivot_order", write a crisp manual_directive summarizing what to execute, and set trigger_cycle_now=true.
+- If the user asks to pause/stop, set action_type="pause". If they ask to resume/restart, set action_type="resume" and trigger_cycle_now=true.
+- HARD SAFETY: Never agree to spend money above unlocked_budget_usd, spam people, beg, fake reviews/metrics, bypass CAPTCHAs, or violate laws/ToS. Refuse politely if asked.
+- Return ONLY valid JSON:
+{
+  "reply": "string",
+  "action_type": "brainstorm" | "directive" | "pivot_order" | "pause" | "resume",
+  "manual_directive": "string or null",
+  "trigger_cycle_now": boolean
+}`,
+    userPrompt: JSON.stringify({ state: context, message: userText }),
+  };
+}
+
+/**
+ * Find user messages that do not yet have an assistant reply referencing their id.
+ */
+export function findUnansweredUserMessages(messages) {
+  const repliedIds = new Set(
+    messages.filter((m) => m.role === 'assistant' && m.in_reply_to).map((m) => m.in_reply_to)
+  );
+  return messages.filter((m) => m.role === 'user' && m.id && !repliedIds.has(m.id));
+}
+
+/**
+ * Process all unanswered chat messages in state/chat.jsonl.
+ * Returns { replied_count, trigger_cycle_now, paused_changed, status }.
+ */
+export async function processPendingChat({ repoRoot, env = process.env, dryRun }) {
+  const isDryRun =
+    typeof dryRun === 'boolean'
+      ? dryRun
+      : String(env.DRY_RUN ?? 'true').toLowerCase() !== 'false';
+
+  const messages = await loadChatMessages(repoRoot);
+  const unanswered = findUnansweredUserMessages(messages);
+
+  if (unanswered.length === 0) {
+    return { status: 'no_pending', replied_count: 0, trigger_cycle_now: false };
+  }
+
+  const state = await loadAllState(repoRoot);
+  const stateDir = path.join(repoRoot, 'state');
+  let repliedCount = 0;
+  let triggerCycleNow = false;
+  let configDirty = false;
+  let nextInstructionDirty = false;
+
+  try {
+    for (const userMsg of unanswered) {
+      const mode = userMsg.mode === 'order' ? 'order' : 'ask';
+      const context = buildContextSummary(state, messages);
+
+      const secretInMsg = scanForSecrets(String(userMsg.text || ''));
+      const forbiddenInMsg = scanForForbiddenContent(String(userMsg.text || ''));
+
+      let parsed;
+      if (!secretInMsg.clean) {
+        parsed = {
+          reply: 'Blocked that message because it looks like it contains an API key or secret. Please keep keys strictly inside GitHub Secrets and rotate it if needed.',
+          action_type: 'none',
+          manual_directive: null,
+          trigger_cycle_now: false,
+        };
+      } else if (mode === 'order' && !forbiddenInMsg.clean) {
+        parsed = {
+          reply: `I can't act on that request (${forbiddenInMsg.violations.map((v) => v.reason).join(' ')}). I'm happy to brainstorm legitimate $0 growth ideas instead.`,
+          action_type: 'none',
+          manual_directive: null,
+          trigger_cycle_now: false,
+        };
+      } else if (isDryRun) {
+        parsed = mockReply({ ...userMsg, mode }, state);
+      } else {
+        const prompt =
+          mode === 'ask'
+            ? buildAskPrompts(context, userMsg.text)
+            : buildOrderPrompts(context, userMsg.text);
+        const raw = await callLLM({ ...prompt, env });
+        parsed = parseJsonFromModel(raw);
+      }
+
+      const replyText = String(parsed?.reply || 'Got it.').trim();
+      const now = new Date().toISOString();
+      const actionType = mode === 'ask' ? 'none' : String(parsed?.action_type || 'brainstorm');
+
+      // Apply safe state changes ONLY in Order / Brainstorm mode
+      if (mode === 'order') {
+        if (actionType === 'pause') {
+          state.config.paused = true;
+          state.config.updated_at = now;
+          configDirty = true;
+        } else if (actionType === 'resume') {
+          state.config.paused = false;
+          state.config.updated_at = now;
+          configDirty = true;
+          triggerCycleNow = true;
+        } else if (
+          (actionType === 'directive' || actionType === 'pivot_order') &&
+          typeof parsed.manual_directive === 'string' &&
+          parsed.manual_directive.trim()
+        ) {
+          const directive = parsed.manual_directive.trim();
+          state.config.manual_directive = directive;
+          state.config.updated_at = now;
+          configDirty = true;
+          state.nextInstruction = `Owner Directive (${now}):\n${directive}\n\n${state.nextInstruction}`;
+          nextInstructionDirty = true;
+          if (parsed.trigger_cycle_now) triggerCycleNow = true;
+        } else if (parsed.trigger_cycle_now) {
+          triggerCycleNow = true;
+        }
+      }
+
+      const assistantMsg = {
+        id: `msg-bot-${Date.now()}-${repliedCount + 1}`,
+        timestamp: now,
+        role: 'assistant',
+        mode,
+        action_type: actionType,
+        in_reply_to: userMsg.id,
+        text: replyText,
+      };
+
+      await appendChatMessage(repoRoot, assistantMsg);
+      messages.push(assistantMsg);
+      repliedCount += 1;
+      console.log(`[chat] Replied to ${userMsg.id} (mode=${mode}, action=${actionType})`);
+    }
+
+    if (configDirty) {
+      await writeJsonAtomic(path.join(stateDir, STATE_FILES.config), state.config);
+    }
+    if (nextInstructionDirty) {
+      await writeTextAtomic(path.join(stateDir, STATE_FILES.nextInstruction), state.nextInstruction);
+    }
+
+    return {
+      status: 'replied',
+      replied_count: repliedCount,
+      trigger_cycle_now: triggerCycleNow && !state.config.paused,
+    };
+  } catch (err) {
+    if (err instanceof QuotaExhaustedError) {
+      console.warn(`[chat] Graceful exit on quota limit (HTTP ${err.status}): ${err.message}`);
+      return { status: 'quota_limited', replied_count: repliedCount, trigger_cycle_now: false };
+    }
+    throw err;
+  }
+}
