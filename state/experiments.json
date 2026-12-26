@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "active_experiment_id": "exp-001-freelance-rate-calc",
-  "updated_at": "2026-12-26T22:25:39.567Z",
+  "updated_at": "2026-12-26T22:38:11.782Z",
   "experiments": [
     {
       "id": "exp-001-freelance-rate-calc",
@@ -12,9 +12,9 @@
       "revenue_model": "Free static web utility -> optional $19 digital template pack (zero upfront cost)",
       "asset_path": "workspaces/exp-001-freelance-rate-calc/",
       "status": "active",
-      "cycle_count": 1,
+      "cycle_count": 2,
       "created_at": "2026-12-26T22:25:39.567Z",
-      "updated_at": "2026-12-26T22:25:39.567Z",
+      "updated_at": "2026-12-26T22:38:11.782Z",
       "pivot_reason": null,
       "metrics": {
         "clicks": 0,

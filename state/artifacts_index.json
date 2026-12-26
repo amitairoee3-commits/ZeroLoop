@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T22:25:39.904Z",
+  "generated_at": "2026-12-26T22:38:11.802Z",
   "workspace_count": 1,
-  "total_files": 5,
+  "total_files": 6,
   "workspaces": [
     {
       "experiment_id": "exp-001-freelance-rate-calc",
@@ -10,16 +10,25 @@
       "niche": "Micro Web Utilities (Freelance & Indie Ops)",
       "status": "active",
       "entry_url": "workspaces/exp-001-freelance-rate-calc/index.html",
-      "file_count": 5,
-      "total_bytes": 15784,
+      "file_count": 6,
+      "total_bytes": 16684,
       "files": [
         {
           "name": "app.js",
           "path": "workspaces/exp-001-freelance-rate-calc/app.js",
           "type": "script",
           "size_bytes": 3874,
-          "updated_at": "2026-12-26T22:25:39.577Z",
+          "updated_at": "2026-12-26T22:38:11.215Z",
           "summary": "(() => {",
+          "previewable": false
+        },
+        {
+          "name": "change_order_checklist.md",
+          "path": "workspaces/exp-001-freelance-rate-calc/change_order_checklist.md",
+          "type": "document",
+          "size_bytes": 900,
+          "updated_at": "2026-12-26T22:38:11.785Z",
+          "summary": "Change-Order & Scope Protection Checklist",
           "previewable": false
         },
         {
@@ -27,7 +36,7 @@
           "path": "workspaces/exp-001-freelance-rate-calc/index.html",
           "type": "web-app",
           "size_bytes": 5097,
-          "updated_at": "2026-12-26T22:25:39.568Z",
+          "updated_at": "2026-12-26T22:38:11.215Z",
           "summary": "Free, instant freelance hourly rate, tax reserve, and project scope quote calculator. Runs 100% locally in your browser with zero sign-up.",
           "previewable": true
         },
@@ -36,7 +45,7 @@
           "path": "workspaces/exp-001-freelance-rate-calc/outreach_drafts.md",
           "type": "document",
           "size_bytes": 1118,
-          "updated_at": "2026-12-26T22:25:39.578Z",
+          "updated_at": "2026-12-26T22:38:11.215Z",
           "summary": "Value-First Distribution Drafts (NOT SENT)",
           "previewable": false
         },
@@ -45,7 +54,7 @@
           "path": "workspaces/exp-001-freelance-rate-calc/README.md",
           "type": "document",
           "size_bytes": 1177,
-          "updated_at": "2026-12-26T22:25:39.578Z",
+          "updated_at": "2026-12-26T22:38:11.215Z",
           "summary": "RateCraft — Freelance Rate, Tax & Scope Quote Calculator",
           "previewable": false
         },
@@ -54,7 +63,7 @@
           "path": "workspaces/exp-001-freelance-rate-calc/styles.css",
           "type": "stylesheet",
           "size_bytes": 4518,
-          "updated_at": "2026-12-26T22:25:39.572Z",
+          "updated_at": "2026-12-26T22:38:11.215Z",
           "summary": ":root {",
           "previewable": false
         }
