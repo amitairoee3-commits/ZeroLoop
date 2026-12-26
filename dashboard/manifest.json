@@ -1,0 +1,9 @@
+{
+  "name": "ZeroLoop Control Dashboard",
+  "short_name": "ZeroLoop",
+  "description": "Mobile-first control center for the ZeroLoop $0.00 autonomous venture engine.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090b0f",
+  "theme_color": "#090b0f"
+}

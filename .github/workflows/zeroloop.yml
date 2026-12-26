@@ -1,0 +1,110 @@
+name: ZeroLoop Autonomous Heartbeat
+
+on:
+  schedule:
+    # Default: every 4 hours (6 cycles/day) — stays well inside GitHub Actions free tier.
+    # To slow down or speed up, edit this cron expression and state/config.json -> max_daily_cycles.
+    - cron: '0 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run in deterministic DRY_RUN mode (no API key needed)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+      force:
+        description: 'Ignore daily cycle cap for this manual run'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: zeroloop-heartbeat
+  cancel-in-progress: false
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check kill switch (state/config.json -> paused)
+        id: killswitch
+        run: |
+          PAUSED=$(node -e "const fs=require('fs'); try { const c=JSON.parse(fs.readFileSync('state/config.json','utf8')); console.log(c.paused===true?'true':'false'); } catch { console.log('false'); }")
+          echo "paused=$PAUSED" >> "$GITHUB_OUTPUT"
+          echo "Kill switch paused=$PAUSED"
+
+      - name: Verify $0 financial ledger invariant
+        if: steps.killswitch.outputs.paused != 'true'
+        run: node runner/cli.js verify-ledger
+
+      - name: Run ZeroLoop heartbeat cycle
+        if: steps.killswitch.outputs.paused != 'true'
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run || (secrets.LLM_API_KEY == '' && 'true' || 'false') }}
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || '' }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || '' }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_MAX_RETRIES: '4'
+          LLM_BASE_BACKOFF_MS: '2000'
+        run: |
+          FORCE_FLAG=""
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            FORCE_FLAG="--force"
+          fi
+          node runner/cli.js run-once $FORCE_FLAG
+
+      - name: Commit updated state and workspaces
+        if: steps.killswitch.outputs.paused != 'true'
+        run: |
+          git config user.name "zeroloop-bot[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/ workspaces/
+          if git diff --cached --quiet; then
+            echo "No state or workspace changes to commit."
+          else
+            CYCLE=$(node -e "console.log(JSON.parse(require('fs').readFileSync('state/metrics.json','utf8')).total_cycles || 0)")
+            git commit -m "chore(zeroloop): heartbeat cycle #${CYCLE} [skip ci]"
+            git push
+          fi
+
+      - name: Build static control dashboard
+        run: npm run build
+
+      - name: Upload dashboard artifact for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy-pages:
+    needs: heartbeat
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy dashboard to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

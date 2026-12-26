@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "active_experiment_id": "exp-001-freelance-rate-calc",
+  "updated_at": "2026-12-26T22:25:39.567Z",
+  "experiments": [
+    {
+      "id": "exp-001-freelance-rate-calc",
+      "title": "RateCraft — Freelance Rate & Scope Quote Calculator",
+      "niche": "Micro Web Utilities (Freelance & Indie Ops)",
+      "hypothesis": "A fast, zero-signup freelance rate + tax reserve + copy-ready quote tool attracts high-intent organic/community users and naturally bridges to a $19 Proposal & Change-Order Template Pack.",
+      "target_buyer": "Solo freelancers, indie developers, and boutique consultants",
+      "revenue_model": "Free static web utility -> optional $19 digital template pack (zero upfront cost)",
+      "asset_path": "workspaces/exp-001-freelance-rate-calc/",
+      "status": "active",
+      "cycle_count": 1,
+      "created_at": "2026-12-26T22:25:39.567Z",
+      "updated_at": "2026-12-26T22:25:39.567Z",
+      "pivot_reason": null,
+      "metrics": {
+        "clicks": 0,
+        "signups": 0,
+        "revenue_usd": 0
+      }
+    }
+  ]
+}

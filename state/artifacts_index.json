@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-26T22:25:39.904Z",
+  "workspace_count": 1,
+  "total_files": 5,
+  "workspaces": [
+    {
+      "experiment_id": "exp-001-freelance-rate-calc",
+      "title": "RateCraft — Freelance Rate & Scope Quote Calculator",
+      "niche": "Micro Web Utilities (Freelance & Indie Ops)",
+      "status": "active",
+      "entry_url": "workspaces/exp-001-freelance-rate-calc/index.html",
+      "file_count": 5,
+      "total_bytes": 15784,
+      "files": [
+        {
+          "name": "app.js",
+          "path": "workspaces/exp-001-freelance-rate-calc/app.js",
+          "type": "script",
+          "size_bytes": 3874,
+          "updated_at": "2026-12-26T22:25:39.577Z",
+          "summary": "(() => {",
+          "previewable": false
+        },
+        {
+          "name": "index.html",
+          "path": "workspaces/exp-001-freelance-rate-calc/index.html",
+          "type": "web-app",
+          "size_bytes": 5097,
+          "updated_at": "2026-12-26T22:25:39.568Z",
+          "summary": "Free, instant freelance hourly rate, tax reserve, and project scope quote calculator. Runs 100% locally in your browser with zero sign-up.",
+          "previewable": true
+        },
+        {
+          "name": "outreach_drafts.md",
+          "path": "workspaces/exp-001-freelance-rate-calc/outreach_drafts.md",
+          "type": "document",
+          "size_bytes": 1118,
+          "updated_at": "2026-12-26T22:25:39.578Z",
+          "summary": "Value-First Distribution Drafts (NOT SENT)",
+          "previewable": false
+        },
+        {
+          "name": "README.md",
+          "path": "workspaces/exp-001-freelance-rate-calc/README.md",
+          "type": "document",
+          "size_bytes": 1177,
+          "updated_at": "2026-12-26T22:25:39.578Z",
+          "summary": "RateCraft — Freelance Rate, Tax & Scope Quote Calculator",
+          "previewable": false
+        },
+        {
+          "name": "styles.css",
+          "path": "workspaces/exp-001-freelance-rate-calc/styles.css",
+          "type": "stylesheet",
+          "size_bytes": 4518,
+          "updated_at": "2026-12-26T22:25:39.572Z",
+          "summary": ":root {",
+          "previewable": false
+        }
+      ]
+    }
+  ]
+}

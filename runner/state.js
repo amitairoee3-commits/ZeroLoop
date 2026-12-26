@@ -1,0 +1,366 @@
+/**
+ * ZeroLoop Flat-File State Manager
+ *
+ * Manages all persistent state under /state/ with zero database dependencies:
+ * - config.json
+ * - ledger.json
+ * - experiments.json
+ * - metrics.json
+ * - memory.md
+ * - next_instruction.md
+ * - approval_queue.json
+ * - self_dialogue.jsonl (append-only)
+ * - artifacts_index.json (auto-generated for static dashboard browsing)
+ */
+
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { createInitialLedger } from './ledger.js';
+
+export const STATE_FILES = Object.freeze({
+  config: 'config.json',
+  ledger: 'ledger.json',
+  experiments: 'experiments.json',
+  metrics: 'metrics.json',
+  memory: 'memory.md',
+  nextInstruction: 'next_instruction.md',
+  approvalQueue: 'approval_queue.json',
+  selfDialogue: 'self_dialogue.jsonl',
+  artifactsIndex: 'artifacts_index.json',
+});
+
+export function createDefaultConfig() {
+  return {
+    schema_version: 1,
+    project_name: 'ZeroLoop',
+    paused: false,
+    cycle_interval_hours: 4,
+    max_daily_cycles: 6,
+    max_stalled_cycles: 5,
+    starting_capital_usd: 0,
+    manual_directive: '',
+    llm: {
+      provider_env: 'LLM_PROVIDER',
+      default_provider: 'gemini',
+      dry_run_default: true,
+    },
+    updated_at: new Date().toISOString(),
+  };
+}
+
+export function createDefaultExperiments() {
+  return {
+    schema_version: 1,
+    active_experiment_id: null,
+    updated_at: new Date().toISOString(),
+    experiments: [],
+  };
+}
+
+export function createDefaultMetrics() {
+  return {
+    schema_version: 1,
+    total_cycles: 0,
+    cycles_today: 0,
+    last_cycle_date: null,
+    total_pivots: 0,
+    verified_clicks: 0,
+    verified_signups: 0,
+    verified_revenue_usd: 0,
+    note: 'Real verified metrics only. ZeroLoop never fabricates clicks, signups, or revenue.',
+    updated_at: new Date().toISOString(),
+    by_experiment: {},
+  };
+}
+
+export function createDefaultApprovalQueue() {
+  return {
+    schema_version: 1,
+    updated_at: new Date().toISOString(),
+    items: [],
+  };
+}
+
+export function createDefaultMemory() {
+  return `# ZeroLoop Memory & Learnings
+
+> Condensed operational memory persisted across autonomous heartbeats.
+> Keep this factual, zero-cost compliant, and free of unverified claims.
+
+## Hard Constraints
+- Starting capital is strictly **$0.00**.
+- Unlocked budget = \`max(0, verified_revenue_usd - spent_usd - pending_spend_usd)\`.
+- Never spend or commit to external liabilities without unlocked funds + explicit human approval.
+- Never fabricate clicks, revenue, reviews, or metrics.
+
+## Learnings Log
+- _(No cycles completed yet. First heartbeat will seed an initial zero-cost digital experiment.)_
+
+## Killed / Pivoted Niches
+- _(None yet.)_
+`;
+}
+
+export function createDefaultNextInstruction() {
+  return `Start Cycle 1 from a strict $0.00 budget.
+
+1. Evaluate 3 legitimate zero-cost digital revenue experiments (static micro web utilities, SEO calculator tools, or free-to-paid template kits).
+2. Select the highest-leverage experiment with fast time-to-value, clear buyer utility, zero hosting cost, and zero legal/spam risk.
+3. Build a real, usable, mobile-first standalone tool inside \`workspaces/<experiment-id>/\` plus a concise README and unsent value-first outreach drafts.
+4. Queue any external publishing or account/payment setup steps inside \`state/approval_queue.json\` for one-tap human approval.
+5. Critique buyer utility, zero-cost compliance, and anti-spam safety honestly, then write the exact instruction for Cycle 2.
+`;
+}
+
+async function readJsonSafe(filePath, fallback) {
+  try {
+    const raw = await fs.readFile(filePath, 'utf8');
+    return JSON.parse(raw);
+  } catch (err) {
+    if (err.code === 'ENOENT') return fallback;
+    throw new Error(`Failed reading JSON ${filePath}: ${err.message}`);
+  }
+}
+
+async function readTextSafe(filePath, fallback) {
+  try {
+    return await fs.readFile(filePath, 'utf8');
+  } catch (err) {
+    if (err.code === 'ENOENT') return fallback;
+    throw err;
+  }
+}
+
+export async function ensureStateDir(repoRoot) {
+  const stateDir = path.join(repoRoot, 'state');
+  const workspacesDir = path.join(repoRoot, 'workspaces');
+  await fs.mkdir(stateDir, { recursive: true });
+  await fs.mkdir(workspacesDir, { recursive: true });
+  return { stateDir, workspacesDir };
+}
+
+export async function writeJsonAtomic(filePath, data) {
+  const dir = path.dirname(filePath);
+  await fs.mkdir(dir, { recursive: true });
+  const tmpPath = `${filePath}.${process.pid}.tmp`;
+  await fs.writeFile(tmpPath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+  await fs.rename(tmpPath, filePath);
+}
+
+export async function writeTextAtomic(filePath, content) {
+  const dir = path.dirname(filePath);
+  await fs.mkdir(dir, { recursive: true });
+  const tmpPath = `${filePath}.${process.pid}.tmp`;
+  await fs.writeFile(tmpPath, content, 'utf8');
+  await fs.rename(tmpPath, filePath);
+}
+
+/**
+ * Initialize missing state files without overwriting existing data.
+ */
+export async function initStateIfMissing(repoRoot) {
+  const { stateDir } = await ensureStateDir(repoRoot);
+
+  const jsonSeeds = [
+    [STATE_FILES.config, createDefaultConfig()],
+    [STATE_FILES.ledger, createInitialLedger()],
+    [STATE_FILES.experiments, createDefaultExperiments()],
+    [STATE_FILES.metrics, createDefaultMetrics()],
+    [STATE_FILES.approvalQueue, createDefaultApprovalQueue()],
+  ];
+
+  for (const [filename, value] of jsonSeeds) {
+    const target = path.join(stateDir, filename);
+    try {
+      await fs.access(target);
+    } catch {
+      await writeJsonAtomic(target, value);
+    }
+  }
+
+  const textSeeds = [
+    [STATE_FILES.memory, createDefaultMemory()],
+    [STATE_FILES.nextInstruction, createDefaultNextInstruction()],
+    [STATE_FILES.selfDialogue, ''],
+  ];
+
+  for (const [filename, value] of textSeeds) {
+    const target = path.join(stateDir, filename);
+    try {
+      await fs.access(target);
+    } catch {
+      await writeTextAtomic(target, value);
+    }
+  }
+}
+
+export async function loadAllState(repoRoot) {
+  await initStateIfMissing(repoRoot);
+  const stateDir = path.join(repoRoot, 'state');
+
+  const [
+    config,
+    ledger,
+    experiments,
+    metrics,
+    approvalQueue,
+    memory,
+    nextInstruction,
+    dialogueRaw,
+  ] = await Promise.all([
+    readJsonSafe(path.join(stateDir, STATE_FILES.config), createDefaultConfig()),
+    readJsonSafe(path.join(stateDir, STATE_FILES.ledger), createInitialLedger()),
+    readJsonSafe(path.join(stateDir, STATE_FILES.experiments), createDefaultExperiments()),
+    readJsonSafe(path.join(stateDir, STATE_FILES.metrics), createDefaultMetrics()),
+    readJsonSafe(path.join(stateDir, STATE_FILES.approvalQueue), createDefaultApprovalQueue()),
+    readTextSafe(path.join(stateDir, STATE_FILES.memory), createDefaultMemory()),
+    readTextSafe(path.join(stateDir, STATE_FILES.nextInstruction), createDefaultNextInstruction()),
+    readTextSafe(path.join(stateDir, STATE_FILES.selfDialogue), ''),
+  ]);
+
+  const dialogue = dialogueRaw
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => JSON.parse(line));
+
+  return {
+    config,
+    ledger,
+    experiments,
+    metrics,
+    approvalQueue,
+    memory,
+    nextInstruction,
+    dialogue,
+  };
+}
+
+export async function appendDialogueEntry(repoRoot, entry) {
+  const target = path.join(repoRoot, 'state', STATE_FILES.selfDialogue);
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  await fs.appendFile(target, `${JSON.stringify(entry)}\n`, 'utf8');
+}
+
+async function listFilesRecursive(dirPath, rootDir) {
+  const out = [];
+  let entries = [];
+  try {
+    entries = await fs.readdir(dirPath, { withFileTypes: true });
+  } catch (err) {
+    if (err.code === 'ENOENT') return out;
+    throw err;
+  }
+
+  for (const entry of entries) {
+    if (entry.name.startsWith('.')) continue;
+    const full = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      const nested = await listFilesRecursive(full, rootDir);
+      out.push(...nested);
+    } else if (entry.isFile()) {
+      const stat = await fs.stat(full);
+      const rel = path.relative(rootDir, full).replace(/\\/g, '/');
+      out.push({ full, rel, size: stat.size, mtime: stat.mtime.toISOString() });
+    }
+  }
+  return out;
+}
+
+function summarizeFileType(relPath) {
+  const ext = path.extname(relPath).toLowerCase();
+  if (ext === '.html') return 'web-app';
+  if (ext === '.css') return 'stylesheet';
+  if (ext === '.js' || ext === '.mjs') return 'script';
+  if (ext === '.md') return 'document';
+  if (ext === '.json') return 'data';
+  return 'asset';
+}
+
+function extractShortSummary(relPath, content) {
+  if (relPath.endsWith('.html')) {
+    const titleMatch = content.match(/<title>([^<]+)<\/title>/i);
+    const descMatch = content.match(/name=["']description["']\s+content=["']([^"']+)["']/i);
+    if (descMatch) return descMatch[1].trim();
+    if (titleMatch) return `Interactive HTML micro-tool: ${titleMatch[1].trim()}`;
+    return 'Deployable HTML web utility';
+  }
+  const lines = content
+    .split('\n')
+    .map((l) => l.trim().replace(/^#+\s*/, '').replace(/^\/\*\*?\s*/, '').replace(/^\*\s?/, ''))
+    .filter((l) => l && !l.startsWith('<!--') && !l.startsWith('*/') && l !== '<!DOCTYPE html>');
+  return (lines[0] || 'Generated workspace artifact').slice(0, 140);
+}
+
+/**
+ * Rebuild state/artifacts_index.json from workspaces/ for fast static dashboard browsing.
+ */
+export async function rebuildArtifactsIndex(repoRoot) {
+  const { stateDir, workspacesDir } = await ensureStateDir(repoRoot);
+  const experiments = await readJsonSafe(
+    path.join(stateDir, STATE_FILES.experiments),
+    createDefaultExperiments()
+  );
+
+  let expDirs = [];
+  try {
+    expDirs = (await fs.readdir(workspacesDir, { withFileTypes: true }))
+      .filter((d) => d.isDirectory() && !d.name.startsWith('.'))
+      .map((d) => d.name)
+      .sort();
+  } catch {
+    expDirs = [];
+  }
+
+  const workspaces = [];
+  for (const expId of expDirs) {
+    const dir = path.join(workspacesDir, expId);
+    const rawFiles = await listFilesRecursive(dir, dir);
+    rawFiles.sort((a, b) => a.rel.localeCompare(b.rel));
+
+    const files = [];
+    for (const f of rawFiles) {
+      let summary = 'Generated artifact';
+      try {
+        if (f.size < 250_000) {
+          const text = await fs.readFile(f.full, 'utf8');
+          summary = extractShortSummary(f.rel, text);
+        }
+      } catch {
+        summary = 'Binary asset';
+      }
+      files.push({
+        name: f.rel,
+        path: `workspaces/${expId}/${f.rel}`,
+        type: summarizeFileType(f.rel),
+        size_bytes: f.size,
+        updated_at: f.mtime,
+        summary,
+        previewable: f.rel.endsWith('.html'),
+      });
+    }
+
+    const expMeta = experiments.experiments.find((e) => e.id === expId);
+    workspaces.push({
+      experiment_id: expId,
+      title: expMeta?.title || expId,
+      niche: expMeta?.niche || 'Unregistered workspace',
+      status: expMeta?.status || 'active',
+      entry_url: files.find((f) => f.name === 'index.html')?.path || null,
+      file_count: files.length,
+      total_bytes: files.reduce((sum, f) => sum + f.size_bytes, 0),
+      files,
+    });
+  }
+
+  const index = {
+    schema_version: 1,
+    generated_at: new Date().toISOString(),
+    workspace_count: workspaces.length,
+    total_files: workspaces.reduce((sum, w) => sum + w.file_count, 0),
+    workspaces,
+  };
+
+  await writeJsonAtomic(path.join(stateDir, STATE_FILES.artifactsIndex), index);
+  return index;
+}

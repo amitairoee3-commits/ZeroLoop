@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-26T22:25:39.567Z",
+  "items": [
+    {
+      "id": "apr-1-1",
+      "created_at": "2026-12-26T22:25:39.567Z",
+      "experiment_id": "exp-001-freelance-rate-calc",
+      "action_type": "publish_publicly",
+      "autonomy_tier": "REQUIRES_APPROVAL",
+      "title": "Publish RateCraft calculator on free GitHub Pages",
+      "description": "Make workspaces/exp-001-freelance-rate-calc/ live under your public GitHub Pages URL so freelancers can open and bookmark it at $0 cost.",
+      "payload_summary": "Source path: workspaces/exp-001-freelance-rate-calc/index.html",
+      "estimated_cost_usd": 0,
+      "risk_level": "low",
+      "status": "pending",
+      "approved_by": null,
+      "decided_at": null
+    },
+    {
+      "id": "apr-1-2",
+      "created_at": "2026-12-26T22:25:39.567Z",
+      "experiment_id": "exp-001-freelance-rate-calc",
+      "action_type": "kyc_tax_payment_setup",
+      "autonomy_tier": "REQUIRES_APPROVAL",
+      "title": "Optional: Create free Gumroad/LemonSqueezy account for $19 template pack",
+      "description": "Only needed if you want to test paid conversion. Zero monthly fee (transaction fee only on real sales). Requires human identity/payout setup.",
+      "payload_summary": "Digital product concept: Proposal, SOW & Change-Order Pack ($19).",
+      "estimated_cost_usd": 0,
+      "risk_level": "medium",
+      "status": "pending",
+      "approved_by": null,
+      "decided_at": null
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "currency": "USD",
+  "starting_capital_usd": 0,
+  "verified_revenue_usd": 0,
+  "spent_usd": 0,
+  "pending_spend_usd": 0,
+  "unlocked_budget_usd": 0,
+  "invariant": "unlocked_budget_usd = max(0, verified_revenue_usd - spent_usd - pending_spend_usd)",
+  "updated_at": "2026-12-26T22:25:39.567Z",
+  "transactions": [
+    {
+      "id": "tx-1-1798323939571",
+      "timestamp": "2026-12-26T22:25:39.567Z",
+      "type": "spend_refused",
+      "amount_usd": 12,
+      "source": "exp-001-freelance-rate-calc",
+      "reference_id": "refused-1798323939571",
+      "verification_type": "guardrail",
+      "note": "Optional custom domain (.com) check for RateCraft — REFUSED: Insufficient unlocked budget: requested $12.00, unlocked $0.00."
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RateCraft — Freelance Rate, Tax & Scope Quote Calculator</title>
+  <meta name="description" content="Free, instant freelance hourly rate, tax reserve, and project scope quote calculator. Runs 100% locally in your browser with zero sign-up." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark">RC</span>
+        <div>
+          <h1>RateCraft</h1>
+          <p class="subtitle">Zero-signup freelance rate, tax buffer &amp; client quote estimator</p>
+        </div>
+      </div>
+      <span class="badge-free">100% Local &amp; Free</span>
+    </header>
+
+    <section class="grid">
+      <form class="panel" id="calc-form" aria-label="Rate and Scope Inputs">
+        <h2>1. Target Income &amp; Capacity</h2>
+        <div class="field-row">
+          <label for="annual-goal">Annual Take-Home Goal ($)</label>
+          <input id="annual-goal" type="number" min="10000" step="1000" value="85000" />
+        </div>
+        <div class="field-row">
+          <label for="tax-rate">Tax &amp; Self-Employment Reserve (%)</label>
+          <input id="tax-rate" type="number" min="0" max="60" step="1" value="28" />
+        </div>
+        <div class="field-row">
+          <label for="expenses">Monthly Overhead / Tools ($)</label>
+          <input id="expenses" type="number" min="0" step="25" value="350" />
+        </div>
+        <div class="field-two">
+          <div class="field-row">
+            <label for="billable-hours">Billable hrs / week</label>
+            <input id="billable-hours" type="number" min="5" max="60" step="1" value="25" />
+          </div>
+          <div class="field-row">
+            <label for="weeks-off">Weeks off / year</label>
+            <input id="weeks-off" type="number" min="0" max="20" step="1" value="4" />
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <h2>2. Project Quote Builder</h2>
+        <div class="field-row">
+          <label for="project-name">Project / Deliverable Title</label>
+          <input id="project-name" type="text" value="Marketing Site Redesign &amp; Speed Audit" />
+        </div>
+        <div class="field-two">
+          <div class="field-row">
+            <label for="est-hours">Estimated hours</label>
+            <input id="est-hours" type="number" min="1" step="1" value="24" />
+          </div>
+          <div class="field-row">
+            <label for="buffer-pct">Scope buffer: <strong id="buffer-label">20%</strong></label>
+            <input id="buffer-pct" type="range" min="0" max="50" step="5" value="20" />
+          </div>
+        </div>
+        <div class="field-row">
+          <label for="rush-mode">
+            <input id="rush-mode" type="checkbox" />
+            Add rush delivery fee (+25%)
+          </label>
+        </div>
+      </form>
+
+      <aside class="panel results" aria-live="polite">
+        <h2>Recommended Numbers</h2>
+        <div class="metric-hero">
+          <span class="label">Minimum Sustainable Rate</span>
+          <strong id="out-hourly">$0/hr</strong>
+          <small id="out-day">Day rate (8h): $0</small>
+        </div>
+
+        <div class="metric-grid">
+          <div class="metric-box">
+            <span class="label">Fixed Project Quote</span>
+            <strong id="out-quote">$0</strong>
+          </div>
+          <div class="metric-box">
+            <span class="label">Suggested Deposit (50%)</span>
+            <strong id="out-deposit">$0</strong>
+          </div>
+          <div class="metric-box">
+            <span class="label">Tax Reserve Set-Aside</span>
+            <strong id="out-tax">$0</strong>
+          </div>
+          <div class="metric-box">
+            <span class="label">Buffered Hours</span>
+            <strong id="out-hours">0h</strong>
+          </div>
+        </div>
+
+        <div class="quote-block">
+          <div class="quote-header">
+            <h3>Copy-Ready Client Quote</h3>
+            <button type="button" id="copy-quote" class="btn-primary">Copy Quote</button>
+          </div>
+          <pre id="quote-preview"></pre>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="copy-link" class="btn-secondary">Copy Shareable Link</button>
+          <span id="toast" class="toast" role="status"></span>
+        </div>
+
+        <div class="upgrade-note">
+          <strong>Need client-ready agreements?</strong>
+          <span>Free-to-paid concept: companion Proposal, SOW &amp; Change-Order Template Pack ($19 one-time, not yet listed — ZeroLoop queues store setup for human approval).</span>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="footer">
+      Built by ZeroLoop (Experiment <code>exp-001-freelance-rate-calc</code>) &middot; $0 hosting &middot; No cookies, no tracking, calculations run in your browser.
+    </footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>

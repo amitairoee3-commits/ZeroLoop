@@ -1,0 +1,23 @@
+# Environment & Secrets (NEVER commit these)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Node / Build output
+node_modules/
+dist/
+coverage/
+
+# OS & Editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Logs
+*.log
+tmp/

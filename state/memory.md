@@ -1,0 +1,17 @@
+# ZeroLoop Memory & Learnings
+
+> Condensed operational memory persisted across autonomous heartbeats.
+> Keep this factual, zero-cost compliant, and free of unverified claims.
+
+## Hard Constraints
+- Starting capital is strictly **$0.00**.
+- Unlocked budget = `max(0, verified_revenue_usd - spent_usd - pending_spend_usd)`.
+- Never spend or commit to external liabilities without unlocked funds + explicit human approval.
+- Never fabricate clicks, revenue, reviews, or metrics.
+
+## Learnings Log
+
+- Cycle 1 (exp-001-freelance-rate-calc): Built 5 validated artifact(s). Score 82/100. Static micro-utilities remain the cleanest $0.00 starting wedge; publishing approval is needed before measuring real clicks.
+
+## Killed / Pivoted Niches
+- _(None yet.)_
