@@ -146,86 +146,102 @@ export async function callLLM({ systemPrompt, userPrompt, env = process.env, api
     );
   }
 
-  if (provider === 'gemini') {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const payload = {
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-      generationConfig: {
-        temperature: 0.4,
-        responseMimeType: 'application/json',
-      },
-    };
-    const data = await fetchWithBackoff(
-      endpoint,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      },
-      retryConfig
-    );
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) throw new Error('Gemini returned empty response.');
-    return text;
-  }
+  const primaryKey = String(env.LLM_API_KEY || '').trim();
+  const canFallback = apiKeyEnv && apiKeyEnv !== 'LLM_API_KEY' && slotKey && primaryKey && slotKey !== primaryKey;
 
-  if (provider === 'anthropic') {
+  async function invokeWithKey(activeKey) {
+    if (provider === 'gemini') {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(activeKey)}`;
+      const payload = {
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          temperature: 0.4,
+          responseMimeType: 'application/json',
+        },
+      };
+      const data = await fetchWithBackoff(
+        endpoint,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        },
+        retryConfig
+      );
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('Gemini returned empty response.');
+      return text;
+    }
+
+    if (provider === 'anthropic') {
+      const data = await fetchWithBackoff(
+        baseUrl || 'https://api.anthropic.com/v1/messages',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': activeKey,
+            'anthropic-version': '2023-06-01',
+          },
+          body: JSON.stringify({
+            model,
+            max_tokens: 4096,
+            temperature: 0.4,
+            system: systemPrompt,
+            messages: [{ role: 'user', content: userPrompt }],
+          }),
+        },
+        retryConfig
+      );
+      const text = data?.content?.find((c) => c.type === 'text')?.text;
+      if (!text) throw new Error('Anthropic returned empty response.');
+      return text;
+    }
+
+    const url = baseUrl || OPENAI_COMPAT_URLS[provider];
+    if (!url) {
+      throw new Error(`Unsupported LLM_PROVIDER "${provider}". Set LLM_BASE_URL for custom endpoints.`);
+    }
+
+    const headers = { 'Content-Type': 'application/json' };
+    if (activeKey) headers.Authorization = `Bearer ${activeKey}`;
+    if (provider === 'openrouter') {
+      headers['HTTP-Referer'] = 'https://github.com/zeroloop';
+      headers['X-Title'] = 'ZeroLoop';
+    }
+
     const data = await fetchWithBackoff(
-      baseUrl || 'https://api.anthropic.com/v1/messages',
+      url,
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01',
-        },
+        headers,
         body: JSON.stringify({
           model,
-          max_tokens: 4096,
           temperature: 0.4,
-          system: systemPrompt,
-          messages: [{ role: 'user', content: userPrompt }],
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
         }),
       },
       retryConfig
     );
-    const text = data?.content?.find((c) => c.type === 'text')?.text;
-    if (!text) throw new Error('Anthropic returned empty response.');
+
+    const text = data?.choices?.[0]?.message?.content;
+    if (!text) throw new Error(`${provider} returned empty response.`);
     return text;
   }
 
-  // OpenAI-compatible path: openai, groq, openrouter, ollama, custom
-  const url = baseUrl || OPENAI_COMPAT_URLS[provider];
-  if (!url) {
-    throw new Error(`Unsupported LLM_PROVIDER "${provider}". Set LLM_BASE_URL for custom endpoints.`);
+  try {
+    return await invokeWithKey(apiKey);
+  } catch (err) {
+    const isSlotDepleted =
+      err instanceof QuotaExhaustedError || /LLM HTTP (401|402|403|429)/.test(err.message);
+    if (canFallback && isSlotDepleted) {
+      console.warn(`[llm] ${apiKeyEnv} unavailable (${err.message.slice(0, 80)}); falling back to primary LLM_API_KEY.`);
+      return await invokeWithKey(primaryKey);
+    }
+    throw err;
   }
-
-  const headers = { 'Content-Type': 'application/json' };
-  if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
-  if (provider === 'openrouter') {
-    headers['HTTP-Referer'] = 'https://github.com/zeroloop';
-    headers['X-Title'] = 'ZeroLoop';
-  }
-
-  const data = await fetchWithBackoff(
-    url,
-    {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        model,
-        temperature: 0.4,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-      }),
-    },
-    retryConfig
-  );
-
-  const text = data?.choices?.[0]?.message?.content;
-  if (!text) throw new Error(`${provider} returned empty response.`);
-  return text;
 }
