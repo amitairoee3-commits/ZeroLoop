@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-26T22:38:11.782Z",
+  "updated_at": "2026-12-26T22:45:51.831Z",
   "items": [
     {
       "id": "apr-1-1",
@@ -28,6 +28,21 @@
       "payload_summary": "Digital product concept: Proposal, SOW & Change-Order Pack ($19).",
       "estimated_cost_usd": 0,
       "risk_level": "medium",
+      "status": "pending",
+      "approved_by": null,
+      "decided_at": null
+    },
+    {
+      "id": "apr-3-3",
+      "created_at": "2026-12-26T22:45:51.831Z",
+      "experiment_id": "exp-001-freelance-rate-calc",
+      "action_type": "publish_publicly",
+      "autonomy_tier": "REQUIRES_APPROVAL",
+      "title": "Publish RateCraft v1.2 with Multi-Currency & Printable Quotes",
+      "description": "Deploy updated static assets for RateCraft to public GitHub Pages hosting.",
+      "payload_summary": "Publish static web application for freelancing rate calculation.",
+      "estimated_cost_usd": 0,
+      "risk_level": "low",
       "status": "pending",
       "approved_by": null,
       "decided_at": null
