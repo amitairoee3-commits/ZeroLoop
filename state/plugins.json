@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-26T23:38:41.196Z",
+  "plugins": [
+    {
+      "id": "web_research",
+      "name": "Live Web Research",
+      "category": "Learning",
+      "description": "Read Hacker News, GitHub repos, Reddit discussions (read-only), and public web pages to learn before building.",
+      "secret_env": null,
+      "setup_url": "",
+      "status": "connected",
+      "built_in": true,
+      "requested_by": null,
+      "request_reason": null
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "category": "Build & Deploy",
+      "description": "Commit code, manage workspaces, run 24/7 Actions, and deploy live sites on GitHub Pages.",
+      "secret_env": null,
+      "setup_url": "https://github.com/amitairoee3-commits/ZeroLoop",
+      "status": "connected",
+      "built_in": true,
+      "requested_by": null,
+      "request_reason": null
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube Learning",
+      "category": "Learning",
+      "description": "Search real YouTube tutorials, automation workflows, and competitor breakdowns via free YouTube Data API.",
+      "secret_env": "PLUGIN_YOUTUBE_API_KEY",
+      "setup_url": "https://console.cloud.google.com/apis/library/youtube.googleapis.com",
+      "status": "available",
+      "built_in": false,
+      "requested_by": null,
+      "request_reason": null
+    },
+    {
+      "id": "canva",
+      "name": "Canva",
+      "category": "Design & Campaigns",
+      "description": "Create visual campaigns, carousels, social graphics, and PDF lead magnets via Canva Connect API.",
+      "secret_env": "PLUGIN_CANVA_API_KEY",
+      "setup_url": "https://www.canva.com/developers/",
+      "status": "available",
+      "built_in": false,
+      "requested_by": null,
+      "request_reason": null
+    },
+    {
+      "id": "gmail",
+      "name": "Email / Gmail",
+      "category": "Outreach",
+      "description": "Draft, send (with approval), and read replies for outreach or customer inquiries.",
+      "secret_env": "PLUGIN_EMAIL_KEY",
+      "setup_url": "https://resend.com/api-keys",
+      "status": "available",
+      "built_in": false,
+      "requested_by": null,
+      "request_reason": null
+    },
+    {
+      "id": "reddit",
+      "name": "Reddit API",
+      "category": "Research & Community",
+      "description": "Deeper subreddit research and approved value-first community posting.",
+      "secret_env": "PLUGIN_REDDIT_TOKEN",
+      "setup_url": "https://www.reddit.com/prefs/apps",
+      "status": "available",
+      "built_in": false,
+      "requested_by": null,
+      "request_reason": null
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "category": "Products & Docs",
+      "description": "Build real sellable Notion templates, SOP packs, and automation databases.",
+      "secret_env": "PLUGIN_NOTION_API_KEY",
+      "setup_url": "https://www.notion.so/profile/integrations",
+      "status": "available",
+      "built_in": false,
+      "requested_by": null,
+      "request_reason": null
+    },
+    {
+      "id": "google_drive",
+      "name": "Google Drive / Sheets",
+      "category": "Workspace",
+      "description": "Save research docs, lead trackers, spreadsheets, and sellable packs directly in Drive.",
+      "secret_env": "PLUGIN_GOOGLE_DRIVE_KEY",
+      "setup_url": "https://console.cloud.google.com/apis/library/drive.googleapis.com",
+      "status": "available",
+      "built_in": false,
+      "requested_by": null,
+      "request_reason": null
+    },
+    {
+      "id": "telegram",
+      "name": "Telegram Alerts",
+      "category": "Notifications",
+      "description": "Send instant phone updates when the team finishes learning, hits a milestone, or needs a plugin.",
+      "secret_env": "PLUGIN_TELEGRAM_BOT_TOKEN",
+      "setup_url": "https://t.me/BotFather",
+      "status": "available",
+      "built_in": false,
+      "requested_by": null,
+      "request_reason": null
+    },
+    {
+      "id": "discord",
+      "name": "Discord Webhook",
+      "category": "Notifications",
+      "description": "Post live team huddles, builds, and plugin requests into your private Discord channel.",
+      "secret_env": "PLUGIN_DISCORD_WEBHOOK",
+      "setup_url": "https://discord.com/developers/docs/resources/webhook",
+      "status": "available",
+      "built_in": false,
+      "requested_by": null,
+      "request_reason": null
+    },
+    {
+      "id": "store",
+      "name": "Gumroad / LemonSqueezy",
+      "category": "Revenue",
+      "description": "Publish real digital products and track verified sales (zero monthly fee).",
+      "secret_env": "PLUGIN_STORE_API_KEY",
+      "setup_url": "https://app.gumroad.com/settings/advanced",
+      "status": "available",
+      "built_in": false,
+      "requested_by": null,
+      "request_reason": null
+    },
+    {
+      "id": "x_twitter",
+      "name": "X / Twitter",
+      "category": "Distribution",
+      "description": "Track trends and post approved launch threads.",
+      "secret_env": "PLUGIN_X_API_KEY",
+      "setup_url": "https://developer.x.com/",
+      "status": "available",
+      "built_in": false,
+      "requested_by": null,
+      "request_reason": null
+    }
+  ]
+}

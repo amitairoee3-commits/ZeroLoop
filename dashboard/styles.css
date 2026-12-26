@@ -673,6 +673,114 @@ html, body {
   color: var(--ask);
 }
 
+.plugin-card {
+  width: 100%;
+  max-width: 92%;
+  align-self: flex-start;
+  background: var(--surface);
+  border: 1px solid rgba(99, 174, 232, 0.34);
+  border-radius: 14px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.plugin-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.plugin-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.plugin-badge {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(99, 174, 232, 0.14);
+  color: #7cc0f5;
+}
+
+.plugin-badge.connected {
+  background: var(--ask-bg);
+  color: var(--ask);
+}
+
+.plugin-badge.requested {
+  background: var(--order-bg);
+  color: var(--order);
+}
+
+.plugin-reason {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.plugin-secret {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.plugin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.plugin-btn {
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.plugin-btn.primary {
+  background: var(--ask);
+  color: #052017;
+  border-color: transparent;
+}
+
+.inline-link {
+  color: var(--ask);
+  text-decoration: none;
+}
+
+.sheet {
+  max-height: 86dvh;
+}
+
+.sheet-body {
+  overflow-y: auto;
+}
+
 .quick-links {
   display: flex;
   justify-content: space-between;
@@ -698,9 +806,13 @@ html, body {
   background: var(--surface-alt);
   border: 1px solid var(--border-strong);
   color: var(--ink);
-  font-size: 0.8rem;
-  padding: 8px 14px;
-  border-radius: 999px;
+  font-size: 0.78rem;
+  padding: 9px 14px;
+  border-radius: 12px;
   z-index: 80;
-  white-space: nowrap;
+  max-width: calc(100vw - 28px);
+  white-space: normal;
+  word-break: break-word;
+  text-align: center;
+  line-height: 1.35;
 }

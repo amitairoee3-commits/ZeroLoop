@@ -16,6 +16,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createInitialLedger } from './ledger.js';
+import { createDefaultPluginsState } from './plugins.js';
 
 export const STATE_FILES = Object.freeze({
   config: 'config.json',
@@ -29,7 +30,28 @@ export const STATE_FILES = Object.freeze({
   artifactsIndex: 'artifacts_index.json',
   chat: 'chat.jsonl',
   bots: 'bots.json',
+  plugins: 'plugins.json',
+  learnings: 'learnings.json',
+  knowledge: 'knowledge.md',
 });
+
+export function createDefaultLearnings() {
+  return {
+    schema_version: 1,
+    updated_at: new Date().toISOString(),
+    entries: [],
+  };
+}
+
+export function createDefaultKnowledge() {
+  return `# ZeroLoop Team Knowledge Base
+
+> Real learnings gathered from live web research (Hacker News, GitHub, Reddit read-only, YouTube when connected).
+> Read this before designing anything so the team stops building generic tools.
+
+_(Research begins on the next heartbeat.)_
+`;
+}
 
 export function createDefaultBots() {
   return {
@@ -201,6 +223,8 @@ export async function initStateIfMissing(repoRoot) {
     [STATE_FILES.metrics, createDefaultMetrics()],
     [STATE_FILES.approvalQueue, createDefaultApprovalQueue()],
     [STATE_FILES.bots, createDefaultBots()],
+    [STATE_FILES.plugins, createDefaultPluginsState()],
+    [STATE_FILES.learnings, createDefaultLearnings()],
   ];
 
   for (const [filename, value] of jsonSeeds) {
@@ -217,6 +241,7 @@ export async function initStateIfMissing(repoRoot) {
     [STATE_FILES.nextInstruction, createDefaultNextInstruction()],
     [STATE_FILES.selfDialogue, ''],
     [STATE_FILES.chat, ''],
+    [STATE_FILES.knowledge, createDefaultKnowledge()],
   ];
 
   for (const [filename, value] of textSeeds) {
@@ -240,7 +265,10 @@ export async function loadAllState(repoRoot) {
     metrics,
     approvalQueue,
     bots,
+    plugins,
+    learnings,
     memory,
+    knowledge,
     nextInstruction,
     dialogueRaw,
   ] = await Promise.all([
@@ -250,7 +278,10 @@ export async function loadAllState(repoRoot) {
     readJsonSafe(path.join(stateDir, STATE_FILES.metrics), createDefaultMetrics()),
     readJsonSafe(path.join(stateDir, STATE_FILES.approvalQueue), createDefaultApprovalQueue()),
     readJsonSafe(path.join(stateDir, STATE_FILES.bots), createDefaultBots()),
+    readJsonSafe(path.join(stateDir, STATE_FILES.plugins), createDefaultPluginsState()),
+    readJsonSafe(path.join(stateDir, STATE_FILES.learnings), createDefaultLearnings()),
     readTextSafe(path.join(stateDir, STATE_FILES.memory), createDefaultMemory()),
+    readTextSafe(path.join(stateDir, STATE_FILES.knowledge), createDefaultKnowledge()),
     readTextSafe(path.join(stateDir, STATE_FILES.nextInstruction), createDefaultNextInstruction()),
     readTextSafe(path.join(stateDir, STATE_FILES.selfDialogue), ''),
   ]);
@@ -268,7 +299,10 @@ export async function loadAllState(repoRoot) {
     metrics,
     approvalQueue,
     bots,
+    plugins,
+    learnings,
     memory,
+    knowledge,
     nextInstruction,
     dialogue,
   };

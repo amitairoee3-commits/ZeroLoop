@@ -49,6 +49,7 @@
         <textarea
           id="chat-input"
           rows="1"
+          dir="auto"
           placeholder="Ask what ZeroLoop is working on…"
           aria-label="Message ZeroLoop"
         ></textarea>
@@ -79,6 +80,17 @@
           </div>
           <button type="button" class="pill-btn" id="btn-toggle-pause">Pause</button>
         </div>
+
+        <section class="team-section" aria-label="Plugins">
+          <div class="team-head">
+            <strong>Plugins &amp; Access</strong>
+            <span class="muted" id="plugins-count">2 connected</span>
+          </div>
+          <div class="team-list" id="plugins-list"></div>
+          <p class="hint">
+            Secrets are stored safely in <a class="inline-link" href="https://github.com/amitairoee3-commits/ZeroLoop/settings/secrets/actions/new" target="_blank" rel="noopener">GitHub Actions Secrets</a> — never in your browser.
+          </p>
+        </section>
 
         <section class="team-section" aria-label="Team Bots">
           <div class="team-head">

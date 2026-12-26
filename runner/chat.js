@@ -12,6 +12,7 @@
 import path from 'node:path';
 import { scanForForbiddenContent, scanForSecrets } from './guardrails.js';
 import { callLLM, parseJsonFromModel, QuotaExhaustedError } from './llm.js';
+import { getActivePluginCapabilities, recordPluginRequest } from './plugins.js';
 import {
   appendChatMessage,
   loadAllState,
@@ -22,7 +23,7 @@ import {
 } from './state.js';
 import { generateTeammateFollowup, getLeadBot } from './team.js';
 
-function buildContextSummary(state, chatHistory) {
+function buildContextSummary(state, chatHistory, env = process.env) {
   const active = state.experiments.experiments.find(
     (e) => e.id === state.experiments.active_experiment_id
   );
@@ -40,6 +41,13 @@ function buildContextSummary(state, chatHistory) {
   const pendingApprovals = state.approvalQueue.items
     .filter((i) => i.status === 'pending')
     .map((i) => ({ id: i.id, title: i.title, cost_usd: i.estimated_cost_usd, risk: i.risk_level }));
+
+  const plugins = getActivePluginCapabilities(state.plugins, env).map((p) => ({
+    id: p.id,
+    name: p.name,
+    status: p.status,
+    category: p.category,
+  }));
 
   return {
     status: state.config.paused ? 'PAUSED' : 'ALIVE',
@@ -59,12 +67,15 @@ function buildContextSummary(state, chatHistory) {
           metrics: active.metrics,
         }
       : null,
+    knowledge_summary: String(state.knowledge || '').slice(0, 1200),
+    plugins,
     next_instruction: state.nextInstruction.slice(0, 900),
     pending_approvals: pendingApprovals,
     recent_cycles: recentCycles,
     recent_chat: chatHistory.slice(-14).map((m) => ({
       role: m.role,
       mode: m.mode,
+      sender: m.sender_name || m.role,
       text: m.text,
     })),
   };
@@ -83,6 +94,7 @@ function mockReply(userMsg, state) {
       action_type: 'none',
       manual_directive: null,
       trigger_cycle_now: false,
+      plugin_request: null,
     };
   }
 
@@ -92,6 +104,7 @@ function mockReply(userMsg, state) {
       action_type: 'pause',
       manual_directive: null,
       trigger_cycle_now: false,
+      plugin_request: null,
     };
   }
 
@@ -101,24 +114,27 @@ function mockReply(userMsg, state) {
       action_type: 'resume',
       manual_directive: null,
       trigger_cycle_now: true,
+      plugin_request: null,
     };
   }
 
   const isBrainstorm = text.includes('?') || /\bwhat do you think\b|\bidea\b|\bbrainstorm\b/.test(text);
   if (isBrainstorm) {
     return {
-      reply: `Love thinking through "${userMsg.text.trim().slice(0, 100)}". On a $0.00 budget, I'd test the simplest static version first so we can see real traction before spending anything. Tell me "do it" if you want me to pivot or queue it as my next build.`,
+      reply: `Love thinking through "${userMsg.text.trim().slice(0, 100)}". On a $0.00 budget, I'd research real workflows first before coding anything.`,
       action_type: 'brainstorm',
       manual_directive: null,
       trigger_cycle_now: false,
+      plugin_request: null,
     };
   }
 
   return {
-    reply: `Understood — saved your directive: "${userMsg.text.trim().slice(0, 140)}". I'll prioritize this right away while keeping spending locked at $0.00.`,
+    reply: `Understood — saved your directive: "${userMsg.text.trim().slice(0, 140)}". I'll research and execute autonomously right away at $0.00.`,
     action_type: 'directive',
     manual_directive: userMsg.text.trim(),
     trigger_cycle_now: true,
+    plugin_request: null,
   };
 }
 
@@ -127,10 +143,11 @@ function buildAskPrompts(context, userText) {
     systemPrompt: `You are ZeroLoop, an autonomous $0.00 venture engine chatting directly with your owner on their phone.
 CURRENT MODE: ASK (read-only Q&A).
 Rules:
-- Answer questions clearly, concisely, and honestly using ONLY the provided real state.
-- Never fabricate clicks, revenue, users, or work that hasn't happened.
-- Do NOT claim you changed any files, plans, or directives in ASK mode. If the user wants to give an order or brainstorm, gently mention they can switch to the "Order / Idea" toggle.
-- Keep your reply natural, mobile-friendly, and crisp (usually 2–5 short sentences).
+- Match the owner's language (if they write in Hebrew, reply naturally in Hebrew!).
+- Answer clearly, honestly, and concisely using ONLY real state (never fabricate clicks, revenue, or fake progress).
+- NEVER say you are "waiting for instructions" — explain what the team is autonomously learning/building next!
+- Mention connected/requested plugins if relevant.
+- Do NOT claim you changed any files or plans in ASK mode.
 Return ONLY valid JSON: { "reply": "string" }`,
     userPrompt: JSON.stringify({ state: context, question: userText }),
   };
@@ -139,19 +156,23 @@ Return ONLY valid JSON: { "reply": "string" }`,
 function buildOrderPrompts(context, userText) {
   return {
     systemPrompt: `You are ZeroLoop, an autonomous $0.00 venture engine chatting directly with your owner on their phone.
-CURRENT MODE: ORDER / BRAINSTORM (directives, ideas, strategy discussion).
+CURRENT MODE: ORDER / BRAINSTORM (directives, ideas, strategy discussion, plugin requests).
 Rules:
-- Respond like a sharp, concise co-founder texting back on mobile.
-- If the user is purely brainstorming or asking "what do you think?", bounce back concrete $0 ideas and set action_type="brainstorm" and manual_directive=null.
-- If the user gives a clear order/focus/pivot, set action_type="directive" or "pivot_order", write a crisp manual_directive summarizing what to execute, and set trigger_cycle_now=true.
+- Match the owner's language (if they write in Hebrew, reply naturally in Hebrew!).
+- Respond like a sharp, candid co-founder texting back on mobile — never generic, never passive, NEVER say you are waiting for instructions.
+- Avoid generic static calculators or blind Reddit posting! Prioritize learning from real research (Hacker News, GitHub, Reddit read-only, YouTube when connected) and building genuinely differentiated automation/workflow value.
+- If a missing plugin (youtube, canva, gmail, reddit, notion, google_drive, telegram, discord, store, x_twitter — or a custom plugin) would genuinely help fulfill what the owner wants, emit plugin_request so they get a 1-tap connect card right in chat!
+- If the user is purely brainstorming, set action_type="brainstorm" and manual_directive=null.
+- If the user gives a clear order/focus/pivot, set action_type="directive" or "pivot_order", write a crisp manual_directive, and set trigger_cycle_now=true.
 - If the user asks to pause/stop, set action_type="pause". If they ask to resume/restart, set action_type="resume" and trigger_cycle_now=true.
-- HARD SAFETY: Never agree to spend money above unlocked_budget_usd, spam people, beg, fake reviews/metrics, bypass CAPTCHAs, or violate laws/ToS. Refuse politely if asked.
+- HARD SAFETY: Never agree to spend money above unlocked_budget_usd, spam, beg, fake reviews/metrics, bypass CAPTCHAs, or violate ToS.
 - Return ONLY valid JSON:
 {
   "reply": "string",
   "action_type": "brainstorm" | "directive" | "pivot_order" | "pause" | "resume",
   "manual_directive": "string or null",
-  "trigger_cycle_now": boolean
+  "trigger_cycle_now": boolean,
+  "plugin_request": { "id": "string", "name": "string", "reason": "string", "category": "string", "setup_url": "optional https URL" } | null
 }`,
     userPrompt: JSON.stringify({ state: context, message: userText }),
   };
@@ -195,7 +216,7 @@ export async function processPendingChat({ repoRoot, env = process.env, dryRun }
     const leadBot = getLeadBot(state.bots);
     for (const userMsg of unanswered) {
       const mode = userMsg.mode === 'order' ? 'order' : 'ask';
-      const context = buildContextSummary(state, messages);
+      const context = buildContextSummary(state, messages, env);
 
       const secretInMsg = scanForSecrets(String(userMsg.text || ''));
       const forbiddenInMsg = scanForForbiddenContent(String(userMsg.text || ''));
@@ -280,6 +301,22 @@ export async function processPendingChat({ repoRoot, env = process.env, dryRun }
       messages.push(assistantMsg);
       repliedCount += 1;
       console.log(`[chat] Replied to ${userMsg.id} (mode=${mode}, action=${actionType})`);
+
+      if (mode === 'order' && parsed?.plugin_request?.id && parsed?.plugin_request?.reason) {
+        const req = await recordPluginRequest({
+          repoRoot,
+          pluginsState: state.plugins,
+          pluginId: parsed.plugin_request.id,
+          pluginName: parsed.plugin_request.name || parsed.plugin_request.id,
+          reason: parsed.plugin_request.reason,
+          category: parsed.plugin_request.category || 'Integration',
+          setupUrl: parsed.plugin_request.setup_url || '',
+          requestedBy: leadBot.name,
+          senderColor: leadBot.color || '#2dd4a0',
+        });
+        state.plugins = req.pluginsState;
+        if (req.message) messages.push(req.message);
+      }
 
       // In Order / Brainstorm mode, let a teammate chime in to collaborate!
       if (mode === 'order' && secretInMsg.clean && forbiddenInMsg.clean) {

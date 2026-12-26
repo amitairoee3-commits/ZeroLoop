@@ -51,7 +51,7 @@ Return ONLY valid JSON matching:
 {
   "action": "START_NEW_EXPERIMENT" | "ITERATE_ACTIVE_EXPERIMENT",
   "niche": "string",
-  "experiment_id": "lowercase-hyphen-slug (e.g. exp-002-invoice-check)",
+  "experiment_id": "lowercase-hyphen-slug (e.g. exp-002-n8n-lead-triage-pack)",
   "title": "string",
   "hypothesis": "string",
   "target_buyer": "string",
@@ -60,7 +60,11 @@ Return ONLY valid JSON matching:
   "alternatives_considered": [{ "niche": "string", "rejected_reason": "string" }],
   "reasoning": "string"
 }
-Rules: Never fabricate metrics. Never propose spam, begging, phishing, fake reviews, or paid tools exceeding unlocked_budget_usd.`,
+Rules:
+- Ground your strategy in knowledge_md (real web research learnings) and memory_md.
+- STOP proposing generic static HTML calculators, plain landing pages, or "build website -> post on Reddit".
+- Prefer high-signal, genuinely useful automation workflows, scripts, developer utilities, JSON/n8n/Make blueprints, research playbooks, or focused niche products that solve an urgent pain point people actually discuss.
+- Never fabricate metrics. Never propose spam, begging, phishing, fake reviews, or paid tools exceeding unlocked_budget_usd.`,
     userPrompt: JSON.stringify({
       cycle_number: cycleNumber,
       ledger: {
@@ -74,8 +78,9 @@ Rules: Never fabricate metrics. Never propose spam, begging, phishing, fake revi
       archived_experiments: state.experiments.experiments.filter((e) => e.status !== 'active'),
       metrics: state.metrics,
       manual_directive: state.config.manual_directive || null,
-      memory_md: state.memory.slice(0, 3000),
-      next_instruction_md: state.nextInstruction.slice(0, 3000),
+      knowledge_md: String(state.knowledge || '').slice(0, 2500),
+      memory_md: state.memory.slice(0, 2000),
+      next_instruction_md: state.nextInstruction.slice(0, 2500),
     }),
   };
 }

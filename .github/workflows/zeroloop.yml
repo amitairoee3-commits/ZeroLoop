@@ -96,6 +96,16 @@ jobs:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_API_KEY_2: ${{ secrets.LLM_API_KEY_2 }}
           LLM_API_KEY_3: ${{ secrets.LLM_API_KEY_3 }}
+          PLUGIN_YOUTUBE_API_KEY: ${{ secrets.PLUGIN_YOUTUBE_API_KEY }}
+          PLUGIN_CANVA_API_KEY: ${{ secrets.PLUGIN_CANVA_API_KEY }}
+          PLUGIN_EMAIL_KEY: ${{ secrets.PLUGIN_EMAIL_KEY }}
+          PLUGIN_REDDIT_TOKEN: ${{ secrets.PLUGIN_REDDIT_TOKEN }}
+          PLUGIN_NOTION_API_KEY: ${{ secrets.PLUGIN_NOTION_API_KEY }}
+          PLUGIN_GOOGLE_DRIVE_KEY: ${{ secrets.PLUGIN_GOOGLE_DRIVE_KEY }}
+          PLUGIN_TELEGRAM_BOT_TOKEN: ${{ secrets.PLUGIN_TELEGRAM_BOT_TOKEN }}
+          PLUGIN_DISCORD_WEBHOOK: ${{ secrets.PLUGIN_DISCORD_WEBHOOK }}
+          PLUGIN_STORE_API_KEY: ${{ secrets.PLUGIN_STORE_API_KEY }}
+          PLUGIN_X_API_KEY: ${{ secrets.PLUGIN_X_API_KEY }}
           LLM_MAX_RETRIES: '4'
           LLM_BASE_BACKOFF_MS: '2000'
         run: |

@@ -17,13 +17,17 @@ describe('Multi-Bot Team Huddle & Collaboration', () => {
       assert.ok(res.agreed_next_step);
 
       const msgs = await loadChatMessages(tmp);
-      assert.equal(msgs.length, 3);
-      assert.equal(msgs[0].sender_name, 'ZeroLoop');
-      assert.equal(msgs[1].sender_name, 'Nova');
-      assert.equal(msgs[0].mode, 'team');
+      const teamMsgs = msgs.filter((m) => m.mode === 'team');
+      const pluginCards = msgs.filter((m) => m.mode === 'plugin_request');
+      assert.equal(teamMsgs.length, 3);
+      assert.equal(teamMsgs[0].sender_name, 'ZeroLoop');
+      assert.equal(teamMsgs[1].sender_name, 'Nova');
+      assert.equal(pluginCards.length, 1);
+      assert.equal(pluginCards[0].plugin_id, 'youtube');
 
       const state = await loadAllState(tmp);
       assert.ok(state.nextInstruction.includes('Team consensus'));
+      assert.ok(state.learnings.entries.length >= 1);
     } finally {
       await fs.rm(tmp, { recursive: true, force: true });
     }

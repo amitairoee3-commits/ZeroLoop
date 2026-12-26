@@ -1,23 +1,24 @@
 /**
- * ZeroLoop Minimal 2-Mode Multi-Bot Mobile Chat
+ * ZeroLoop Minimal 2-Mode Multi-Bot Mobile Chat + Plugin Cards
  *
- * Mode 1: "ask"   — Read-only questions about what the team is working on.
- * Mode 2: "order" — Give orders, drop ideas, and brainstorm with the bot team.
+ * Mode 1: "ask"   — Read-only questions about what the team is learning & working on.
+ * Mode 2: "order" — Orders, ideas, and brainstorming with ZeroLoop + Nova.
  *
- * Bots in state/bots.json talk to each other in autonomous team huddles and
- * chime in on Order / Idea messages. Add more bots from the Settings gear!
- * Zero hardcoded secrets: GitHub PAT is stored strictly in browser localStorage.
+ * Bots can request plugins (Canva, YouTube, Gmail, Reddit, Notion, Telegram, etc.)
+ * as inline 1-tap cards right inside the chat. Secrets live strictly in GitHub
+ * Actions Secrets — never in browser localStorage.
  */
 
 const REPO = 'amitairoee3-commits/ZeroLoop';
 const BRANCH = 'main';
 const TOKEN_KEY = 'zeroloop_gh_token_v1';
+const SECRETS_URL = `https://github.com/${REPO}/settings/secrets/actions/new`;
 const BOT_COLORS = ['#63aee8', '#e8b04a', '#e07a9a', '#6cc8c0', '#b59ef0', '#2dd4a0'];
 
 const MODE_COPY = {
   ask: {
     hint: "Ask about what they're working on",
-    placeholder: 'Ask what the team is working on…',
+    placeholder: 'Ask what the team is learning or building…',
   },
   order: {
     hint: 'Orders, ideas & team brainstorm',
@@ -30,7 +31,8 @@ const state = {
   messages: [],
   config: { paused: false },
   botsState: { schema_version: 1, team_huddle_turns: 3, bots: [] },
-  activeTitle: 'RateCraft',
+  pluginsState: { schema_version: 1, plugins: [] },
+  activeTitle: 'Research',
   unlockedUsd: 0,
   waitingForReplyId: null,
   pollTimer: null,
@@ -55,14 +57,15 @@ function showToast(msg) {
   el.textContent = msg;
   el.hidden = false;
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => { el.hidden = true; }, 2600);
+  showToast._t = setTimeout(() => { el.hidden = true; }, 3000);
 }
 
 function escapeHtml(text) {
   return String(text ?? '')
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;');
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
 }
 
 function formatTime(iso) {
@@ -156,38 +159,44 @@ async function refreshState() {
     let experiments = null;
     let ledger = null;
     let botsState = null;
+    let pluginsState = null;
 
     if (token) {
-      const [cFile, cfgFile, expFile, ledFile, botsFile] = await Promise.all([
+      const [cFile, cfgFile, expFile, ledFile, botsFile, plugFile] = await Promise.all([
         ghGetFile('state/chat.jsonl').catch(() => ({ content: '' })),
         ghGetFile('state/config.json').catch(() => null),
         ghGetFile('state/experiments.json').catch(() => null),
         ghGetFile('state/ledger.json').catch(() => null),
         ghGetFile('state/bots.json').catch(() => null),
+        ghGetFile('state/plugins.json').catch(() => null),
       ]);
       chatRaw = cFile.content;
       config = cfgFile ? JSON.parse(cfgFile.content) : null;
       experiments = expFile ? JSON.parse(expFile.content) : null;
       ledger = ledFile ? JSON.parse(ledFile.content) : null;
       botsState = botsFile ? JSON.parse(botsFile.content) : null;
+      pluginsState = plugFile ? JSON.parse(plugFile.content) : null;
     } else {
-      const [cText, cfg, exp, led, bots] = await Promise.all([
+      const [cText, cfg, exp, led, bots, plug] = await Promise.all([
         fetchStatic('state/chat.jsonl', true),
         fetchStatic('state/config.json'),
         fetchStatic('state/experiments.json'),
         fetchStatic('state/ledger.json'),
         fetchStatic('state/bots.json'),
+        fetchStatic('state/plugins.json'),
       ]);
       chatRaw = cText;
       config = cfg;
       experiments = exp;
       ledger = led;
       botsState = bots;
+      pluginsState = plug;
     }
 
     if (chatRaw) state.messages = parseJsonl(chatRaw);
     if (config) state.config = config;
     if (botsState) state.botsState = botsState;
+    if (pluginsState) state.pluginsState = pluginsState;
     if (ledger) state.unlockedUsd = Number(ledger.unlocked_budget_usd ?? 0);
 
     if (experiments?.experiments?.length) {
@@ -195,6 +204,8 @@ async function refreshState() {
       if (active) {
         state.activeTitle = (active.title || active.id).split('—')[0].trim();
         $('link-app').href = `${state.basePrefix}/${active.asset_path}index.html`;
+      } else {
+        state.activeTitle = 'Researching';
       }
     }
 
@@ -211,6 +222,7 @@ async function refreshState() {
     renderHeader();
     renderMessages();
     renderTeam();
+    renderPlugins();
   } catch (err) {
     console.warn('[chat] refresh warning:', err.message);
   }
@@ -219,6 +231,7 @@ async function refreshState() {
 function renderHeader() {
   const paused = state.config.paused === true;
   const activeBots = (state.botsState?.bots || []).filter((b) => b.enabled !== false).length || 1;
+  const requestedCount = (state.pluginsState?.plugins || []).filter((p) => p.status === 'requested').length;
   const dot = $('status-dot');
   const subtitle = $('status-subtitle');
 
@@ -226,19 +239,55 @@ function renderHeader() {
   dot.classList.toggle('working', Boolean(state.waitingForReplyId));
 
   if (state.waitingForReplyId) {
-    subtitle.textContent = 'Team replying…';
+    subtitle.textContent = 'Team thinking…';
   } else if (paused) {
     subtitle.textContent = 'Paused · tap settings to resume';
   } else {
     const botLabel = activeBots === 1 ? '1 bot' : `${activeBots} bots`;
-    subtitle.textContent = `Alive · ${botLabel} · ${state.activeTitle} · $${state.unlockedUsd.toFixed(2)}`;
+    const reqTag = requestedCount ? ` · ${requestedCount} plugin req` : '';
+    subtitle.textContent = `Alive · ${botLabel} · $${state.unlockedUsd.toFixed(2)}${reqTag}`;
   }
 
-  $('connect-dot').hidden = Boolean(getToken());
+  $('connect-dot').hidden = Boolean(getToken()) && requestedCount === 0;
   $('pause-label').textContent = paused ? 'Engine Paused' : 'Engine Running';
   const pauseBtn = $('btn-toggle-pause');
   pauseBtn.textContent = paused ? 'Resume' : 'Pause';
   pauseBtn.classList.toggle('resume', paused);
+}
+
+function renderPluginCard(m) {
+  const livePlugin = (state.pluginsState?.plugins || []).find((p) => p.id === m.plugin_id);
+  const status = livePlugin?.status || 'requested';
+  const badgeClass = status === 'connected' ? 'connected' : status === 'requested' ? 'requested' : '';
+  const statusLabel = status === 'connected' ? 'Connected' : status === 'dismissed' ? 'Skipped' : 'Requested';
+  const secretEnv = livePlugin?.secret_env || m.secret_env || '';
+  const setupUrl = livePlugin?.setup_url || m.setup_url || '';
+
+  return `
+    <div class="plugin-card" data-plugin-card="${escapeHtml(m.plugin_id)}">
+      <div class="plugin-card-head">
+        <div class="plugin-card-title">
+          <span>🔌 ${escapeHtml(m.plugin_name || m.plugin_id)}</span>
+          <span class="plugin-badge ${badgeClass}">${statusLabel}</span>
+        </div>
+        <span class="muted">${escapeHtml(m.sender_name || 'Team')}</span>
+      </div>
+      <p class="plugin-reason" dir="auto">${escapeHtml(m.text || '')}</p>
+      ${
+        secretEnv && status !== 'connected'
+          ? `<div class="plugin-secret">
+               <span>Secret: <strong>${escapeHtml(secretEnv)}</strong></span>
+               <button type="button" class="mini-btn" data-copy-secret="${escapeHtml(secretEnv)}">Copy</button>
+             </div>`
+          : ''
+      }
+      <div class="plugin-actions">
+        ${setupUrl && status !== 'connected' ? `<a class="plugin-btn" href="${escapeHtml(setupUrl)}" target="_blank" rel="noopener">Get Free Key</a>` : ''}
+        ${secretEnv && status !== 'connected' ? `<a class="plugin-btn" href="${SECRETS_URL}" target="_blank" rel="noopener">Add Secret</a>` : ''}
+        ${status === 'requested' ? `<button type="button" class="plugin-btn primary" data-plugin-status="connected" data-plugin-id="${escapeHtml(m.plugin_id)}">Mark Connected</button>` : ''}
+        ${status === 'requested' ? `<button type="button" class="plugin-btn" data-plugin-status="dismissed" data-plugin-id="${escapeHtml(m.plugin_id)}">Skip</button>` : ''}
+      </div>
+    </div>`;
 }
 
 function renderMessages() {
@@ -247,10 +296,14 @@ function renderMessages() {
 
   const html = state.messages
     .map((m) => {
+      if (m.mode === 'plugin_request') {
+        return renderPluginCard(m);
+      }
+
       if (m.mode === 'status') {
         return `
           <div class="msg status">
-            <div class="bubble">${escapeHtml(m.text)}</div>
+            <div class="bubble" dir="auto">${escapeHtml(m.text)}</div>
           </div>`;
       }
 
@@ -263,7 +316,7 @@ function renderMessages() {
 
       return `
         <div class="msg ${isUser ? 'user' : 'assistant'} ${modeClass}" style="--sender-color:${escapeHtml(senderColor)}">
-          <div class="bubble">${escapeHtml(m.text)}</div>
+          <div class="bubble" dir="auto">${escapeHtml(m.text)}</div>
           <div class="meta">
             ${senderName ? `<span class="sender-name">${escapeHtml(senderName)}</span>` : ''}
             <span class="tag ${modeClass}">${label}</span>
@@ -281,7 +334,100 @@ function renderMessages() {
     : '';
 
   el.innerHTML = html + waitingHtml;
+
+  el.querySelectorAll('[data-copy-secret]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copySecret);
+        showToast(`Copied ${btn.dataset.copySecret}`);
+      } catch {
+        showToast(btn.dataset.copySecret);
+      }
+    });
+  });
+
+  el.querySelectorAll('[data-plugin-status]').forEach((btn) => {
+    btn.addEventListener('click', () => updatePluginStatus(btn.dataset.pluginId, btn.dataset.pluginStatus));
+  });
+
   if (shouldStick) el.scrollTop = el.scrollHeight;
+}
+
+function renderPlugins() {
+  const plugins = state.pluginsState?.plugins || [];
+  const connected = plugins.filter((p) => p.status === 'connected').length;
+  const requested = plugins.filter((p) => p.status === 'requested').length;
+  $('plugins-count').textContent = requested ? `${connected} on · ${requested} req` : `${connected} connected`;
+
+  const list = $('plugins-list');
+  list.innerHTML = plugins
+    .map((p) => {
+      const badgeClass = p.status === 'connected' ? 'connected' : p.status === 'requested' ? 'requested' : '';
+      return `
+      <div class="bot-row">
+        <div class="bot-info">
+          <div class="bot-text">
+            <strong>${escapeHtml(p.name)}</strong>
+            <span>${escapeHtml(p.category)}${p.secret_env ? ` · ${escapeHtml(p.secret_env)}` : ''}</span>
+          </div>
+        </div>
+        <div class="bot-actions">
+          ${
+            p.built_in
+              ? `<span class="plugin-badge connected">Built-in</span>`
+              : `<button type="button" class="mini-btn ${p.status === 'connected' ? '' : 'off'}" data-plug-toggle="${escapeHtml(p.id)}">${p.status === 'connected' ? 'On' : p.status === 'requested' ? 'Connect' : 'Enable'}</button>`
+          }
+          ${
+            !p.built_in && p.secret_env && p.status !== 'connected'
+              ? `<a class="mini-btn" style="text-decoration:none;" href="${escapeHtml(p.setup_url || SECRETS_URL)}" target="_blank" rel="noopener">Key</a>`
+              : ''
+          }
+        </div>
+      </div>`;
+    })
+    .join('');
+
+  list.querySelectorAll('[data-plug-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = (state.pluginsState?.plugins || []).find((p) => p.id === btn.dataset.plugToggle);
+      if (!target) return;
+      const nextStatus = target.status === 'connected' ? 'available' : 'connected';
+      updatePluginStatus(target.id, nextStatus);
+    });
+  });
+}
+
+async function updatePluginStatus(pluginId, status) {
+  if (!getToken()) {
+    openSettings();
+    showToast('Save your GitHub token first to connect plugins.');
+    return;
+  }
+  try {
+    const file = await ghGetFile('state/plugins.json');
+    const curr = JSON.parse(file.content);
+    const target = curr.plugins.find((p) => p.id === pluginId);
+    if (!target) return;
+    target.status = status;
+    curr.updated_at = new Date().toISOString();
+    await ghPutFile(
+      'state/plugins.json',
+      `${JSON.stringify(curr, null, 2)}\n`,
+      file.sha,
+      `chore(zeroloop): plugin ${pluginId} -> ${status}`
+    );
+    state.pluginsState = curr;
+    renderHeader();
+    renderMessages();
+    renderPlugins();
+    showToast(
+      status === 'connected'
+        ? `${target.name} marked connected! Make sure ${target.secret_env || 'its secret'} is added in GitHub Secrets.`
+        : `${target.name} updated (${status}).`
+    );
+  } catch (err) {
+    showToast(err.message);
+  }
 }
 
 function renderTeam() {
@@ -498,7 +644,7 @@ function bindEvents() {
         id,
         name,
         role,
-        personality: `Sharp teammate specializing in ${role}. Collaborates openly, challenges weak assumptions, and focuses on $0 real-world value.`,
+        personality: `Sharp teammate specializing in ${role}. Researches deeply before building, challenges generic ideas, and focuses on real value at $0.`,
         color,
         api_key_env: apiKeyEnv,
         is_lead: false,
