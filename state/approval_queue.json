@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-26T22:45:51.831Z",
+  "updated_at": "2026-12-26T22:55:33.998Z",
   "items": [
     {
       "id": "apr-1-1",
@@ -41,6 +41,21 @@
       "title": "Publish RateCraft v1.2 with Multi-Currency & Printable Quotes",
       "description": "Deploy updated static assets for RateCraft to public GitHub Pages hosting.",
       "payload_summary": "Publish static web application for freelancing rate calculation.",
+      "estimated_cost_usd": 0,
+      "risk_level": "low",
+      "status": "pending",
+      "approved_by": null,
+      "decided_at": null
+    },
+    {
+      "id": "apr-4-4",
+      "created_at": "2026-12-26T22:55:33.998Z",
+      "experiment_id": "exp-001-freelance-rate-calc",
+      "action_type": "publish_publicly",
+      "autonomy_tier": "REQUIRES_APPROVAL",
+      "title": "Publish RateCraft Community Outreach on r/freelance",
+      "description": "Post the organic value-first discussion and calculator link to r/freelance to acquire initial real user traffic.",
+      "payload_summary": "Reddit outreach post for r/freelance targeting solo freelancers and indie consultants.",
       "estimated_cost_usd": 0,
       "risk_level": "low",
       "status": "pending",

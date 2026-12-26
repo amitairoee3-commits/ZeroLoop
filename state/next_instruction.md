@@ -1,1 +1,1 @@
-Shift focus from product feature additions to distribution and traffic generation for RateCraft. Create shareable distribution assets (e.g., social share snippets, Product Hunt launch copy, or indie hacker forum outreach assets) to drive initial user traffic and test real buyer intent.
+Execute the live distribution phase by posting the approved outreach assets to targeted communities (r/freelance, Indie Hackers) and monitor real-world traffic, click-through rates, and conversion metrics on the RateCraft tool.

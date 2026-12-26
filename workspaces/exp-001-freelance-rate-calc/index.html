@@ -4,374 +4,162 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RateCraft — Freelance Rate & Scope Quote Calculator</title>
+    <meta name="description" content="Calculate your exact hourly and project rates instantly. Ensure you cover taxes, expenses, and profit margins.">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        @media print {
-            body * {
-                visibility: hidden;
-            }
-            #printable-quote, #printable-quote * {
-                visibility: visible;
-            }
-            #printable-quote {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                background: white;
-                padding: 2rem;
-            }
-            .no-print {
-                display: none !important;
-            }
-        }
-    </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col">
-
-    <!-- Header -->
-    <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur sticky top-0 z-50 no-print">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center font-bold text-slate-950 text-xl shadow-lg shadow-emerald-500/20">
-                    <i class="fa-solid fa-calculator"></i>
-                </div>
-                <div>
-                    <h1 class="text-xl font-bold tracking-tight text-white">RateCraft</h1>
-                    <p class="text-xs text-slate-400">Professional Rate & Scope Quote Generator</p>
-                </div>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+    <header class="border-b border-slate-800 bg-slate-900/50 sticky top-0 z-50 backdrop-blur">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <span class="bg-indigo-600 text-white font-bold px-2.5 py-1 rounded-lg text-sm">RC</span>
+                <span class="font-bold text-lg tracking-tight">RateCraft</span>
             </div>
-            <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
-                <select id="currency-select" class="bg-slate-800 border border-slate-700 text-sm rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-emerald-500">
-                    <option value="USD" data-symbol="$" data-rate="1">USD ($)</option>
-                    <option value="EUR" data-symbol="€" data-rate="0.92">EUR (€)</option>
-                    <option value="GBP" data-symbol="£" data-rate="0.79">GBP (£)</option>
-                    <option value="CAD" data-symbol="$" data-rate="1.36">CAD ($)</option>
-                    <option value="AUD" data-symbol="$" data-rate="1.52">AUD ($)</option>
-                </select>
-                <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium px-4 py-2 rounded-lg border border-slate-700 transition flex items-center gap-2">
-                    <i class="fa-solid fa-print"></i> Print Quote
-                </button>
-            </div>
+            <a href="#upsell" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-1.5 rounded-md transition">
+                Get $19 Template Pack
+            </a>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        <!-- Left Column: Inputs -->
-        <div class="lg:col-span-6 space-y-6 no-print">
-            
-            <!-- 1. Personal & Expenses -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-                <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 text-sm flex items-center justify-center font-bold">1</span>
-                    Financial Baseline
-                </h2>
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Target Annual Net Income</label>
-                        <div class="relative">
-                            <span class="currency-symbol absolute left-3 top-2.5 text-slate-400">$</span>
-                            <input type="number" id="target-income" value="75000" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-4 py-2 text-white focus:outline-none focus:border-emerald-500">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-400 mb-1">Annual Business Expenses</label>
-                            <div class="relative">
-                                <span class="currency-symbol absolute left-3 top-2.5 text-slate-400">$</span>
-                                <input type="number" id="annual-expenses" value="12000" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-4 py-2 text-white focus:outline-none focus:border-emerald-500">
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-400 mb-1">Tax Rate Estimate (%)</label>
-                            <input type="number" id="tax-rate" value="25" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-emerald-500">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 2. Working Hours -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-                <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 text-sm flex items-center justify-center font-bold">2</span>
-                    Capacity & Utilization
-                </h2>
-                <div class="space-y-4">
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-400 mb-1">Weeks Worked / Year</label>
-                            <input type="number" id="work-weeks" value="46" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-emerald-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-400 mb-1">Billable Hours / Week</label>
-                            <input type="number" id="billable-hours-week" value="25" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-emerald-500">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Buffer / Risk Multiplier (Safety Margin)</label>
-                        <select id="buffer-multiplier" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-emerald-500">
-                            <option value="1.0">1.0x (Standard / Established Client)</option>
-                            <option value="1.15" selected>1.15x (Recommended Buffer)</option>
-                            <option value="1.3">1.30x (High Complexity / Fixed Scope Risk)</option>
-                            <option value="1.5">1.50x (Rush Job / Startup Uncertainty)</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. Project Scope Quote Builder -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-                <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 text-sm flex items-center justify-center font-bold">3</span>
-                    Project Scope Estimator
-                </h2>
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Project Name / Client Name</label>
-                        <input type="text" id="project-name" value="Redesign & Frontend Build" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-emerald-500">
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-400 mb-1">Estimated Hours</label>
-                            <input type="number" id="project-hours" value="40" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-emerald-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-400 mb-1">Pricing Model</label>
-                            <select id="pricing-model" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-emerald-500">
-                                <option value="hourly">Hourly Rate</option>
-                                <option value="value" selected>Value / Fixed Scope</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <div class="text-center mb-10">
+            <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">Calculate Your Sustainable Freelance Rate</h1>
+            <p class="text-slate-400 max-w-xl mx-auto text-sm md:text-base">Stop guessing. Factor in target salary, billable hours, self-employment taxes, and overhead to discover what you actually need to charge.</p>
         </div>
 
-        <!-- Right Column: Results & Quote Preview -->
-        <div class="lg:col-span-6 space-y-6">
-            
-            <!-- Results Breakdown Card -->
-            <div class="bg-gradient-to-b from-slate-900 to-slate-900/90 border border-emerald-500/30 rounded-2xl p-6 shadow-2xl relative overflow-hidden">
-                <div class="absolute -right-10 -top-10 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="grid md:grid-cols-2 gap-8 items-start">
+            <!-- Inputs -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <h2 class="text-lg font-semibold mb-4 text-indigo-400">1. Your Financial Targets</h2>
                 
-                <h2 class="text-lg font-semibold text-white mb-6 flex items-center justify-between">
-                    <span>Calculated Outputs</span>
-                    <span class="text-xs font-normal text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">Live Calculation</span>
-                </h2>
-
-                <div class="grid grid-cols-2 gap-4 mb-6">
-                    <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4">
-                        <div class="text-xs text-slate-400 mb-1">Minimum Hourly Rate</div>
-                        <div id="res-hourly" class="text-2xl font-bold text-white">$0.00</div>
-                    </div>
-                    <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4">
-                        <div class="text-xs text-slate-400 mb-1">Recommended Day Rate</div>
-                        <div id="res-daily" class="text-2xl font-bold text-white">$0.00</div>
-                    </div>
-                </div>
-
-                <div class="bg-slate-950/80 border border-emerald-500/30 rounded-xl p-5 mb-6">
-                    <div class="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-1">Total Project Quote</div>
-                    <div id="res-project-total" class="text-4xl font-extrabold text-emerald-400 mb-2">$0.00</div>
-                    <p id="res-project-note" class="text-xs text-slate-400">Based on 40 hours with safety buffer.</p>
-                </div>
-
-                <!-- Printable/Client View Container -->
-                <div id="printable-quote" class="bg-white text-slate-900 rounded-xl p-6 space-y-4 shadow-inner">
-                    <div class="flex justify-between items-start border-b border-slate-200 pb-4">
-                        <div>
-                            <h3 class="text-xl font-bold text-slate-900">Professional Project Quote</h3>
-                            <p id="quote-project-title" class="text-sm text-slate-600">Redesign & Frontend Build</p>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-xs text-slate-500">Date: <span id="quote-date"></span></div>
-                            <div class="text-xs font-semibold text-emerald-600">Valid for 30 Days</div>
-                        </div>
-                    </div>
+                <div class="space-y-4">
                     <div>
-                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Scope & Deliverables</div>
-                        <ul class="text-sm space-y-1 text-slate-700">
-                            <li><i class="fa-solid fa-check text-emerald-600 mr-2"></i> Comprehensive frontend architecture & styling</li>
-                            <li><i class="fa-solid fa-check text-emerald-600 mr-2"></i> Responsive mobile & desktop optimization</li>
-                            <li><i class="fa-solid fa-check text-emerald-600 mr-2"></i> Up to 2 rounds of design revisions included</li>
-                        </ul>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Desired Annual Take-Home ($)</label>
+                        <input type="number" id="targetIncome" value="75000" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500">
                     </div>
-                    <div class="border-t border-slate-200 pt-4 flex justify-between items-center">
+
+                    <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <div class="text-xs text-slate-500">Total Investment</div>
-                            <div id="quote-modal-total" class="text-2xl font-black text-slate-900">$0.00</div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Annual Expenses ($)</label>
+                            <input type="number" id="expenses" value="8000" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500">
                         </div>
-                        <div class="text-right text-xs text-slate-500">
-                            <div>Terms: 50% Deposit, 50% on Completion</div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Est. Tax Rate (%)</label>
+                            <input type="number" id="taxRate" value="25" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500">
                         </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Billable Hours Per Week</label>
+                        <input type="number" id="billableHours" value="20" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Vacation / Sick Weeks Off Per Year</label>
+                        <input type="number" id="vacationWeeks" value="4" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
             </div>
 
-            <!-- Upsell / Lead Magnet Banner -->
-            <div class="bg-gradient-to-r from-emerald-950/60 to-cyan-950/60 border border-emerald-500/30 rounded-2xl p-6 shadow-xl no-print">
-                <div class="flex items-start gap-4">
-                    <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl flex-shrink-0">
-                        <i class="fa-solid fa-file-contract"></i>
-                    </div>
-                    <div class="space-y-2">
-                        <div class="inline-block bg-emerald-500/20 text-emerald-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Pro Indie Bundle ($19)</div>
-                        <h3 class="text-base font-bold text-white">Want ironclad contracts and proposal email scripts?</h3>
-                        <p class="text-xs text-slate-300">
-                            Get our complete toolkit of 12 legally vetted freelance contracts, scope creep protection clauses, and high-converting client closing templates.
-                        </p>
-                        <div class="pt-2">
-                            <button onclick="openUpsellModal()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl transition shadow-lg shadow-emerald-500/20 flex items-center gap-2">
-                                <i class="fa-solid fa-lock-open"></i> Unlock Template Pack ($19)
-                            </button>
+            <!-- Results & Outputs -->
+            <div class="space-y-6">
+                <div class="bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-900 border border-indigo-500/30 rounded-2xl p-6 shadow-2xl">
+                    <h2 class="text-lg font-semibold mb-4 text-indigo-300">2. Your Required Rates</h2>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800">
+                            <span class="text-xs text-slate-400 block mb-1">Hourly Rate</span>
+                            <span id="resHourly" class="text-2xl font-extrabold text-indigo-400">$--</span>
+                        </div>
+                        <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800">
+                            <span class="text-xs text-slate-400 block mb-1">Weekly Target</span>
+                            <span id="resWeekly" class="text-2xl font-extrabold text-slate-100">$--</span>
                         </div>
                     </div>
+
+                    <div class="space-y-3 pt-4 border-t border-slate-800 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Gross Revenue Needed:</span>
+                            <span id="resGross" class="font-medium text-slate-200">$--</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Total Billable Hours/Yr:</span>
+                            <span id="resTotalHours" class="font-medium text-slate-200">$--</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex gap-3">
+                        <button onclick="copySummary()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold py-2.5 rounded-lg transition border border-slate-700">
+                            Copy Quote Summary
+                        </button>
+                        <button onclick="shareOnX()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition">
+                            Share on X
+                        </button>
+                    </div>
+                    <div id="copyNotice" class="text-center text-xs text-emerald-400 mt-2 hidden">Copied calculations to clipboard!</div>
+                </div>
+
+                <!-- Upsell Banner -->
+                <div id="upsell" class="bg-slate-900 border border-indigo-500/50 rounded-2xl p-6 text-center shadow-lg">
+                    <span class="bg-indigo-900/60 text-indigo-300 text-xs px-2.5 py-1 rounded-full font-semibold border border-indigo-500/30">Pro Toolkit</span>
+                    <h3 class="text-lg font-bold text-white mt-3 mb-1">Freelance Proposal & Change-Order Pack</h3>
+                    <p class="text-xs text-slate-400 mb-4">Lock in scope creep and close clients faster with battle-tested legal and proposal templates used by top indie consultants.</p>
+                    <div class="text-2xl font-black text-indigo-400 mb-4">$19 <span class="text-xs text-slate-400 font-normal">one-time</span></div>
+                    <a href="#checkout" onclick="alert('Simulated Checkout: In a live public deployment, this triggers Stripe Checkout for the $19 template pack.'); return false;" class="block w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl text-sm transition shadow-lg shadow-indigo-600/20">
+                        Instant Access — $19
+                    </a>
                 </div>
             </div>
-
         </div>
-
     </main>
 
-    <!-- Upsell Modal -->
-    <div id="upsell-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-6 relative shadow-2xl">
-            <button onclick="closeUpsellModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
-                <i class="fa-solid fa-xmark text-lg"></i>
-            </button>
-            <div class="text-center space-y-2">
-                <div class="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto text-xl">
-                    <i class="fa-solid fa-shield-halved"></i>
-                </div>
-                <h3 class="text-lg font-bold text-white">Freelancer Pro Toolkit</h3>
-                <p class="text-xs text-slate-400">Secure your freelance business with instant access to proven legal templates.</p>
-            </div>
-            <div class="space-y-3 text-xs text-slate-300 bg-slate-950 p-4 rounded-xl border border-slate-800">
-                <div class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-400"></i> Master Services Agreement (MSA) Template</div>
-                <div class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-400"></i> Scope Creep Amendment Clauses</div>
-                <div class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-400"></i> Cold Outreach & Proposal Follow-up Emails</div>
-                <div class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-400"></i> Lifetime Free Updates</div>
-            </div>
-            <div>
-                <button onclick="handleCheckout()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl transition shadow-lg shadow-emerald-500/20">
-                    Get Instant Access — $19
-                </button>
-                <p class="text-center text-[10px] text-slate-500 mt-2">Secure checkout via Gumroad / LemonSqueezy zero-fee redirect.</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Footer -->
-    <footer class="border-t border-slate-800 bg-slate-900/40 py-6 text-center text-xs text-slate-500 no-print">
-        <p>RateCraft © 2025 ZeroLoop Builders. Free utility built with zero external dependencies.</p>
+    <footer class="border-t border-slate-900 mt-16 py-8 text-center text-xs text-slate-500">
+        <p>&copy; 2025 RateCraft. Built for independent creators & freelancers.</p>
     </footer>
 
     <script>
-        // Set today's date on quote
-        document.getElementById('quote-date').innerText = new Date().toLocaleDateString();
-
-        const inputs = ['target-income', 'annual-expenses', 'tax-rate', 'work-weeks', 'billable-hours-week', 'buffer-multiplier', 'project-hours', 'project-name', 'pricing-model', 'currency-select'];
-        
-        function formatMoney(amount, symbol) {
-            return symbol + amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
-        }
-
         function calculate() {
-            const targetIncome = parseFloat(document.getElementById('target-income').value) || 0;
-            const annualExpenses = parseFloat(document.getElementById('annual-expenses').value) || 0;
-            const taxRate = (parseFloat(document.getElementById('tax-rate').value) || 0) / 100;
-            const workWeeks = parseFloat(document.getElementById('work-weeks').value) || 1;
-            const billableHoursWeek = parseFloat(document.getElementById('billable-hours-week').value) || 1;
-            const buffer = parseFloat(document.getElementById('buffer-multiplier').value) || 1;
+            const targetIncome = parseFloat(document.getElementById('targetIncome').value) || 0;
+            const expenses = parseFloat(document.getElementById('expenses').value) || 0;
+            const taxRate = (parseFloat(document.getElementById('taxRate').value) || 0) / 100;
+            const billableHoursPerWeek = parseFloat(document.getElementById('billableHours').value) || 20;
+            const vacationWeeks = parseFloat(document.getElementById('vacationWeeks').value) || 4;
+
+            const workingWeeks = 52 - vacationWeeks;
+            const totalBillableHours = billableHoursPerWeek * workingWeeks;
             
-            const projectHours = parseFloat(document.getElementById('project-hours').value) || 0;
-            const projectName = document.getElementById('project-name').value || 'Custom Project';
-            const pricingModel = document.getElementById('pricing-model').value;
+            // Gross revenue needed to net targetIncome + expenses after taxes
+            // Net = Gross * (1 - taxRate) - expenses = targetIncome
+            // Gross * (1 - taxRate) = targetIncome + expenses
+            const grossNeeded = (targetIncome + expenses) / (1 - taxRate);
+            const hourlyRate = totalBillableHours > 0 ? grossNeeded / totalBillableHours : 0;
+            const weeklyTarget = grossNeeded / 52;
 
-            const currencySelect = document.getElementById('currency-select');
-            const selectedOption = currencySelect.options[currencySelect.selectedIndex];
-            const symbol = selectedOption.getAttribute('data-symbol');
-            const rate = parseFloat(selectedOption.getAttribute('data-rate'));
-
-            // Calculation formula with taxes
-            const grossNeeded = (targetIncome + annualExpenses) / (1 - taxRate);
-            const totalBillableHours = workWeeks * billableHoursWeek;
-            const rawHourlyRate = grossNeeded / totalBillableHours;
-            const adjustedHourlyRate = rawHourlyRate * buffer;
-            const dayRate = adjustedHourlyRate * 8;
-
-            let projectTotal = pricingModel === 'hourly' ? (projectHours * adjustedHourlyRate) : (projectHours * adjustedHourlyRate * 0.95); // slight discount for fixed scope volume
-
-            // Apply currency conversion
-            const convHourly = adjustedHourlyRate * rate;
-            const convDaily = dayRate * rate;
-            const convProject = projectTotal * rate;
-
-            // Update UI symbols
-            document.querySelectorAll('.currency-symbol').forEach(el => el.innerText = symbol);
-
-            // Update outputs
-            document.getElementById('res-hourly').innerText = formatMoney(convHourly, symbol);
-            document.getElementById('res-daily').innerText = formatMoney(convDaily, symbol);
-            document.getElementById('res-project-total').innerText = formatMoney(convProject, symbol);
-            document.getElementById('res-project-note').innerText = `Based on ${projectHours} hours with ${buffer}x safety multiplier.`;
-
-            // Update printable quote view
-            document.getElementById('quote-project-title').innerText = projectName;
-            document.getElementById('quote-modal-total').innerText = formatMoney(convProject, symbol);
-
-            // Save state
-            saveState();
+            document.getElementById('resHourly').textContent = '$' + hourlyRate.toFixed(2);
+            document.getElementById('resWeekly').textContent = '$' + weeklyTarget.toFixed(0);
+            document.getElementById('resGross').textContent = '$' + grossNeeded.toFixed(0);
+            document.getElementById('resTotalHours').textContent = totalBillableHours.toFixed(0) + ' hrs';
         }
 
-        function saveState() {
-            const state = {};
-            inputs.forEach(id => {
-                state[id] = document.getElementById(id).value;
-            });
-            localStorage.setItem('ratecraft_state', JSON.stringify(state));
+        function copySummary() {
+            const hourly = document.getElementById('resHourly').textContent;
+            const weekly = document.getElementById('resWeekly').textContent;
+            const text = `My calculated sustainable freelance rate: ${hourly}/hr (Weekly target: ${weekly}). Calculated via RateCraft.`;
+            navigator.clipboard.writeText(text);
+            const notice = document.getElementById('copyNotice');
+            notice.classList.remove('hidden');
+            setTimeout(() => notice.classList.add('hidden'), 3000);
         }
 
-        function loadState() {
-            const saved = localStorage.getItem('ratecraft_state');
-            if (saved) {
-                try {
-                    const state = JSON.parse(saved);
-                    Object.keys(state).forEach(id => {
-                        if (document.getElementById(id)) {
-                            document.getElementById(id).value = state[id];
-                        }
-                    });
-                } catch (e) {
-                    console.error(e);
-                }
-            }
+        function shareOnX() {
+            const hourly = document.getElementById('resHourly').textContent;
+            const text = encodeURIComponent(`Just calculated my sustainable freelance rate using RateCraft: ${hourly}/hr to hit my goals without burnout. Check it out:`);
+            window.open(`https://twitter.com/intent/tweet?text=${text}&url=${encodeURIComponent(window.location.href)}`, '_blank');
         }
 
-        inputs.forEach(id => {
-            document.getElementById(id).addEventListener('input', calculate);
-            document.getElementById(id).addEventListener('change', calculate);
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', calculate);
         });
 
-        function openUpsellModal() {
-            document.getElementById('upsell-modal').classList.remove('hidden');
-        }
-
-        function closeUpsellModal() {
-            document.getElementById('upsell-modal').classList.add('hidden');
-        }
-
-        function handleCheckout() {
-            alert('Redirecting to secure zero-fee checkout for Template Pack ($19)...');
-            closeUpsellModal();
-        }
-
-        // Init
-        loadState();
         calculate();
     </script>
 </body>
