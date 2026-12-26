@@ -132,16 +132,17 @@ async function fetchWithBackoff(url, options, retryConfig) {
  * Call the configured LLM provider and return raw text content.
  * @param {{ systemPrompt: string, userPrompt: string, env?: NodeJS.ProcessEnv }} params
  */
-export async function callLLM({ systemPrompt, userPrompt, env = process.env }) {
+export async function callLLM({ systemPrompt, userPrompt, env = process.env, apiKeyEnv = 'LLM_API_KEY' }) {
   const provider = String(env.LLM_PROVIDER || 'gemini').trim().toLowerCase();
-  const apiKey = String(env.LLM_API_KEY || '').trim();
+  const slotKey = apiKeyEnv ? String(env[apiKeyEnv] || '').trim() : '';
+  const apiKey = slotKey || String(env.LLM_API_KEY || '').trim();
   const model = String(env.LLM_MODEL || DEFAULT_MODELS[provider] || '').trim();
   const baseUrl = String(env.LLM_BASE_URL || '').trim();
   const retryConfig = getRetryConfig(env);
 
   if (provider !== 'ollama' && !apiKey) {
     throw new Error(
-      `Missing LLM_API_KEY for provider "${provider}". Set DRY_RUN=true to run locally without keys.`
+      `Missing ${apiKeyEnv || 'LLM_API_KEY'} / LLM_API_KEY for provider "${provider}". Set DRY_RUN=true to run locally without keys.`
     );
   }
 

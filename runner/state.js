@@ -28,7 +28,38 @@ export const STATE_FILES = Object.freeze({
   selfDialogue: 'self_dialogue.jsonl',
   artifactsIndex: 'artifacts_index.json',
   chat: 'chat.jsonl',
+  bots: 'bots.json',
 });
+
+export function createDefaultBots() {
+  return {
+    schema_version: 1,
+    team_huddle_turns: 3,
+    updated_at: new Date().toISOString(),
+    bots: [
+      {
+        id: 'zeroloop',
+        name: 'ZeroLoop',
+        role: 'Lead Builder & Strategist',
+        personality: 'Sharp, pragmatic builder focused on shipping working $0 digital tools fast and measuring real traction.',
+        color: '#2dd4a0',
+        api_key_env: 'LLM_API_KEY',
+        is_lead: true,
+        enabled: true,
+      },
+      {
+        id: 'nova',
+        name: 'Nova',
+        role: 'Growth & Idea Partner',
+        personality: 'Creative, candid strategist who brainstorms monetization angles, challenges weak ideas, and suggests smart $0 distribution.',
+        color: '#63aee8',
+        api_key_env: 'LLM_API_KEY_2',
+        is_lead: false,
+        enabled: true,
+      },
+    ],
+  };
+}
 
 export function createDefaultConfig() {
   return {
@@ -169,6 +200,7 @@ export async function initStateIfMissing(repoRoot) {
     [STATE_FILES.experiments, createDefaultExperiments()],
     [STATE_FILES.metrics, createDefaultMetrics()],
     [STATE_FILES.approvalQueue, createDefaultApprovalQueue()],
+    [STATE_FILES.bots, createDefaultBots()],
   ];
 
   for (const [filename, value] of jsonSeeds) {
@@ -207,6 +239,7 @@ export async function loadAllState(repoRoot) {
     experiments,
     metrics,
     approvalQueue,
+    bots,
     memory,
     nextInstruction,
     dialogueRaw,
@@ -216,6 +249,7 @@ export async function loadAllState(repoRoot) {
     readJsonSafe(path.join(stateDir, STATE_FILES.experiments), createDefaultExperiments()),
     readJsonSafe(path.join(stateDir, STATE_FILES.metrics), createDefaultMetrics()),
     readJsonSafe(path.join(stateDir, STATE_FILES.approvalQueue), createDefaultApprovalQueue()),
+    readJsonSafe(path.join(stateDir, STATE_FILES.bots), createDefaultBots()),
     readTextSafe(path.join(stateDir, STATE_FILES.memory), createDefaultMemory()),
     readTextSafe(path.join(stateDir, STATE_FILES.nextInstruction), createDefaultNextInstruction()),
     readTextSafe(path.join(stateDir, STATE_FILES.selfDialogue), ''),
@@ -233,6 +267,7 @@ export async function loadAllState(repoRoot) {
     experiments,
     metrics,
     approvalQueue,
+    bots,
     memory,
     nextInstruction,
     dialogue,

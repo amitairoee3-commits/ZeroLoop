@@ -20,6 +20,7 @@ import {
   writeJsonAtomic,
   writeTextAtomic,
 } from './state.js';
+import { generateTeammateFollowup, getLeadBot } from './team.js';
 
 function buildContextSummary(state, chatHistory) {
   const active = state.experiments.experiments.find(
@@ -191,6 +192,7 @@ export async function processPendingChat({ repoRoot, env = process.env, dryRun }
   let nextInstructionDirty = false;
 
   try {
+    const leadBot = getLeadBot(state.bots);
     for (const userMsg of unanswered) {
       const mode = userMsg.mode === 'order' ? 'order' : 'ask';
       const context = buildContextSummary(state, messages);
@@ -220,7 +222,11 @@ export async function processPendingChat({ repoRoot, env = process.env, dryRun }
           mode === 'ask'
             ? buildAskPrompts(context, userMsg.text)
             : buildOrderPrompts(context, userMsg.text);
-        const raw = await callLLM({ ...prompt, env });
+        const raw = await callLLM({
+          ...prompt,
+          env,
+          apiKeyEnv: leadBot.api_key_env || 'LLM_API_KEY',
+        });
         parsed = parseJsonFromModel(raw);
       }
 
@@ -263,6 +269,10 @@ export async function processPendingChat({ repoRoot, env = process.env, dryRun }
         mode,
         action_type: actionType,
         in_reply_to: userMsg.id,
+        sender_id: leadBot.id,
+        sender_name: leadBot.name,
+        sender_role: leadBot.role,
+        sender_color: leadBot.color || '#2dd4a0',
         text: replyText,
       };
 
@@ -270,6 +280,19 @@ export async function processPendingChat({ repoRoot, env = process.env, dryRun }
       messages.push(assistantMsg);
       repliedCount += 1;
       console.log(`[chat] Replied to ${userMsg.id} (mode=${mode}, action=${actionType})`);
+
+      // In Order / Brainstorm mode, let a teammate chime in to collaborate!
+      if (mode === 'order' && secretInMsg.clean && forbiddenInMsg.clean) {
+        const followup = await generateTeammateFollowup({
+          repoRoot,
+          env,
+          dryRun: isDryRun,
+          userMsg,
+          leadBot,
+          leadReply: replyText,
+        });
+        if (followup) messages.push(followup);
+      }
     }
 
     if (configDirty) {

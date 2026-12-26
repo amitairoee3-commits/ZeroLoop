@@ -19,6 +19,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { processPendingChat } from './chat.js';
 import { runCycle } from './engine.js';
+import { runTeamHuddle } from './team.js';
 import {
   commitApprovedSpend,
   evaluateSpendPermission,
@@ -62,6 +63,19 @@ async function main() {
   const stateDir = path.join(repoRoot, 'state');
 
   switch (command) {
+    case 'team-huddle': {
+      const dryRun = flags['dry-run'] ? true : undefined;
+      const res = await runTeamHuddle({
+        repoRoot,
+        env: process.env,
+        dryRun,
+        topic: flags.topic ? String(flags.topic) : null,
+        turns: flags.turns ? Number(flags.turns) : undefined,
+      });
+      console.log(`[zeroloop] team-huddle status=${res.status} turns=${res.turns_posted}`);
+      break;
+    }
+
     case 'reply-chat': {
       const dryRun = flags['dry-run'] ? true : undefined;
       const res = await processPendingChat({ repoRoot, env: process.env, dryRun });
@@ -81,6 +95,7 @@ async function main() {
       if (flags['chat-only'] && !chatRes.trigger_cycle_now) {
         break;
       }
+      await runTeamHuddle({ repoRoot, env: process.env, dryRun });
       const result = await runCycle({
         repoRoot,
         env: process.env,

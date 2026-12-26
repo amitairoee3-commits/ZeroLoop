@@ -80,6 +80,26 @@
           <button type="button" class="pill-btn" id="btn-toggle-pause">Pause</button>
         </div>
 
+        <section class="team-section" aria-label="Team Bots">
+          <div class="team-head">
+            <strong>Team Bots</strong>
+            <span class="muted" id="team-count">2 active</span>
+          </div>
+          <div class="team-list" id="team-list"></div>
+          <form id="add-bot-form" class="add-bot-form">
+            <div class="add-bot-row">
+              <input id="bot-name" type="text" placeholder="Bot name (e.g. Atlas)" maxlength="24" required />
+              <select id="bot-key-slot" aria-label="API key slot">
+                <option value="LLM_API_KEY">Key #1</option>
+                <option value="LLM_API_KEY_2" selected>Key #2</option>
+                <option value="LLM_API_KEY_3">Key #3</option>
+              </select>
+            </div>
+            <input id="bot-role" type="text" placeholder="Role (e.g. SEO & Copywriter)" maxlength="48" required />
+            <button type="submit" class="secondary-btn">+ Add Bot to Team</button>
+          </form>
+        </section>
+
         <form id="token-form" class="token-form">
           <label for="gh-token">GitHub Token (stored only on this phone)</label>
           <input

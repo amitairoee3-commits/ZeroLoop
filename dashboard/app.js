@@ -1,25 +1,26 @@
 /**
- * ZeroLoop Minimal 2-Mode Mobile Chat
+ * ZeroLoop Minimal 2-Mode Multi-Bot Mobile Chat
  *
- * Mode 1: "ask"   — Read-only questions about what ZeroLoop is working on.
- * Mode 2: "order" — Give orders, drop ideas, and brainstorm together.
+ * Mode 1: "ask"   — Read-only questions about what the team is working on.
+ * Mode 2: "order" — Give orders, drop ideas, and brainstorm with the bot team.
  *
- * Zero hardcoded secrets: if a fine-grained GitHub PAT (Contents: Read & write)
- * is saved in browser localStorage, messages commit directly to state/chat.jsonl,
- * wake ZeroLoop immediately via GitHub Actions, and poll for the reply in real time.
+ * Bots in state/bots.json talk to each other in autonomous team huddles and
+ * chime in on Order / Idea messages. Add more bots from the Settings gear!
+ * Zero hardcoded secrets: GitHub PAT is stored strictly in browser localStorage.
  */
 
 const REPO = 'amitairoee3-commits/ZeroLoop';
 const BRANCH = 'main';
 const TOKEN_KEY = 'zeroloop_gh_token_v1';
+const BOT_COLORS = ['#63aee8', '#e8b04a', '#e07a9a', '#6cc8c0', '#b59ef0', '#2dd4a0'];
 
 const MODE_COPY = {
   ask: {
-    hint: "Ask about what he's working on",
-    placeholder: 'Ask what ZeroLoop is working on…',
+    hint: "Ask about what they're working on",
+    placeholder: 'Ask what the team is working on…',
   },
   order: {
-    hint: 'Orders, ideas & brainstorming',
+    hint: 'Orders, ideas & team brainstorm',
     placeholder: 'Give an order, share an idea, or brainstorm…',
   },
 };
@@ -28,6 +29,7 @@ const state = {
   mode: 'ask',
   messages: [],
   config: { paused: false },
+  botsState: { schema_version: 1, team_huddle_turns: 3, bots: [] },
   activeTitle: 'RateCraft',
   unlockedUsd: 0,
   waitingForReplyId: null,
@@ -38,20 +40,14 @@ const state = {
 const $ = (id) => document.getElementById(id);
 
 function getToken() {
-  try {
-    return localStorage.getItem(TOKEN_KEY) || '';
-  } catch {
-    return '';
-  }
+  try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
 }
 
 function setToken(token) {
   try {
     if (token) localStorage.setItem(TOKEN_KEY, token);
     else localStorage.removeItem(TOKEN_KEY);
-  } catch {
-    // ignore storage errors
-  }
+  } catch { /* ignore */ }
 }
 
 function showToast(msg) {
@@ -107,9 +103,7 @@ async function fetchStatic(relPath, asText = false) {
         if (i === 1) state.basePrefix = '..';
         return asText ? await res.text() : await res.json();
       }
-    } catch {
-      // try fallback
-    }
+    } catch { /* fallback */ }
   }
   return asText ? '' : null;
 }
@@ -161,35 +155,39 @@ async function refreshState() {
     let config = null;
     let experiments = null;
     let ledger = null;
+    let botsState = null;
 
     if (token) {
-      const [cFile, cfgFile, expFile, ledFile] = await Promise.all([
+      const [cFile, cfgFile, expFile, ledFile, botsFile] = await Promise.all([
         ghGetFile('state/chat.jsonl').catch(() => ({ content: '' })),
         ghGetFile('state/config.json').catch(() => null),
         ghGetFile('state/experiments.json').catch(() => null),
         ghGetFile('state/ledger.json').catch(() => null),
+        ghGetFile('state/bots.json').catch(() => null),
       ]);
       chatRaw = cFile.content;
       config = cfgFile ? JSON.parse(cfgFile.content) : null;
       experiments = expFile ? JSON.parse(expFile.content) : null;
       ledger = ledFile ? JSON.parse(ledFile.content) : null;
+      botsState = botsFile ? JSON.parse(botsFile.content) : null;
     } else {
-      const [cText, cfg, exp, led] = await Promise.all([
+      const [cText, cfg, exp, led, bots] = await Promise.all([
         fetchStatic('state/chat.jsonl', true),
         fetchStatic('state/config.json'),
         fetchStatic('state/experiments.json'),
         fetchStatic('state/ledger.json'),
+        fetchStatic('state/bots.json'),
       ]);
       chatRaw = cText;
       config = cfg;
       experiments = exp;
       ledger = led;
+      botsState = bots;
     }
 
-    if (chatRaw) {
-      state.messages = parseJsonl(chatRaw);
-    }
+    if (chatRaw) state.messages = parseJsonl(chatRaw);
     if (config) state.config = config;
+    if (botsState) state.botsState = botsState;
     if (ledger) state.unlockedUsd = Number(ledger.unlocked_budget_usd ?? 0);
 
     if (experiments?.experiments?.length) {
@@ -212,6 +210,7 @@ async function refreshState() {
 
     renderHeader();
     renderMessages();
+    renderTeam();
   } catch (err) {
     console.warn('[chat] refresh warning:', err.message);
   }
@@ -219,6 +218,7 @@ async function refreshState() {
 
 function renderHeader() {
   const paused = state.config.paused === true;
+  const activeBots = (state.botsState?.bots || []).filter((b) => b.enabled !== false).length || 1;
   const dot = $('status-dot');
   const subtitle = $('status-subtitle');
 
@@ -226,11 +226,12 @@ function renderHeader() {
   dot.classList.toggle('working', Boolean(state.waitingForReplyId));
 
   if (state.waitingForReplyId) {
-    subtitle.textContent = 'Replying…';
+    subtitle.textContent = 'Team replying…';
   } else if (paused) {
     subtitle.textContent = 'Paused · tap settings to resume';
   } else {
-    subtitle.textContent = `Alive · ${state.activeTitle} · $${state.unlockedUsd.toFixed(2)}`;
+    const botLabel = activeBots === 1 ? '1 bot' : `${activeBots} bots`;
+    subtitle.textContent = `Alive · ${botLabel} · ${state.activeTitle} · $${state.unlockedUsd.toFixed(2)}`;
   }
 
   $('connect-dot').hidden = Boolean(getToken());
@@ -254,12 +255,17 @@ function renderMessages() {
       }
 
       const isUser = m.role === 'user';
-      const modeClass = m.mode === 'order' ? 'order' : 'ask';
-      const label = m.mode === 'order' ? 'Order / Idea' : 'Ask';
+      const isTeam = m.mode === 'team';
+      const modeClass = isTeam ? 'team' : m.mode === 'order' ? 'order' : 'ask';
+      const label = isTeam ? 'Team' : m.mode === 'order' ? 'Order / Idea' : 'Ask';
+      const senderColor = m.sender_color || (isTeam ? '#63aee8' : '#2dd4a0');
+      const senderName = !isUser && m.sender_name ? m.sender_name : '';
+
       return `
-        <div class="msg ${isUser ? 'user' : 'assistant'} ${modeClass}">
+        <div class="msg ${isUser ? 'user' : 'assistant'} ${modeClass}" style="--sender-color:${escapeHtml(senderColor)}">
           <div class="bubble">${escapeHtml(m.text)}</div>
           <div class="meta">
+            ${senderName ? `<span class="sender-name">${escapeHtml(senderName)}</span>` : ''}
             <span class="tag ${modeClass}">${label}</span>
             <span>${escapeHtml(formatTime(m.timestamp))}</span>
           </div>
@@ -270,13 +276,77 @@ function renderMessages() {
   const waitingHtml = state.waitingForReplyId
     ? `
       <div class="msg assistant">
-        <div class="bubble"><div class="typing" aria-label="ZeroLoop is replying"><span></span><span></span><span></span></div></div>
+        <div class="bubble"><div class="typing" aria-label="Team is replying"><span></span><span></span><span></span></div></div>
       </div>`
     : '';
 
   el.innerHTML = html + waitingHtml;
-  if (shouldStick) {
-    el.scrollTop = el.scrollHeight;
+  if (shouldStick) el.scrollTop = el.scrollHeight;
+}
+
+function renderTeam() {
+  const bots = state.botsState?.bots || [];
+  const activeCount = bots.filter((b) => b.enabled !== false).length;
+  $('team-count').textContent = `${activeCount} active`;
+
+  const list = $('team-list');
+  list.innerHTML = bots
+    .map(
+      (b) => `
+      <div class="bot-row">
+        <div class="bot-info">
+          <span class="bot-dot" style="background:${escapeHtml(b.color || '#2dd4a0')}"></span>
+          <div class="bot-text">
+            <strong>${escapeHtml(b.name)}${b.is_lead ? ' (lead)' : ''}</strong>
+            <span>${escapeHtml(b.role)} · ${escapeHtml((b.api_key_env || 'LLM_API_KEY').replace('LLM_API_', ''))}</span>
+          </div>
+        </div>
+        <div class="bot-actions">
+          <button type="button" class="mini-btn ${b.enabled === false ? 'off' : ''}" data-toggle-bot="${escapeHtml(b.id)}">${b.enabled === false ? 'Off' : 'On'}</button>
+          ${!b.is_lead ? `<button type="button" class="mini-btn danger" data-remove-bot="${escapeHtml(b.id)}">×</button>` : ''}
+        </div>
+      </div>`
+    )
+    .join('');
+
+  list.querySelectorAll('[data-toggle-bot]').forEach((btn) => {
+    btn.addEventListener('click', () => updateBotList((curr) => {
+      const target = curr.bots.find((x) => x.id === btn.dataset.toggleBot);
+      if (target) target.enabled = target.enabled === false;
+      return curr;
+    }, 'Toggled bot status.'));
+  });
+
+  list.querySelectorAll('[data-remove-bot]').forEach((btn) => {
+    btn.addEventListener('click', () => updateBotList((curr) => {
+      curr.bots = curr.bots.filter((x) => x.id !== btn.dataset.removeBot);
+      return curr;
+    }, 'Removed bot from team.'));
+  });
+}
+
+async function updateBotList(mutator, toastOk) {
+  if (!getToken()) {
+    showToast('Save your GitHub token first to edit the team.');
+    return;
+  }
+  try {
+    const file = await ghGetFile('state/bots.json');
+    const curr = JSON.parse(file.content);
+    const updated = mutator(structuredClone(curr));
+    updated.updated_at = new Date().toISOString();
+    await ghPutFile(
+      'state/bots.json',
+      `${JSON.stringify(updated, null, 2)}\n`,
+      file.sha,
+      'chore(zeroloop): update bot team roster from phone'
+    );
+    state.botsState = updated;
+    renderTeam();
+    renderHeader();
+    showToast(toastOk);
+  } catch (err) {
+    showToast(err.message);
   }
 }
 
@@ -340,7 +410,6 @@ async function handleSend(e) {
   input.style.height = 'auto';
   $('btn-send').disabled = true;
 
-  // Optimistic render
   state.messages.push(msg);
   state.waitingForReplyId = msg.id;
   renderHeader();
@@ -387,13 +456,8 @@ async function handleTogglePause() {
   }
 }
 
-function openSettings() {
-  $('settings-modal').hidden = false;
-}
-
-function closeSettings() {
-  $('settings-modal').hidden = true;
-}
+function openSettings() { $('settings-modal').hidden = false; }
+function closeSettings() { $('settings-modal').hidden = true; }
 
 function bindEvents() {
   $('mode-ask').addEventListener('click', () => setMode('ask'));
@@ -417,6 +481,34 @@ function bindEvents() {
   $('sheet-close-bg').addEventListener('click', closeSettings);
   $('btn-toggle-pause').addEventListener('click', handleTogglePause);
 
+  $('add-bot-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('bot-name').value.trim();
+    const role = $('bot-role').value.trim();
+    const apiKeyEnv = $('bot-key-slot').value;
+    if (!name || !role) return;
+
+    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `bot-${Date.now()}`;
+    await updateBotList((curr) => {
+      if (curr.bots.some((b) => b.id === id)) {
+        throw new Error(`Bot "${name}" already exists.`);
+      }
+      const color = BOT_COLORS[curr.bots.length % BOT_COLORS.length];
+      curr.bots.push({
+        id,
+        name,
+        role,
+        personality: `Sharp teammate specializing in ${role}. Collaborates openly, challenges weak assumptions, and focuses on $0 real-world value.`,
+        color,
+        api_key_env: apiKeyEnv,
+        is_lead: false,
+        enabled: true,
+      });
+      return curr;
+    }, `${name} joined the team!`);
+    e.target.reset();
+  });
+
   $('token-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const val = $('gh-token').value.trim();
@@ -436,11 +528,8 @@ function bindEvents() {
     showToast('Token removed from this phone.');
   });
 
-  // Gentle background refresh every 25s so new 15-min cycle updates appear automatically
   setInterval(() => {
-    if (!document.hidden && !state.waitingForReplyId) {
-      refreshState();
-    }
+    if (!document.hidden && !state.waitingForReplyId) refreshState();
   }, 25000);
 }
 

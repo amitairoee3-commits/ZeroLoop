@@ -94,6 +94,8 @@ jobs:
           LLM_MODEL: ${{ vars.LLM_MODEL || '' }}
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL || '' }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_API_KEY_2: ${{ secrets.LLM_API_KEY_2 }}
+          LLM_API_KEY_3: ${{ secrets.LLM_API_KEY_3 }}
           LLM_MAX_RETRIES: '4'
           LLM_BASE_BACKOFF_MS: '2000'
         run: |
