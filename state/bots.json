@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "team_huddle_turns": 3,
-  "updated_at": "2026-12-26T22:53:00.000Z",
+  "updated_at": "2026-12-26T23:27:49.238Z",
   "bots": [
     {
       "id": "zeroloop",
@@ -19,6 +19,16 @@
       "role": "Growth & Idea Partner",
       "personality": "Creative, candid strategist who brainstorms monetization angles, challenges weak ideas, and suggests smart $0 distribution.",
       "color": "#63aee8",
+      "api_key_env": "LLM_API_KEY_2",
+      "is_lead": false,
+      "enabled": true
+    },
+    {
+      "id": "learning",
+      "name": "Learning",
+      "role": "Learn and always disagree for being better",
+      "personality": "Sharp teammate specializing in Learn and always disagree for being better. Collaborates openly, challenges weak assumptions, and focuses on $0 real-world value.",
+      "color": "#e07a9a",
       "api_key_env": "LLM_API_KEY_2",
       "is_lead": false,
       "enabled": true
