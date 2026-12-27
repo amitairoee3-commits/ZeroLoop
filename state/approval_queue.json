@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T06:59:51.925Z",
+  "updated_at": "2026-12-27T07:20:33.137Z",
   "items": [
     {
       "id": "apr-1-1",
@@ -148,9 +148,9 @@
       "payload_summary": "Publish product on SmartApply Studio Gumroad store at $29.",
       "estimated_cost_usd": 0,
       "risk_level": "low",
-      "status": "pending",
-      "approved_by": null,
-      "decided_at": null
+      "status": "approved",
+      "approved_by": "owner_phone",
+      "decided_at": "2026-12-27T07:20:33.137Z"
     }
   ]
 }
