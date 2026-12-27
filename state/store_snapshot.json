@@ -1,11 +1,23 @@
 {
-  "connected": false,
-  "ok": false,
+  "connected": true,
+  "ok": true,
   "provider": "Gumroad",
-  "store_name": null,
-  "store_url": null,
-  "products": [],
-  "total_products": 0,
+  "store_name": "Roy",
+  "store_url": "https://smartapplystudio.gumroad.com",
+  "products": [
+    {
+      "id": "qkV5AeOIENYHMoXmywjkRg==",
+      "name": "Remote Job Starter Kit – Free Edition",
+      "price_usd": 0,
+      "formatted_price": "$0+",
+      "short_url": "https://smartapplystudio.gumroad.com/l/taicqv",
+      "published": true,
+      "sales_count": 0,
+      "sales_usd_cents": 0,
+      "summary": "Remote job success starts here — resume template, job tracker, and interview prep included (FREE!)"
+    }
+  ],
+  "total_products": 1,
   "total_sales_count": 0,
-  "checked_at": null
+  "checked_at": "2026-12-27T01:24:42.835Z"
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "active_experiment_id": null,
-  "updated_at": "2026-12-27T00:56:02.676Z",
+  "active_experiment_id": "exp-003-csv-schema-validator",
+  "updated_at": "2026-12-27T01:24:42.835Z",
   "experiments": [
     {
       "id": "exp-001-freelance-rate-calc",
@@ -43,6 +43,26 @@
       },
       "best_score": 85,
       "ended_at": "2026-12-27T00:56:02.676Z"
+    },
+    {
+      "id": "exp-003-csv-schema-validator",
+      "title": "Zero-Dependency Messy CSV/Excel to Strict JSON Schema Validator",
+      "niche": "Developer & Operations Data Tooling",
+      "hypothesis": "Providing a free browser-based and CLI CSV-to-JSON schema validator that catches bad types, missing fields, and date corruptions instantly will attract frustrated backend devs and ops engineers, converting them to a $19 Pro Schema Preset Pack (Stripe/Shopify/HubSpot/n8n batch import schemas).",
+      "target_buyer": "Backend developers, data ops engineers, and SaaS founders building CSV import pipelines",
+      "revenue_model": "Free web & CLI utility -> optional $19 Pro Schema Preset Pack via Gumroad ($0 upfront cost)",
+      "asset_path": "workspaces/exp-003-csv-schema-validator/",
+      "status": "active",
+      "cycle_count": 1,
+      "best_score": 58,
+      "created_at": "2026-12-27T01:24:42.835Z",
+      "updated_at": "2026-12-27T01:24:42.835Z",
+      "pivot_reason": null,
+      "metrics": {
+        "clicks": 0,
+        "signups": 0,
+        "revenue_usd": 0
+      }
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "brain_version": 5,
-  "updated_at": "2026-12-27T00:56:07.422Z",
+  "brain_version": 6,
+  "updated_at": "2026-12-27T01:25:04.362Z",
   "strategist_rules": [
     "Mine real buyer pain points from Hacker News, GitHub Issues, npm demand, and Reddit (read-only) before proposing any product.",
     "NEVER propose generic static calculators, bare landing pages, or \"build website -> post on Reddit\".",
@@ -9,14 +9,16 @@
     "Always design a crisp, realistic $0-upfront path to first real dollar (e.g., interactive live preview + downloadable pack / clear buyer wedge).",
     "Every product proposal must now include a specific outbound distribution wedge (where the exact target buyer hangs out and how to reach them without spam) before build approval.",
     "Every distribution playbook must define exact direct-outbound targets (e.g. specific open-source maintainers or Slack communities) with non-spammy value hooks.",
-    "Every product proposal must incorporate an immediate transaction or checkout integration point (e.g. Gumroad/Stripe link) rather than placeholder distribution notes, eliminating passive gaps."
+    "Every product proposal must incorporate an immediate transaction or checkout integration point (e.g. Gumroad/Stripe link) rather than placeholder distribution notes, eliminating passive gaps.",
+    "Every product proposal must specify the exact distribution wedge and include a pre-written outreach script for a targeted community or direct buyer."
   ],
   "builder_standards": [
     "ALWAYS read existing workspace files first and make surgical, compounding upgrades — never discard working features accidentally.",
     "Every web UI must look bespoke, editorial, and intentional — refined typography, generous whitespace, crisp contrast, responsive mobile layout, zero Lorem Ipsum or TODO placeholders.",
     "Every JS file must pass `node --check`, every JSON/workflow file must parse cleanly, and every HTML file must work standalone with zero broken local imports.",
     "Include clear copy-pasteable usage instructions and real examples so a stranger gets value in under 60 seconds.",
-    "ALWAYS execute a programmatic dry-run or syntax/schema parser test on every configuration export (n8n JSON, workflow YAML, etc.) before marking the build ready."
+    "ALWAYS execute a programmatic dry-run or syntax/schema parser test on every configuration export (n8n JSON, workflow YAML, etc.) before marking the build ready.",
+    "Every web tool must include built-in export/share buttons and ready-to-use sample payloads to eliminate friction for first-time visitors."
   ],
   "critic_rubric": [
     "Score >= 82 ONLY when the build is genuinely distinct, passes all syntax/structure checks, and advances real distribution or product value.",
@@ -33,7 +35,8 @@
     "Notion and Zapier template gaps freelancers complain about",
     "B2B buyer acquisition channels with zero ad spend for developer productivity tools",
     "B2B SaaS founders looking for custom n8n lead enrichment pipelines",
-    "Stripe and Gumroad frictionless micro-digital product checkout mechanisms for dev toolkits"
+    "Stripe and Gumroad frictionless micro-digital product checkout mechanisms for dev toolkits",
+    "Direct developer outreach strategies for open-source micro-tool creators"
   ],
   "evolution_log": [
     {
@@ -63,6 +66,13 @@
       "generation": 1,
       "cycle": 10,
       "reason": "Vitality is at 55 with 0 revenue because we produced workflow verification logs instead of an active transaction endpoint. We are tightening strategist rules and critic rubrics to force immediate mone"
+    },
+    {
+      "version": 6,
+      "timestamp": "2026-12-27T01:25:04.362Z",
+      "generation": 1,
+      "cycle": 11,
+      "reason": "Vitality is at 46.5 HP (HUNGRY) with persistent critiques about missing distribution assets; forcing pre-written outreach scripts and export friction-killers ensures immediate acquisition efforts on t"
     }
   ]
 }

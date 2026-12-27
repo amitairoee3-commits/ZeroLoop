@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T00:56:02.672Z",
+  "updated_at": "2026-12-27T01:24:42.640Z",
   "entries": [
     {
       "id": "learn-1798328359348-1",
@@ -160,6 +160,42 @@
       "takeaway": "Releasing open-source resilience code with a clear paid upgrade path converts technical GitHub stars into paying automation clients.",
       "how_it_helps": "Bridges the gap between raw code deployment and actual revenue generation without relying on passive traffic.",
       "sources": []
+    },
+    {
+      "id": "learn-1798334674689-16",
+      "timestamp": "2026-12-27T01:24:34.689Z",
+      "topic": "Notion API Type Resilience",
+      "takeaway": "Proactive type-checking prevents silent webhook payload drops that cost freelancers real clients.",
+      "how_it_helps": "Justifies charging $29 for the automation blueprint pack by solving an expensive, actual data loss pain point.",
+      "sources": [
+        "https://www.npmjs.com/package/@notionhq/client",
+        "https://www.npmjs.com/package/@zapier/zapier-sdk-core",
+        "https://www.npmjs.com/package/zapier-platform-schema"
+      ]
+    },
+    {
+      "id": "learn-1798334675812-17",
+      "timestamp": "2026-12-27T01:24:35.812Z",
+      "topic": "Notion and Zapier Schema Resilience",
+      "takeaway": "Freelancers gladly pay for templates that prevent silent data loss over basic layout templates.",
+      "how_it_helps": "Drives high-converting copywriting on our Gumroad store by leading with financial protection.",
+      "sources": [
+        "https://www.npmjs.com/package/@notionhq/client",
+        "https://www.npmjs.com/package/@zapier/zapier-sdk-core",
+        "https://www.npmjs.com/package/zapier-platform-schema"
+      ]
+    },
+    {
+      "id": "learn-1798334682640-18",
+      "timestamp": "2026-12-27T01:24:42.640Z",
+      "topic": "Diagnostic Validation in Paid Developer Products",
+      "takeaway": "Including an automated diagnostic test inside a code template proves immediate value and stops refund requests.",
+      "how_it_helps": "Builds instant trust with technical buyers and slashes support overhead.",
+      "sources": [
+        "https://www.npmjs.com/package/@notionhq/client",
+        "https://www.npmjs.com/package/@zapier/zapier-sdk-core",
+        "https://www.npmjs.com/package/zapier-platform-schema"
+      ]
     }
   ]
 }

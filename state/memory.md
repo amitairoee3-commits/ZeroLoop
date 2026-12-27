@@ -31,6 +31,8 @@
 
 - Exp-002 reached deployment readiness, but requires active outbound distribution hooks and a transactional checkout link to move past $0 revenue. | Ratchet REVERTED regression: score dropped from 85 to 65 (>-15 drop). | Vitality 55 HP (HUNGRY).
 
+- Exp-003 CSV Schema Validator built with high craft but lacks active distribution assets; must integrate direct outbound promotion templates to avoid zero traffic. | Ratchet KEPT new experiment build (58/100). | Vitality 46.5 HP (HUNGRY).
+
 ## Killed / Pivoted Niches
 - **exp-001-freelance-rate-calc** (Micro Web Utilities (Freelance & Indie Ops)): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).
 - **exp-002-n8n-lead-triage-pack** (n8n & Make Workflow Automation Blueprints): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).

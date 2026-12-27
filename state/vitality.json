@@ -3,16 +3,16 @@
   "generation": 1,
   "lineage_id": "gen-1-genesis",
   "born_at": "2026-12-27T00:00:25.448Z",
-  "vitality_hp": 55,
+  "vitality_hp": 46.5,
   "max_hp": 100,
   "tier": "HUNGRY",
-  "cycles_alive": 4,
-  "cycles_without_revenue": 4,
+  "cycles_alive": 5,
+  "cycles_without_revenue": 5,
   "total_deaths": 0,
-  "last_burn_hp": 11,
+  "last_burn_hp": 8.5,
   "last_gain_hp": 0,
   "last_verified_revenue_usd": 0,
-  "updated_at": "2026-12-27T00:56:02.676Z",
+  "updated_at": "2026-12-27T01:24:42.835Z",
   "history": [
     {
       "timestamp": "2026-12-27T00:06:40.575Z",
@@ -53,6 +53,16 @@
       "gain": 0,
       "tier": "HUNGRY",
       "note": "Failed validation / ratchet regression (-11 HP)."
+    },
+    {
+      "timestamp": "2026-12-27T01:24:42.835Z",
+      "generation": 1,
+      "cycle_in_gen": 5,
+      "hp": 46.5,
+      "burn": 8.5,
+      "gain": 0,
+      "tier": "HUNGRY",
+      "note": "Weak/generic output (58/100) penalized (-8.5 HP)."
     }
   ]
 }

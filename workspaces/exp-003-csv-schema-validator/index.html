@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV Schema Validator | Zero-Dependency Data Ingestion Guard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #090a0f;
+            --surface: #13151f;
+            --surface-hover: #1a1d2d;
+            --border: #222638;
+            --border-focus: #3b82f6;
+            --text: #f3f4f6;
+            --text-muted: #9ca3af;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --accent: #10b981;
+            --error: #ef4444;
+            --error-bg: rgba(239, 68, 68, 0.1);
+            --success-bg: rgba(16, 185, 129, 0.1);
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.5; padding: 2rem 1rem; min-height: 100vh; }
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+        .badge { background: var(--success-bg); color: var(--accent); padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-family: var(--font-mono); }
+        h1 { font-size: 1.875rem; font-weight: 700; letter-spacing: -0.025em; margin-top: 0.5rem; }
+        p.subtitle { color: var(--text-muted); font-size: 0.95rem; margin-top: 0.25rem; }
+
+        .pro-banner { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); border: 1px solid #4338ca; border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .pro-banner h3 { font-size: 1.1rem; font-weight: 600; color: #e0e7ff; }
+        .pro-banner p { font-size: 0.85rem; color: #c7d2fe; margin-top: 0.2rem; }
+        .btn-pro { background: #6366f1; color: white; padding: 0.6rem 1.2rem; border-radius: 0.5rem; font-weight: 600; text-decoration: none; font-size: 0.875rem; transition: background 0.2s; }
+        .btn-pro:hover { background: #4f46e5; }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1.5rem; }
+        .card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+        
+        label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+        textarea, select, input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 0.75rem; border-radius: 0.5rem; font-family: var(--font-mono); font-size: 0.85rem; resize: vertical; }
+        textarea:focus, select:focus { outline: none; border-color: var(--border-focus); }
+        
+        .controls { display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap; }
+        button { background: var(--primary); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-weight: 600; cursor: pointer; font-size: 0.875rem; transition: background 0.2s; }
+        button:hover { background: var(--primary-hover); }
+        button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        button.secondary:hover { background: var(--surface-hover); }
+
+        .results-box { margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1.5rem; }
+        .status-badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 600; font-size: 0.875rem; font-family: var(--font-mono); margin-bottom: 1rem; }
+        .status-badge.success { background: var(--success-bg); color: var(--accent); }
+        .status-badge.error { background: var(--error-bg); color: var(--error); }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.85rem; font-family: var(--font-mono); }
+        th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); }
+        th { color: var(--text-muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+        tr.error-row { background: var(--error-bg); }
+
+        .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+        .tab { background: none; border: none; color: var(--text-muted); padding: 0.25rem 0.5rem; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+        .tab.active { color: var(--primary); border-bottom: 2px solid var(--primary); }
+
+        footer { margin-top: 3rem; text-align: center; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border); padding-top: 1.5rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <span class="badge">Zero-Dependency Dev Tool</span>
+                <h1>CSV Schema Validator & Exporter</h1>
+                <p class="subtitle">Validate messy CSV inputs against strict type rules instantly in your browser. No data leaves your machine.</p>
+            </div>
+            <button class="secondary" onclick="loadSampleData()">Load Sample Data</button>
+        </header>
+
+        <div class="pro-banner">
+            <div>
+                <h3>Need Production-Ready Schema Presets?</h3>
+                <p>Get the $19 Pro Pack: Stripe payouts, Shopify customer exports, HubSpot contacts, & n8n batch import schemas with strict validation rules.</p>
+            </div>
+            <a href="https://gumroad.com" target="_blank" class="btn-pro">Get Pro Pack ($19)</a>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h2>Input Data</h2>
+                <div style="margin-bottom: 1rem;">
+                    <label>CSV Data (Comma or Tab separated)</label>
+                    <textarea id="csvInput" rows="10" placeholder="id,email,age,active,joined_date
+1,alice@example.com,30,true,2023-01-15
+2,bob@example,invalid_age,false,2023-05-20
+3,,25,yes,"></textarea>
+                </div>
+                <div>
+                    <label>JSON Schema Definition</label>
+                    <textarea id="schemaInput" rows="10"></textarea>
+                </div>
+                <div class="controls">
+                    <button onclick="runValidation()">Validate CSV</button>
+                    <button class="secondary" onclick="generateOutputs()">Generate TypeScript / JSON Schema</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Validation Results & Output</h2>
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('validation')">Validation Report</button>
+                    <button class="tab" onclick="switchTab('export')">Code Export</button>
+                </div>
+
+                <div id="tabValidation">
+                    <div id="statusContainer">
+                        <div class="status-badge secondary" style="background: var(--surface-hover); color: var(--text-muted);">
+                            Awaiting validation run...
+                        </div>
+                    </div>
+                    <div id="errorTableContainer"></div>
+                </div>
+
+                <div id="tabExport" style="display: none;">
+                    <label>Generated TypeScript Interfaces</label>
+                    <textarea id="tsOutput" rows="8" readonly style="margin-bottom: 1rem;"></textarea>
+                    <label>Generated JSON Schema</label>
+                    <textarea id="jsonSchemaOutput" rows="8" readonly></textarea>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>ZeroLoop Builder Gen 1 &bull; Open-source & local-first client-side data validation tool.</p>
+        </footer>
+    </div>
+
+    <script>
+        const defaultSchema = {
+            "fields": {
+                "id": { "type": "integer", "required": true },
+                "email": { "type": "email", "required": true },
+                "age": { "type": "integer", "required": false, "min": 0, "max": 120 },
+                "active": { "type": "boolean", "required": true },
+                "joined_date": { "type": "date", "required": false }
+            }
+        };
+
+        document.getElementById('schemaInput').value = JSON.stringify(defaultSchema, null, 2);
+
+        function loadSampleData() {
+            document.getElementById('csvInput').value = `id,email,age,active,joined_date
+1,alice@example.com,30,true,2023-01-15
+2,bob@example.com,invalid_age,false,2023-05-20
+3,,25,yes,
+4,charlie@example.com,150,true,2023-12-01`;
+        }
+        loadSampleData();
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            if (tab === 'validation') {
+                document.querySelectorAll('.tab')[0].classList.add('active');
+                document.getElementById('tabValidation').style.display = 'block';
+                document.getElementById('tabExport').style.display = 'none';
+            } else {
+                document.querySelectorAll('.tab')[1].classList.add('active');
+                document.getElementById('tabValidation').style.display = 'none';
+                document.getElementById('tabExport').style.display = 'block';
+                generateOutputs();
+            }
+        }
+
+        function parseCSV(text) {
+            const lines = text.trim().split(/\r?\n/);
+            if (lines.length === 0) return { headers: [], rows: [] };
+            const headers = lines[0].split(',').map(h => h.trim());
+            const rows = [];
+            for (let i = 1; i < lines.length; i++) {
+                const currentLine = lines[i].split(',');
+                const row = {};
+                headers.forEach((h, index) => {
+                    row[h] = currentLine[index] !== undefined ? currentLine[index].trim() : '';
+                });
+                rows.push({ rowNumber: i + 1, data: row });
+            }
+            return { headers, rows };
+        }
+
+        function validateValue(val, rule) {
+            if (val === '' || val === undefined || val === null) {
+                return rule.required ? "Field is required" : null;
+            }
+            
+            switch (rule.type) {
+                case 'integer':
+                    if (!/^[-+]?\d+$/.test(val)) return "Not a valid integer";
+                    const num = parseInt(val, 10);
+                    if (rule.min !== undefined && num < rule.min) return `Value below min (${rule.min})`;
+                    if (rule.max !== undefined && num > rule.max) return `Value above max (${rule.max})`;
+                    break;
+                case 'number':
+                    if (isNaN(Number(val))) return "Not a valid number";
+                    break;
+                case 'boolean':
+                    if (!['true', 'false', '1', '0', 'yes', 'no'].includes(val.toLowerCase())) return "Not a valid boolean";
+                    break;
+                case 'email':
+                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return "Not a valid email address";
+                    break;
+                case 'date':
+                    if (isNaN(Date.parse(val))) return "Not a valid date string";
+                    break;
+                case 'string':
+                default:
+                    break;
+            }
+            return null;
+        }
+
+        function runValidation() {
+            switchTab('validation');
+            const csvText = document.getElementById('csvInput').value;
+            let schema;
+            try {
+                schema = JSON.parse(document.getElementById('schemaInput').value);
+            } catch (e) {
+                alert('Invalid JSON Schema: ' + e.message);
+                return;
+            }
+
+            const { headers, rows } = parseCSV(csvText);
+            const fieldRules = schema.fields || {};
+            let totalErrors = 0;
+            const errorReport = [];
+
+            rows.forEach(r => {
+                const rowErrors = {};
+                headers.forEach(h => {
+                    const rule = fieldRules[h];
+                    if (rule) {
+                        const err = validateValue(r.data[h], rule);
+                        if (err) {
+                            rowErrors[h] = err;
+                            totalErrors++;
+                        }
+                    }
+                });
+                if (Object.keys(rowErrors).length > 0) {
+                    errorReport.push({ rowNumber: r.rowNumber, data: r.data, errors: rowErrors });
+                }
+            });
+
+            const statusContainer = document.getElementById('statusContainer');
+            const tableContainer = document.getElementById('errorTableContainer');
+
+            if (totalErrors === 0) {
+                statusContainer.innerHTML = `<div class="status-badge success">✓ CSV validated successfully (${rows.length} rows checked, 0 errors)</div>`;
+                tableContainer.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem;">All rows passed schema validation rules.</p>`;
+            } else {
+                statusContainer.innerHTML = `<div class="status-badge error">✕ Validation failed (${totalErrors} error(s) across ${errorReport.length} row(s))</div>`;
+                
+                let html = `<table><thead><tr><th>Row</th><th>Field</th><th>Value</th><th>Error</th></tr></thead><tbody>`;
+                errorReport.forEach(errObj => {
+                    Object.entries(errObj.errors).forEach(([field, errDesc]) => {
+                        html += `<tr class="error-row"><td>#${errObj.rowNumber}</td><td><strong>${field}</strong></td><td><code>${errObj.data[field]}</code></td><td>${errDesc}</td></tr>`;
+                    });
+                });
+                html += `</tbody></table>`;
+                tableContainer.innerHTML = html;
+            }
+        }
+
+        function generateOutputs() {
+            let schema;
+            try {
+                schema = JSON.parse(document.getElementById('schemaInput').value);
+            } catch (e) {
+                return;
+            }
+
+            const fields = schema.fields || {};
+            let ts = "export interface ImportedRow {\n";
+            let jsonSchema = {
+                "$schema": "http://json-schema.org/draft-07/schema#",
+                "type": "object",
+                "properties": {},
+                "required": []
+            };
+
+            Object.entries(fields).forEach(([name, rule]) => {
+                let tsType = "string";
+                if (rule.type === 'integer' || rule.type === 'number') tsType = "number";
+                if (rule.type === 'boolean') tsType = "boolean";
+                
+                ts += `  ${name}${rule.required ? '' : '?'}: ${tsType};\n`;
+
+                jsonSchema.properties[name] = { "type": tsType === 'number' ? 'number' : tsType };
+                if (rule.required) jsonSchema.required.push(name);
+            });
+            ts += "}\n";
+
+            document.getElementById('tsOutput').value = ts;
+            document.getElementById('jsonSchemaOutput').value = JSON.stringify(jsonSchema, null, 2);
+        }
+    </script>
+</body>
+</html>

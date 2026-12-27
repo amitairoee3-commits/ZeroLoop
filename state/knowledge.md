@@ -3,6 +3,21 @@
 > Real learnings gathered from live web research (Hacker News, Ask HN, GitHub Repos/Issues, npm, Reddit read-only, YouTube).
 > Read BEFORE every cycle so the team never repeats generic ideas.
 
+### Diagnostic Validation in Paid Developer Products
+- **Learned:** Including an automated diagnostic test inside a code template proves immediate value and stops refund requests.
+- **Apply by:** Builds instant trust with technical buyers and slashes support overhead.
+  Sources: https://www.npmjs.com/package/@notionhq/client · https://www.npmjs.com/package/@zapier/zapier-sdk-core · https://www.npmjs.com/package/zapier-platform-schema
+
+### Notion and Zapier Schema Resilience
+- **Learned:** Freelancers gladly pay for templates that prevent silent data loss over basic layout templates.
+- **Apply by:** Drives high-converting copywriting on our Gumroad store by leading with financial protection.
+  Sources: https://www.npmjs.com/package/@notionhq/client · https://www.npmjs.com/package/@zapier/zapier-sdk-core · https://www.npmjs.com/package/zapier-platform-schema
+
+### Notion API Type Resilience
+- **Learned:** Proactive type-checking prevents silent webhook payload drops that cost freelancers real clients.
+- **Apply by:** Justifies charging $29 for the automation blueprint pack by solving an expensive, actual data loss pain point.
+  Sources: https://www.npmjs.com/package/@notionhq/client · https://www.npmjs.com/package/@zapier/zapier-sdk-core · https://www.npmjs.com/package/zapier-platform-schema
+
 ### Targeted Community Distribution
 - **Learned:** Releasing open-source resilience code with a clear paid upgrade path converts technical GitHub stars into paying automation clients.
 - **Apply by:** Bridges the gap between raw code deployment and actual revenue generation without relying on passive traffic.

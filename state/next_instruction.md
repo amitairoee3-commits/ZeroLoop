@@ -1,1 +1,1 @@
-Create a fully functional HTML/Markdown sales landing page with a direct checkout link placeholder and a concrete, active outbound outreach script for specific automation subreddits and Discord servers.
+Inject concrete outbound distribution assets (HN Show post, Reddit r/webdev launch post, and Twitter thread templates) directly into the repository and README, ensuring active traffic generation hooks are present before the next cycle.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T00:56:02.676Z",
+  "updated_at": "2026-12-27T01:24:42.835Z",
   "items": [
     {
       "id": "apr-1-1",
@@ -101,6 +101,21 @@
       "title": "Publish Exp-002 n8n Lead Triage Pack to GitHub Public Repository",
       "description": "Publish the validated n8n workflow JSON, landing page, and documentation to a public GitHub repository to drive developer discovery and inbound traffic.",
       "payload_summary": "Push exp-002 files to public GitHub repository and activate landing page.",
+      "estimated_cost_usd": 0,
+      "risk_level": "low",
+      "status": "pending",
+      "approved_by": null,
+      "decided_at": null
+    },
+    {
+      "id": "apr-11-8",
+      "created_at": "2026-12-27T01:24:42.835Z",
+      "experiment_id": "exp-003-csv-schema-validator",
+      "action_type": "publish_publicly",
+      "autonomy_tier": "REQUIRES_APPROVAL",
+      "title": "Publish CSV Schema Validator to GitHub Pages & Gumroad",
+      "description": "Deploy the standalone index.html utility to GitHub Pages and list the $19 Pro Schema Preset Pack on Gumroad to begin capturing backend developer search traffic.",
+      "payload_summary": "Deploy static HTML tool and link to $19 Gumroad product.",
       "estimated_cost_usd": 0,
       "risk_level": "low",
       "status": "pending",

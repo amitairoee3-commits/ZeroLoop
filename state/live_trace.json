@@ -1,10 +1,38 @@
 {
-  "status": "idle",
-  "cycle_number": 0,
-  "phase": "idle",
-  "actor": "ZeroLoop",
-  "detail": "Standing by for next heartbeat.",
-  "started_at": null,
-  "updated_at": "2026-12-27T01:23:29.174Z",
-  "steps": []
+  "status": "completed",
+  "cycle_number": 11,
+  "experiment_id": "exp-003-csv-schema-validator",
+  "experiment_title": "Zero-Dependency Messy CSV/Excel to Strict JSON Schema Validator",
+  "phase": "completed",
+  "actor": "ZeroLoop Team",
+  "detail": "OPTIMIZE (58/100) · 2 file(s) · Brain v6",
+  "started_at": "2026-12-27T01:24:42.835Z",
+  "updated_at": "2026-12-27T01:25:08.310Z",
+  "steps": [
+    {
+      "phase": "store_sync",
+      "label": "Gumroad synced (1 product, 0 sales)",
+      "ok": true
+    },
+    {
+      "phase": "strategist",
+      "label": "Strategy: Zero-Dependency Messy CSV/Excel to Strict JSON Schema Validator (0 live tool calls)",
+      "ok": true
+    },
+    {
+      "phase": "builder",
+      "label": "Built 2 file(s)",
+      "ok": true
+    },
+    {
+      "phase": "critic",
+      "label": "Audit 58/100 · OPTIMIZE",
+      "ok": true
+    },
+    {
+      "phase": "evolver",
+      "label": "Brain v6",
+      "ok": true
+    }
+  ]
 }
