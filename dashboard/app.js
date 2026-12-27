@@ -526,12 +526,14 @@ function renderWorkCard(m) {
 
   const filesHtml = (wc.files || [])
     .map((f) => {
-      const isHtml = /\.html?$/i.test(f.path);
+      const cleanRel = String(f.path || '').replace(/^workspaces\/[^/]+\//, '');
+      const cleanRepo = `workspaces/${wc.experiment_id}/${cleanRel}`;
+      const isHtml = /\.html?$/i.test(cleanRel);
       if (isHtml) {
-        const previewHref = `${state.basePrefix}/apps/${wc.experiment_id}/${f.path}`;
-        return `<button type="button" class="file-chip preview" data-preview-app="${escapeHtml(previewHref)}" data-preview-title="${escapeHtml(wc.title || f.path)}">▶ Preview ${escapeHtml(f.path)}</button>`;
+        const previewHref = `${state.basePrefix}/apps/${wc.experiment_id}/${cleanRel}`;
+        return `<button type="button" class="file-chip preview" data-preview-app="${escapeHtml(previewHref)}" data-preview-title="${escapeHtml(wc.title || cleanRel)}">▶ Preview ${escapeHtml(cleanRel)}</button>`;
       }
-      return `<button type="button" class="file-chip" data-open-file="${escapeHtml(f.repo_path)}" data-open-title="${escapeHtml(f.path)}">📄 ${escapeHtml(f.path)}</button>`;
+      return `<button type="button" class="file-chip" data-open-file="${escapeHtml(cleanRepo)}" data-open-title="${escapeHtml(cleanRel)}">📄 ${escapeHtml(cleanRel)}</button>`;
     })
     .join('');
 

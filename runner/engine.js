@@ -829,8 +829,9 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
     if (!ratchet.keep) statusPieces.push('Ratchet Reverted');
     if (archivedSkill) statusPieces.push(`+Skill: ${archivedSkill.name}`);
 
+    const normRel = (p) => String(p || '').replace(/^workspaces\/[^/]+\//, '');
     const htmlFile = writtenFiles.find((f) => /\.html?$/i.test(f.path));
-    const previewUrl = htmlFile ? `./apps/${experimentId}/${htmlFile.path}` : null;
+    const previewUrl = htmlFile ? `./apps/${experimentId}/${normRel(htmlFile.path)}` : null;
     const nextMoveLine = String(nextInstructionText || '')
       .split('\n')
       .map((l) => l.trim())
@@ -902,11 +903,14 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
         ratchet_kept: ratchet.keep,
         archived_skill: archivedSkill ? archivedSkill.name : null,
         preview_url: previewUrl,
-        files: writtenFiles.slice(0, 6).map((f) => ({
-          path: f.path,
-          repo_path: `workspaces/${experimentId}/${f.path}`,
-          summary: String(f.summary || '').slice(0, 120),
-        })),
+        files: writtenFiles.slice(0, 6).map((f) => {
+          const rel = normRel(f.path);
+          return {
+            path: rel,
+            repo_path: `workspaces/${experimentId}/${rel}`,
+            summary: String(f.summary || '').slice(0, 120),
+          };
+        }),
         tools_used: toolEvidence.map((t) => ({
           tool: t.tool,
           query: String(t.query || t.url || '').slice(0, 80),
