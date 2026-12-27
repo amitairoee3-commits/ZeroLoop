@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T07:20:33.137Z",
+  "updated_at": "2026-12-27T07:20:48.066Z",
   "items": [
     {
       "id": "apr-1-1",
@@ -150,7 +150,10 @@
       "risk_level": "low",
       "status": "approved",
       "approved_by": "owner_phone",
-      "decided_at": "2026-12-27T07:20:33.137Z"
+      "decided_at": "2026-12-27T07:20:33.137Z",
+      "executed_at": "2026-12-27T07:20:48.066Z",
+      "execution_status": "executed",
+      "execution_note": "✅ Approved action logged & marked ready: Publish Hardened Agent Orchestration & Security Pack ($29)"
     }
   ]
 }
