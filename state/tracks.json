@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T14:20:53.243Z",
+  "updated_at": "2026-12-27T17:20:07.551Z",
   "tracks": [
     {
       "id": "ai_agent_dev_tooling",
@@ -13,6 +13,18 @@
       "verified_revenue_usd": 0,
       "created_at": "2026-12-27T06:59:51.925Z",
       "updated_at": "2026-12-27T14:20:53.243Z"
+    },
+    {
+      "id": "offline_laptop_model_benchmark",
+      "name": "Offline Laptop Model Benchmark & Security Auditor CLI",
+      "thesis": "By offering a high-utility local CLI tool that benchmarks offline laptop models and audits their inference memory/security, we capture urgent developer demand from the massive Epoch AI open model wave and convert them di",
+      "status": "active",
+      "attempts": 1,
+      "kills": 0,
+      "best_score": 45,
+      "verified_revenue_usd": 0,
+      "created_at": "2026-12-27T17:20:07.551Z",
+      "updated_at": "2026-12-27T17:20:07.551Z"
     }
   ]
 }

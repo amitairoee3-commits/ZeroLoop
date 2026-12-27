@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "generation": 1,
-  "lineage_id": "gen-1-genesis",
-  "born_at": "2026-12-27T00:00:25.448Z",
-  "vitality_hp": 8.5,
+  "generation": 2,
+  "lineage_id": "gen-2-my647067",
+  "born_at": "2026-12-27T17:20:07.551Z",
+  "vitality_hp": 100,
   "max_hp": 100,
-  "tier": "FLATLINING",
-  "cycles_alive": 9,
-  "cycles_without_revenue": 9,
-  "total_deaths": 0,
-  "last_burn_hp": 11,
+  "tier": "THRIVING",
+  "cycles_alive": 0,
+  "cycles_without_revenue": 0,
+  "total_deaths": 1,
+  "last_burn_hp": 11.5,
   "last_gain_hp": 0,
   "last_verified_revenue_usd": 0,
-  "updated_at": "2026-12-27T14:20:53.243Z",
+  "updated_at": "2026-12-27T17:20:07.551Z",
   "history": [
     {
       "timestamp": "2026-12-27T00:06:40.575Z",
@@ -103,6 +103,26 @@
       "gain": 0,
       "tier": "FLATLINING",
       "note": "Dead-end niche killed (-9 HP). Starvation acceleration (-2 HP)."
+    },
+    {
+      "timestamp": "2026-12-27T17:20:07.551Z",
+      "generation": 1,
+      "cycle_in_gen": 10,
+      "hp": 0,
+      "burn": 11.5,
+      "gain": 0,
+      "tier": "DEAD",
+      "note": "Weak/generic output (45/100) penalized (-8.5 HP). Starvation acceleration (-3 HP)."
+    },
+    {
+      "timestamp": "2026-12-27T17:20:07.551Z",
+      "generation": 2,
+      "cycle_in_gen": 0,
+      "hp": 100,
+      "burn": 0,
+      "gain": 100,
+      "tier": "THRIVING",
+      "note": "REBIRTH: Generation 2 spawned after Gen 1 starved."
     }
   ]
 }

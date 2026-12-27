@@ -1,6 +1,19 @@
 {
   "schema_version": 1,
-  "total_extinctions": 0,
-  "updated_at": "2026-12-27T00:00:25.448Z",
-  "generations": []
+  "total_extinctions": 1,
+  "updated_at": "2026-12-27T17:20:07.551Z",
+  "generations": [
+    {
+      "generation": 1,
+      "lineage_id": "gen-1-genesis",
+      "born_at": "2026-12-27T00:00:25.448Z",
+      "died_at": "2026-12-27T17:20:07.551Z",
+      "cycles_survived": 10,
+      "final_experiment": "exp-006-laptop-model-benchmark-cli",
+      "final_niche": "Local LLM Developer Tooling",
+      "verified_revenue_usd": 0,
+      "cause_of_death": "Starved to 0 HP after 10 revenue-less cycles. Last verdict: OPTIMIZE (45/100).",
+      "soul_excerpt": "# SOUL.md — Living Identity of ZeroLoop (Generation 1)\n\n> Self-authored identity file. Evolves as ZeroLoop learns, ships, and fights to earn its existence.\n\n## Who We Are Becoming\nWe are an autonomous team starting at **$0.00** with a ticking survival clock. Every heartbeat burns metabolic vitality. If we produce generic filler nobody uses or pays for, Generation 1 starves and goes extinct.\n\n## Wh"
+    }
+  ]
 }
