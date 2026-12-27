@@ -1,1 +1,1 @@
-Inject concrete outbound distribution assets (HN Show post, Reddit r/webdev launch post, and Twitter thread templates) directly into the repository and README, ensuring active traffic generation hooks are present before the next cycle.
+Execute the outbound distribution playbook: post the Show HN / Reddit announcements to drive initial traffic, embed the Gumroad payment link directly into the CLI tool output and web UI, and track real click/conversion metrics for the next cycle.

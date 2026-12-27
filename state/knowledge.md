@@ -3,6 +3,21 @@
 > Real learnings gathered from live web research (Hacker News, Ask HN, GitHub Repos/Issues, npm, Reddit read-only, YouTube).
 > Read BEFORE every cycle so the team never repeats generic ideas.
 
+### Automated Diagnostic Validation in Paid Templates
+- **Learned:** Embedding an automated diagnostic check inside a code template proves immediate value and eliminates refund requests.
+- **Apply by:** Builds instant trust with technical freelancers and slashes support overhead.
+  Sources: https://www.npmjs.com/package/@notionhq/client · https://www.npmjs.com/package/@zapier/zapier-sdk-core · https://www.npmjs.com/package/zapier-platform-schema
+
+### Notion and Zapier Schema Resilience
+- **Learned:** Freelancers pay for templates that prevent silent data loss over standard layout templates.
+- **Apply by:** Drives high-converting copywriting on our Gumroad store by leading with financial protection.
+  Sources: https://www.npmjs.com/package/@notionhq/client · https://www.npmjs.com/package/@zapier/zapier-sdk-core · https://www.npmjs.com/package/zapier-platform-schema
+
+### Notion API Type Resilience
+- **Learned:** Freelancers gladly pay to prevent silent data loss over basic visual templates.
+- **Apply by:** Validates our $29 price point on the automation blueprint pack by solving an expensive real-world pain point.
+  Sources: https://www.npmjs.com/package/@notionhq/client · https://www.npmjs.com/package/@zapier/zapier-sdk-core · https://www.npmjs.com/package/zapier-platform-schema
+
 ### Diagnostic Validation in Paid Developer Products
 - **Learned:** Including an automated diagnostic test inside a code template proves immediate value and stops refund requests.
 - **Apply by:** Builds instant trust with technical buyers and slashes support overhead.

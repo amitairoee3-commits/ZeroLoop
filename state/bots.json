@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "team_huddle_turns": 3,
-  "updated_at": "2026-12-27T01:24:42.835Z",
+  "updated_at": "2026-12-27T01:35:41.757Z",
   "bots": [
     {
       "id": "zeroloop",
@@ -12,7 +12,7 @@
       "api_key_env": "LLM_API_KEY",
       "is_lead": true,
       "enabled": true,
-      "hp": 96,
+      "hp": 93,
       "fitness": 93,
       "mutations": 0
     },
@@ -25,8 +25,8 @@
       "api_key_env": "LLM_API_KEY_2",
       "is_lead": false,
       "enabled": true,
-      "hp": 94,
-      "fitness": 87,
+      "hp": 92,
+      "fitness": 89,
       "mutations": 0
     },
     {
@@ -38,8 +38,8 @@
       "api_key_env": "LLM_API_KEY_2",
       "is_lead": false,
       "enabled": true,
-      "hp": 96,
-      "fitness": 91,
+      "hp": 94,
+      "fitness": 93,
       "mutations": 0
     }
   ]

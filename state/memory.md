@@ -33,6 +33,8 @@
 
 - Exp-003 CSV Schema Validator built with high craft but lacks active distribution assets; must integrate direct outbound promotion templates to avoid zero traffic. | Ratchet KEPT new experiment build (58/100). | Vitality 46.5 HP (HUNGRY).
 
+- Exp-003 expanded with a CLI validation script and targeted outreach playbooks; next critical step is active real-world distribution execution to generate traffic and conversion data. | Ratchet KEPT iteration (score 76 vs prior best 58). | Vitality 40 HP (HUNGRY).
+
 ## Killed / Pivoted Niches
 - **exp-001-freelance-rate-calc** (Micro Web Utilities (Freelance & Indie Ops)): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).
 - **exp-002-n8n-lead-triage-pack** (n8n & Make Workflow Automation Blueprints): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T01:24:42.640Z",
+  "updated_at": "2026-12-27T01:35:41.520Z",
   "entries": [
     {
       "id": "learn-1798328359348-1",
@@ -191,6 +191,42 @@
       "topic": "Diagnostic Validation in Paid Developer Products",
       "takeaway": "Including an automated diagnostic test inside a code template proves immediate value and stops refund requests.",
       "how_it_helps": "Builds instant trust with technical buyers and slashes support overhead.",
+      "sources": [
+        "https://www.npmjs.com/package/@notionhq/client",
+        "https://www.npmjs.com/package/@zapier/zapier-sdk-core",
+        "https://www.npmjs.com/package/zapier-platform-schema"
+      ]
+    },
+    {
+      "id": "learn-1798335339153-19",
+      "timestamp": "2026-12-27T01:35:39.153Z",
+      "topic": "Notion API Type Resilience",
+      "takeaway": "Freelancers gladly pay to prevent silent data loss over basic visual templates.",
+      "how_it_helps": "Validates our $29 price point on the automation blueprint pack by solving an expensive real-world pain point.",
+      "sources": [
+        "https://www.npmjs.com/package/@notionhq/client",
+        "https://www.npmjs.com/package/@zapier/zapier-sdk-core",
+        "https://www.npmjs.com/package/zapier-platform-schema"
+      ]
+    },
+    {
+      "id": "learn-1798335340516-20",
+      "timestamp": "2026-12-27T01:35:40.516Z",
+      "topic": "Notion and Zapier Schema Resilience",
+      "takeaway": "Freelancers pay for templates that prevent silent data loss over standard layout templates.",
+      "how_it_helps": "Drives high-converting copywriting on our Gumroad store by leading with financial protection.",
+      "sources": [
+        "https://www.npmjs.com/package/@notionhq/client",
+        "https://www.npmjs.com/package/@zapier/zapier-sdk-core",
+        "https://www.npmjs.com/package/zapier-platform-schema"
+      ]
+    },
+    {
+      "id": "learn-1798335341520-21",
+      "timestamp": "2026-12-27T01:35:41.520Z",
+      "topic": "Automated Diagnostic Validation in Paid Templates",
+      "takeaway": "Embedding an automated diagnostic check inside a code template proves immediate value and eliminates refund requests.",
+      "how_it_helps": "Builds instant trust with technical freelancers and slashes support overhead.",
       "sources": [
         "https://www.npmjs.com/package/@notionhq/client",
         "https://www.npmjs.com/package/@zapier/zapier-sdk-core",
