@@ -29,18 +29,6 @@
       "created_at": "2026-12-27T00:40:29.842Z"
     },
     {
-      "id": "hyp-zero-dependency-messy-csv-excel-",
-      "title": "Zero-Dependency Messy CSV/Excel to Strict JSON Schema Validator",
-      "niche": "Developer & Operations Data Tooling",
-      "buyer_pain": "Ops teams & devs break APIs daily importing messy spreadsheets with bad dates, missing IDs, and broken types.",
-      "revenue_wedge": "Free browser/CLI validator -> $19 Pro preset pack (Stripe/Shopify/HubSpot/n8n schemas + CLI batch runner).",
-      "evidence_score": 82,
-      "status": "candidate",
-      "generation": 1,
-      "mutations": 0,
-      "created_at": "2026-12-27T00:44:01.498Z"
-    },
-    {
       "id": "hyp-gh-actions-audit-kit",
       "title": "GitHub Actions Cost & Security Hardening Starter Pack",
       "niche": "DevOps / Solo SaaS Builders",

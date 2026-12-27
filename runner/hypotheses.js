@@ -100,7 +100,11 @@ export function evolveHypotheses(hypothesesState, {
       .replace(/^-|-$/g, '')
       .slice(0, 32)}`;
 
-    const existing = next.population.find((h) => h.id === slug);
+    const normTitle = String(newCandidate.title).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const existing = next.population.find((h) => {
+      const hNorm = String(h.title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      return h.id === slug || (normTitle && hNorm === normTitle);
+    });
     if (existing) {
       existing.buyer_pain = String(newCandidate.buyer_pain).slice(0, 220);
       existing.revenue_wedge = String(newCandidate.revenue_wedge || existing.revenue_wedge).slice(0, 220);
