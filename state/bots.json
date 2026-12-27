@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "team_huddle_turns": 3,
-  "updated_at": "2026-12-27T00:44:01.498Z",
+  "updated_at": "2026-12-27T00:45:02.431Z",
   "bots": [
     {
       "id": "zeroloop",
@@ -13,7 +13,7 @@
       "is_lead": true,
       "enabled": true,
       "hp": 100,
-      "fitness": 84,
+      "fitness": 89,
       "mutations": 0
     },
     {
@@ -26,7 +26,7 @@
       "is_lead": false,
       "enabled": true,
       "hp": 100,
-      "fitness": 80,
+      "fitness": 87,
       "mutations": 0
     },
     {
@@ -39,7 +39,7 @@
       "is_lead": false,
       "enabled": true,
       "hp": 100,
-      "fitness": 80,
+      "fitness": 87,
       "mutations": 0
     }
   ]

@@ -3,6 +3,21 @@
 > Real learnings gathered from live web research (Hacker News, Ask HN, GitHub Repos/Issues, npm, Reddit read-only, YouTube).
 > Read BEFORE every cycle so the team never repeats generic ideas.
 
+### Notion API Schema Resilience in Automation
+- **Learned:** Adding proactive type-checking and fallback logging for Notion relational fields prevents silent webhook data drops that frustrate paying users.
+- **Apply by:** Turns a standard automation template into an indispensable paid asset that solves a proven, costly freelancer pain point.
+  Sources: https://www.npmjs.com/package/@notionhq/client · https://www.npmjs.com/package/@zapier/zapier-sdk-core · https://www.npmjs.com/package/zapier-platform-schema
+
+### Notion API Type Resilience
+- **Learned:** Freelancers lose clients when webhooks silently drop fields; building error-trapping n8n nodes solves a high-value pain point.
+- **Apply by:** Justifies a paid $29 price tag by preventing actual data loss.
+  Sources: https://www.npmjs.com/package/@notionhq/client · https://www.npmjs.com/package/@zapier/zapier-sdk-core · https://www.npmjs.com/package/zapier-platform-schema
+
+### Notion API Schema Resilience
+- **Learned:** Strict type validation prevents silent payload drops between Zapier/n8n and Notion databases.
+- **Apply by:** Transforms our n8n blueprint into a high-value paid asset that solves a painful, revenue-leaking bottleneck.
+  Sources: https://www.npmjs.com/package/@notionhq/client · https://www.npmjs.com/package/@zapier/zapier-sdk-core · https://www.npmjs.com/package/zapier-platform-schema
+
 ### Notion API Schema Resilience
 - **Learned:** API payloads silently fail or drop properties when multi-select or relational fields mismatch, requiring proactive validation layers in n8n.
 - **Apply by:** Directs our n8n template design to solve the exact data-loss bottleneck freelancers and small agencies will pay to avoid.

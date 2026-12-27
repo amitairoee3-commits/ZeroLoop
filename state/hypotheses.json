@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generation": 1,
-  "updated_at": "2026-12-27T00:44:01.498Z",
+  "updated_at": "2026-12-27T00:45:02.431Z",
   "population": [
     {
       "id": "hyp-n8n-lead-triage",
@@ -9,12 +9,12 @@
       "niche": "Ops & Agency Workflow Automation",
       "buyer_pain": "Small agencies waste hours manually qualifying & routing inbound leads across forms, Slack, and CRMs.",
       "revenue_wedge": "Free single-flow live preview -> $19 complete 5-workflow JSON pack + setup video/docs on Gumroad.",
-      "evidence_score": 82,
+      "evidence_score": 84,
       "status": "testing",
       "generation": 1,
       "mutations": 0,
       "created_at": "2026-12-27T00:40:29.842Z",
-      "updated_at": "2026-12-27T00:44:01.498Z"
+      "updated_at": "2026-12-27T00:45:02.431Z"
     },
     {
       "id": "hyp-sheet-to-validated-json",

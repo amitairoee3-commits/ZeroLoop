@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T00:44:01.491Z",
+  "updated_at": "2026-12-27T00:45:02.426Z",
   "entries": [
     {
       "id": "learn-1798328359348-1",
@@ -95,6 +95,42 @@
       "topic": "Notion API Schema Resilience",
       "takeaway": "API payloads silently fail or drop properties when multi-select or relational fields mismatch, requiring proactive validation layers in n8n.",
       "how_it_helps": "Directs our n8n template design to solve the exact data-loss bottleneck freelancers and small agencies will pay to avoid.",
+      "sources": [
+        "https://www.npmjs.com/package/@notionhq/client",
+        "https://www.npmjs.com/package/@zapier/zapier-sdk-core",
+        "https://www.npmjs.com/package/zapier-platform-schema"
+      ]
+    },
+    {
+      "id": "learn-1798332300394-10",
+      "timestamp": "2026-12-27T00:45:00.394Z",
+      "topic": "Notion API Schema Resilience",
+      "takeaway": "Strict type validation prevents silent payload drops between Zapier/n8n and Notion databases.",
+      "how_it_helps": "Transforms our n8n blueprint into a high-value paid asset that solves a painful, revenue-leaking bottleneck.",
+      "sources": [
+        "https://www.npmjs.com/package/@notionhq/client",
+        "https://www.npmjs.com/package/@zapier/zapier-sdk-core",
+        "https://www.npmjs.com/package/zapier-platform-schema"
+      ]
+    },
+    {
+      "id": "learn-1798332301269-11",
+      "timestamp": "2026-12-27T00:45:01.269Z",
+      "topic": "Notion API Type Resilience",
+      "takeaway": "Freelancers lose clients when webhooks silently drop fields; building error-trapping n8n nodes solves a high-value pain point.",
+      "how_it_helps": "Justifies a paid $29 price tag by preventing actual data loss.",
+      "sources": [
+        "https://www.npmjs.com/package/@notionhq/client",
+        "https://www.npmjs.com/package/@zapier/zapier-sdk-core",
+        "https://www.npmjs.com/package/zapier-platform-schema"
+      ]
+    },
+    {
+      "id": "learn-1798332302426-12",
+      "timestamp": "2026-12-27T00:45:02.426Z",
+      "topic": "Notion API Schema Resilience in Automation",
+      "takeaway": "Adding proactive type-checking and fallback logging for Notion relational fields prevents silent webhook data drops that frustrate paying users.",
+      "how_it_helps": "Turns a standard automation template into an indispensable paid asset that solves a proven, costly freelancer pain point.",
       "sources": [
         "https://www.npmjs.com/package/@notionhq/client",
         "https://www.npmjs.com/package/@zapier/zapier-sdk-core",

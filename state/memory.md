@@ -27,5 +27,7 @@
 
 - Successfully fixed n8n workflow JSON syntax errors and built a clean landing page for exp-002; next focus is driving external traffic and conversion validation. | Ratchet KEPT iteration (score 85 vs prior best 74). | Vitality 69.5 HP (HUNGRY).
 
+- exp-002 lead triage n8n blueprint pack finalized with distribution playbook; shifting focus strictly to outbound execution and traffic generation. | Ratchet KEPT iteration (score 85 vs prior best 85). | Vitality 66 HP (HUNGRY).
+
 ## Killed / Pivoted Niches
 - **exp-001-freelance-rate-calc** (Micro Web Utilities (Freelance & Indie Ops)): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).

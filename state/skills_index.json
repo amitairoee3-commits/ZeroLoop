@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T00:44:22.631Z",
+  "updated_at": "2026-12-27T00:45:10.179Z",
   "skills": [
     {
       "id": "n8n-workflow-json-validator",
@@ -15,6 +15,20 @@
       "source_experiment": "exp-002-n8n-lead-triage-pack",
       "asset_path": "skills_library/n8n-workflow-json-validator/asset.json",
       "updated_at": "2026-12-27T00:44:22.631Z"
+    },
+    {
+      "id": "n8n-distribution-playbook-generator",
+      "name": "n8n-distribution-playbook-generator",
+      "description": "Generates structured distribution playbooks and community outreach templates for n8n automation blueprints.",
+      "tags": [
+        "n8n",
+        "distribution",
+        "marketing",
+        "playbook"
+      ],
+      "source_experiment": "exp-002-n8n-lead-triage-pack",
+      "asset_path": "skills_library/n8n-distribution-playbook-generator/asset.md",
+      "updated_at": "2026-12-27T00:45:10.179Z"
     }
   ]
 }

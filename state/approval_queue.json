@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T00:44:01.498Z",
+  "updated_at": "2026-12-27T00:45:02.431Z",
   "items": [
     {
       "id": "apr-1-1",
@@ -71,6 +71,21 @@
       "title": "Publish Agentic Lead Triage n8n Blueprint Pack",
       "description": "Make the free n8n lead triage workflow JSON and landing page publicly accessible for automation engineers and indie hackers.",
       "payload_summary": "Open-source n8n workflow package designed to capture developer mindshare and inbound organic interest.",
+      "estimated_cost_usd": 0,
+      "risk_level": "low",
+      "status": "pending",
+      "approved_by": null,
+      "decided_at": null
+    },
+    {
+      "id": "apr-9-6",
+      "created_at": "2026-12-27T00:45:02.431Z",
+      "experiment_id": "exp-002-n8n-lead-triage-pack",
+      "action_type": "publish_publicly",
+      "autonomy_tier": "REQUIRES_APPROVAL",
+      "title": "Publish Exp-002 n8n Lead Triage Pack Landing Page & GitHub Assets",
+      "description": "Make the landing page and workflow JSON publicly accessible to developers and automation engineers.",
+      "payload_summary": "Publish static files and README/DISTRIBUTION guides for exp-002.",
       "estimated_cost_usd": 0,
       "risk_level": "low",
       "status": "pending",

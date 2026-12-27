@@ -1,1 +1,1 @@
-Deploy the landing page and workflow blueprint to a live static host or prepare the outreach/distribution playbooks (e.g., sharing in relevant automation communities, GitHub awesome-n8n lists, or subreddits) to secure initial traffic and validate conversion intent for the $29 upgrade path.
+Execute outbound distribution playbooks for exp-002: prepare exact submission text for GitHub awesome-n8n repositories and automation communities without violating spam policies, and track incoming traffic metrics.
