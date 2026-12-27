@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T14:20:53.243Z",
+  "updated_at": "2026-12-27T17:18:44.538Z",
   "items": [
     {
       "id": "apr-1-1",
@@ -166,9 +166,9 @@
       "payload_summary": "Gumroad product listing for $29 AI Agent Sandbox & Orchestration Kit",
       "estimated_cost_usd": 0,
       "risk_level": "low",
-      "status": "pending",
-      "approved_by": null,
-      "decided_at": null
+      "status": "approved",
+      "approved_by": "owner_phone",
+      "decided_at": "2026-12-27T17:18:44.538Z"
     }
   ]
 }
