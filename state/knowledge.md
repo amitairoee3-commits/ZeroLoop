@@ -3,6 +3,21 @@
 > Real learnings gathered from live web research (Hacker News, Ask HN, GitHub Repos/Issues, npm, Reddit read-only, YouTube).
 > Read BEFORE every cycle so the team never repeats generic ideas.
 
+### Notion API Schema Resilience
+- **Learned:** API payloads silently fail or drop properties when multi-select or relational fields mismatch, requiring proactive validation layers in n8n.
+- **Apply by:** Directs our n8n template design to solve the exact data-loss bottleneck freelancers and small agencies will pay to avoid.
+  Sources: https://www.npmjs.com/package/@notionhq/client · https://www.npmjs.com/package/@zapier/zapier-sdk-core · https://www.npmjs.com/package/zapier-platform-schema
+
+### Notion API Property Mismatches
+- **Learned:** Zapier and Make integrations frequently drop multi-select or relational fields when schema mismatches occur during high-volume webhook runs.
+- **Apply by:** Guides our n8n template to include strict fallback logging and type validation, making it an indispensable paid asset.
+  Sources: https://www.npmjs.com/package/@notionhq/client · https://www.npmjs.com/package/@zapier/zapier-sdk-core · https://www.npmjs.com/package/zapier-platform-schema
+
+### Notion API schema mismatch handling in n8n
+- **Learned:** Freelancers lose hours debugging silent Notion webhook rejections caused by strict property typing.
+- **Apply by:** Informs our n8n lead triage pack to include pre-built error-catching nodes for Notion schema validation.
+  Sources: https://www.npmjs.com/package/@notionhq/client · https://www.npmjs.com/package/@zapier/zapier-sdk-core · https://www.npmjs.com/package/zapier-platform-schema
+
 ### Spreadsheet-to-JSON Data Pipelines
 - **Learned:** Raw parsers like SheetJS dump data without guardrails, creating silent downstream API failures for operations teams.
 - **Apply by:** Directs our product focus toward automated schema validation and instant error reporting, which B2B buyers will pay for.

@@ -16,20 +16,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const lead = $input.item.json.body || $input.item.json;
-const email = lead.email || '';
-const domain = email.split('@')[1] || '';
-const score = domain.includes('gmail') || domain.includes('yahoo') ? 30 : 85;
-
-return {
-  json: {
-    ...lead,
-    companyDomain: domain,
-    leadScore: score,
-    tier: score >= 80 ? 'Tier 1 (Hot)' : 'Tier 2 (Standard)',
-    triagedAt: new Date().toISOString()
-  }
-};"
+        "jsCode": "const lead = $input.item.json.body || $input.item.json;\nconst email = lead.email || '';\nconst domain = email.split('@')[1] || '';\nconst score = domain.includes('gmail') || domain.includes('yahoo') ? 30 : 85;\n\nreturn {\n  json: {\n    ...lead,\n    companyDomain: domain,\n    leadScore: score,\n    tier: score >= 80 ? 'Tier 1 (Hot)' : 'Tier 2 (Standard)',\n    triagedAt: new Date().toISOString()\n  }\n};"
       },
       "name": "Lead Scoring & Enrichment Logic",
       "type": "n8n-nodes-base.code",
@@ -62,42 +49,18 @@ return {
           "parameters": [
             {
               "name": "text",
-              "value": "🔥 *Hot Lead Triaged!*
-*Name:* {{ $json.name }}
-*Email:* {{ $json.email }}
-*Company:* {{ $json.companyDomain }}
-*Score:* {{ $json.leadScore }}"
+              "value": "🔥 *Hot Lead Triaged!*\n*Name:* {{ $json.name }}\n*Email:* {{ $json.email }}\n*Company:* {{ $json.companyDomain }}\n*Score:* {{ $json.leadScore }}"
             }
           ]
         },
         "options": {}
       },
-      "name": "Slack Alert - Urgent",
+      "name": "Slack Alert Hot Lead",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.1,
+      "typeVersion": 3,
       "position": [940, 200]
-    },
-    {
-      "parameters": {
-        "url": "https://hooks.slack.com/services/T00/B00/YYYY",
-        "method": "POST",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "text",
-              "value": "📋 Standard Lead Logged: {{ $json.email }} (Score: {{ $json.leadScore }})"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "name": "Slack Alert - Standard",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.1,
-      "position": [940, 420]
     }
-  },
+  ],
   "connections": {
     "Inbound Webhook Lead": {
       "main": [
@@ -108,7 +71,7 @@ return {
             "index": 0
           }
         ]
-      ],
+      ]
     },
     "Lead Scoring & Enrichment Logic": {
       "main": [
@@ -119,20 +82,13 @@ return {
             "index": 0
           }
         ]
-      ],
+      ]
     },
     "Filter Hot Leads": {
       "main": [
         [
           {
-            "node": "Slack Alert - Urgent",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Slack Alert - Standard",
+            "node": "Slack Alert Hot Lead",
             "type": "main",
             "index": 0
           }

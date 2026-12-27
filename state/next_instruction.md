@@ -1,1 +1,1 @@
-Fix the JSON syntax error in workflows/lead-triage-enrichment.json immediately by running a strict JSON parser validation check, then re-verify all node connections.
+Deploy the landing page and workflow blueprint to a live static host or prepare the outreach/distribution playbooks (e.g., sharing in relevant automation communities, GitHub awesome-n8n lists, or subreddits) to secure initial traffic and validate conversion intent for the $29 upgrade path.

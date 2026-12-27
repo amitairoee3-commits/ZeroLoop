@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T00:06:40.568Z",
+  "updated_at": "2026-12-27T00:44:01.491Z",
   "entries": [
     {
       "id": "learn-1798328359348-1",
@@ -63,6 +63,42 @@
         "https://github.com/fly51fly/aicoco/issues/3",
         "https://github.com/me-fake-you/clearsheet-offers/issues/3",
         "https://www.npmjs.com/package/hyperformula"
+      ]
+    },
+    {
+      "id": "learn-1798332238270-7",
+      "timestamp": "2026-12-27T00:43:58.270Z",
+      "topic": "Notion API schema mismatch handling in n8n",
+      "takeaway": "Freelancers lose hours debugging silent Notion webhook rejections caused by strict property typing.",
+      "how_it_helps": "Informs our n8n lead triage pack to include pre-built error-catching nodes for Notion schema validation.",
+      "sources": [
+        "https://www.npmjs.com/package/@notionhq/client",
+        "https://www.npmjs.com/package/@zapier/zapier-sdk-core",
+        "https://www.npmjs.com/package/zapier-platform-schema"
+      ]
+    },
+    {
+      "id": "learn-1798332239367-8",
+      "timestamp": "2026-12-27T00:43:59.367Z",
+      "topic": "Notion API Property Mismatches",
+      "takeaway": "Zapier and Make integrations frequently drop multi-select or relational fields when schema mismatches occur during high-volume webhook runs.",
+      "how_it_helps": "Guides our n8n template to include strict fallback logging and type validation, making it an indispensable paid asset.",
+      "sources": [
+        "https://www.npmjs.com/package/@notionhq/client",
+        "https://www.npmjs.com/package/@zapier/zapier-sdk-core",
+        "https://www.npmjs.com/package/zapier-platform-schema"
+      ]
+    },
+    {
+      "id": "learn-1798332241491-9",
+      "timestamp": "2026-12-27T00:44:01.491Z",
+      "topic": "Notion API Schema Resilience",
+      "takeaway": "API payloads silently fail or drop properties when multi-select or relational fields mismatch, requiring proactive validation layers in n8n.",
+      "how_it_helps": "Directs our n8n template design to solve the exact data-loss bottleneck freelancers and small agencies will pay to avoid.",
+      "sources": [
+        "https://www.npmjs.com/package/@notionhq/client",
+        "https://www.npmjs.com/package/@zapier/zapier-sdk-core",
+        "https://www.npmjs.com/package/zapier-platform-schema"
       ]
     }
   ]

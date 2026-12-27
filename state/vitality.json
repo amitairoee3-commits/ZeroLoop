@@ -3,16 +3,16 @@
   "generation": 1,
   "lineage_id": "gen-1-genesis",
   "born_at": "2026-12-27T00:00:25.448Z",
-  "vitality_hp": 73,
+  "vitality_hp": 69.5,
   "max_hp": 100,
-  "tier": "THRIVING",
-  "cycles_alive": 1,
-  "cycles_without_revenue": 1,
+  "tier": "HUNGRY",
+  "cycles_alive": 2,
+  "cycles_without_revenue": 2,
   "total_deaths": 0,
-  "last_burn_hp": 11,
+  "last_burn_hp": 3.5,
   "last_gain_hp": 0,
   "last_verified_revenue_usd": 0,
-  "updated_at": "2026-12-27T00:06:40.575Z",
+  "updated_at": "2026-12-27T00:44:01.498Z",
   "history": [
     {
       "timestamp": "2026-12-27T00:06:40.575Z",
@@ -23,6 +23,16 @@
       "gain": 0,
       "tier": "THRIVING",
       "note": "Failed validation / ratchet regression (-11 HP)."
+    },
+    {
+      "timestamp": "2026-12-27T00:44:01.498Z",
+      "generation": 1,
+      "cycle_in_gen": 2,
+      "hp": 69.5,
+      "burn": 3.5,
+      "gain": 0,
+      "tier": "HUNGRY",
+      "note": "High-craft cycle (85/100) slowed burn (-3.5 HP)."
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "team_huddle_turns": 3,
-  "updated_at": "2026-12-26T23:27:49.238Z",
+  "updated_at": "2026-12-27T00:44:01.498Z",
   "bots": [
     {
       "id": "zeroloop",
@@ -11,7 +11,10 @@
       "color": "#2dd4a0",
       "api_key_env": "LLM_API_KEY",
       "is_lead": true,
-      "enabled": true
+      "enabled": true,
+      "hp": 100,
+      "fitness": 84,
+      "mutations": 0
     },
     {
       "id": "nova",
@@ -21,7 +24,10 @@
       "color": "#63aee8",
       "api_key_env": "LLM_API_KEY_2",
       "is_lead": false,
-      "enabled": true
+      "enabled": true,
+      "hp": 100,
+      "fitness": 80,
+      "mutations": 0
     },
     {
       "id": "learning",
@@ -31,7 +37,10 @@
       "color": "#e07a9a",
       "api_key_env": "LLM_API_KEY_2",
       "is_lead": false,
-      "enabled": true
+      "enabled": true,
+      "hp": 100,
+      "fitness": 80,
+      "mutations": 0
     }
   ]
 }

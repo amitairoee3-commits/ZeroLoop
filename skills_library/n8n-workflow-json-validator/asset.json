@@ -1,0 +1,102 @@
+{
+  "name": "Agentic Lead Triage & Enrichment",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "webhook-lead-inbound",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Inbound Webhook Lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "lead-triage-v1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $input.item.json.body || $input.item.json;\nconst email = lead.email || '';\nconst domain = email.split('@')[1] || '';\nconst score = domain.includes('gmail') || domain.includes('yahoo') ? 30 : 85;\n\nreturn {\n  json: {\n    ...lead,\n    companyDomain: domain,\n    leadScore: score,\n    tier: score >= 80 ? 'Tier 1 (Hot)' : 'Tier 2 (Standard)',\n    triagedAt: new Date().toISOString()\n  }\n};"
+      },
+      "name": "Lead Scoring & Enrichment Logic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.leadScore }}",
+              "operation": "largerEqual",
+              "value2": 80
+            }
+          ]
+        }
+      },
+      "name": "Filter Hot Leads",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [710, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://hooks.slack.com/services/T00/B00/XXXX",
+        "method": "POST",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "🔥 *Hot Lead Triaged!*\n*Name:* {{ $json.name }}\n*Email:* {{ $json.email }}\n*Company:* {{ $json.companyDomain }}\n*Score:* {{ $json.leadScore }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Slack Alert Hot Lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [940, 200]
+    }
+  ],
+  "connections": {
+    "Inbound Webhook Lead": {
+      "main": [
+        [
+          {
+            "node": "Lead Scoring & Enrichment Logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Scoring & Enrichment Logic": {
+      "main": [
+        [
+          {
+            "node": "Filter Hot Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Hot Leads": {
+      "main": [
+        [
+          {
+            "node": "Slack Alert Hot Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

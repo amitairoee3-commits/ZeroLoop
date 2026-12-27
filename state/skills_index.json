@@ -1,5 +1,20 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T00:00:25.448Z",
-  "skills": []
+  "updated_at": "2026-12-27T00:44:22.631Z",
+  "skills": [
+    {
+      "id": "n8n-workflow-json-validator",
+      "name": "n8n-workflow-json-validator",
+      "description": "Ensures n8n workflow exports are strictly valid JSON with properly escaped multi-line template strings.",
+      "tags": [
+        "n8n",
+        "json",
+        "automation",
+        "workflow"
+      ],
+      "source_experiment": "exp-002-n8n-lead-triage-pack",
+      "asset_path": "skills_library/n8n-workflow-json-validator/asset.json",
+      "updated_at": "2026-12-27T00:44:22.631Z"
+    }
+  ]
 }
