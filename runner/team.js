@@ -13,6 +13,7 @@
 import path from 'node:path';
 import { IMMUTABLE_CONSTITUTION } from './constitution.js';
 import { callLLM, parseJsonFromModel, QuotaExhaustedError } from './llm.js';
+import { pickNextVentureTrack, VENTURE_TRACKS } from './pivot.js';
 import { getActivePluginCapabilities, recordPluginRequest } from './plugins.js';
 import { conductResearch, saveLearning } from './research.js';
 import {
@@ -20,17 +21,19 @@ import {
   loadAllState,
   loadChatMessages,
   STATE_FILES,
+  writeJsonAtomic,
   writeTextAtomic,
 } from './state.js';
+import { runTrendRadar } from './trends.js';
 import { buildSurvivalBriefing } from './vitality.js';
 
 const DEFAULT_RESEARCH_TOPICS = [
-  'B2B workflow automation pain points SaaS tools',
-  'n8n make zapier automation templates people pay for',
-  'AI micro-SaaS boring profitable niches',
-  'open source automation workflows small business',
-  'digital products notion templates automation selling',
-  'developer productivity CLI scripts pain points',
+  'faceless YouTube Shorts high RPM viral niches 2026',
+  'small business B2B cold email audit offers that convert',
+  'trending digital products Gumroad templates selling fast',
+  'AI workflow kits non-technical creators pay for',
+  'viral micro-apps riding Google Trends and Reddit',
+  'YouTube automation retention hooks storytelling',
 ];
 
 export function getEnabledBots(botsState) {
@@ -52,11 +55,12 @@ export function getLeadBot(botsState) {
   };
 }
 
-function buildHuddleContext(state, transcript, research, pluginsCap) {
+function buildHuddleContext(state, transcript, research, pluginsCap, liveTrends, recentTeamMsgs = []) {
   const active = state.experiments.experiments.find(
     (e) => e.id === state.experiments.active_experiment_id
   );
   const survival = buildSurvivalBriefing(state.vitality);
+  const nextTrack = pickNextVentureTrack(state.experiments.experiments || []);
   return {
     survival,
     brain_version: state.playbooks?.brain_version || 1,
@@ -66,22 +70,32 @@ function buildHuddleContext(state, transcript, research, pluginsCap) {
     verified_revenue_usd: state.ledger.verified_revenue_usd,
     total_cycles: state.metrics.total_cycles,
     manual_directive: state.config.manual_directive || null,
+    recommended_next_track: nextTrack,
+    available_tracks: VENTURE_TRACKS.map((t) => `${t.id}: ${t.name}`),
+    live_trends: (liveTrends?.trends || []).slice(0, 10),
     active_experiment: active
       ? {
           id: active.id,
           title: active.title,
+          track: active.track || 'viral_micro_tool',
           niche: active.niche,
           cycles: active.cycle_count,
           best_score: active.best_score || 0,
           metrics: active.metrics,
         }
       : null,
-    soul_excerpt: String(state.soul || '').slice(0, 700),
-    knowledge_summary: String(state.knowledge || '').slice(0, 1400),
+    live_store: state.storeSnapshot?.connected
+      ? {
+          url: state.storeSnapshot.store_url,
+          products: (state.storeSnapshot.products || []).map((p) => `${p.name} (${p.formatted_price}, ${p.sales_count} sold)`),
+        }
+      : null,
+    soul_excerpt: String(state.soul || '').slice(0, 500),
+    knowledge_summary: String(state.knowledge || '').slice(0, 900),
     live_research: research
       ? {
           query: research.query,
-          findings: (research.findings || []).slice(0, 12),
+          findings: (research.findings || []).slice(0, 8),
         }
       : null,
     plugins: pluginsCap.map((p) => ({
@@ -90,6 +104,7 @@ function buildHuddleContext(state, transcript, research, pluginsCap) {
       status: p.status,
       category: p.category,
     })),
+    recent_huddles_do_not_repeat: recentTeamMsgs.slice(-4),
     huddle_so_far: transcript.map((m) => ({
       speaker: m.sender_name,
       role: m.sender_role,
@@ -162,18 +177,25 @@ export async function runTeamHuddle({
   const activeTitle = active ? active.title.split('—')[0].trim() : 'our next $0 venture';
   const totalTurns = Math.max(2, Math.min(6, Number(turns || state.bots.team_huddle_turns || 3)));
 
-  const topicPool =
-    Array.isArray(state.playbooks?.research_focus) && state.playbooks.research_focus.length > 0
-      ? state.playbooks.research_focus
-      : DEFAULT_RESEARCH_TOPICS;
+  const liveTrends = await runTrendRadar({ env, dryRun: isDryRun });
+  if (liveTrends?.trends?.length) {
+    await writeJsonAtomic(path.join(repoRoot, 'state', STATE_FILES.trends), liveTrends);
+  }
 
   const researchQuery =
     topic ||
     (state.config.manual_directive && state.config.manual_directive.slice(0, 80)) ||
-    topicPool[Number(state.metrics.total_cycles || 0) % topicPool.length];
+    (liveTrends?.trends?.[0]?.topic && liveTrends.trends[0].topic.slice(0, 70)) ||
+    DEFAULT_RESEARCH_TOPICS[Number(state.metrics.total_cycles || 0) % DEFAULT_RESEARCH_TOPICS.length];
 
   const research = await conductResearch(researchQuery, { env, dryRun: isDryRun });
   const pluginsCap = getActivePluginCapabilities(state.plugins, env);
+  const existingChat = await loadChatMessages(repoRoot);
+  const recentTeamMsgs = existingChat
+    .filter((m) => m.mode === 'team')
+    .slice(-4)
+    .map((m) => `${m.sender_name}: ${String(m.text || '').slice(0, 120)}`);
+
   let pluginsState = state.plugins;
   let learningsState = state.learnings;
 
@@ -191,7 +213,7 @@ export async function runTeamHuddle({
       if (isDryRun) {
         parsed = mockTeamTurn(bot, i, totalTurns, activeTitle);
       } else {
-        const context = buildHuddleContext(state, transcript, research, pluginsCap);
+        const context = buildHuddleContext(state, transcript, research, pluginsCap, liveTrends, recentTeamMsgs);
         const systemPrompt = `${IMMUTABLE_CONSTITUTION}
 
 You are ${bot.name} (${bot.role}). Personality: ${bot.personality}
@@ -200,13 +222,13 @@ ${survival.directive}
 
 You are in a real, urgent, autonomous team huddle with ${otherNames}.
 RULES:
-- STOP suggesting generic HTML calculators, plain landing pages, or "just post it on Reddit".
-- Ground every single point in the REAL live_research findings (Ask HN, Hacker News, GitHub Issues/Repos, npm, Reddit read-only) and knowledge_summary!
-- Debate deeply, kill weak ideas mercilessly, and push toward real value humans voluntarily pay for — while NEVER breaking Law I.
+- NEVER repeat anything from recent_huddles_do_not_repeat! BANNED stale clichés: "Notion webhook", "Zapier drops", "generic CSV validator", "static calculator".
+- NAME AT LEAST ONE SPECIFIC REAL TREND from live_trends (Google Trends, Reddit hot, YouTube, HN, GitHub) and debate how to monetize it RIGHT NOW!
+- We have 5 tracks: YouTube/Shorts Trend Channel, Value-First B2B Email Outreach (via Resend), Trending Gumroad Product (smartapplystudio.gumroad.com), Trend-Surfing Micro-App, and Social Funnel. If our current track got $0 after 2 cycles, PIVOT TRACKS immediately!
 - NEVER say you are waiting for owner instructions — act autonomously!
-- ONLY emit plugin_request if a specific available plugin genuinely unlocks learning, design, or real distribution now.
-- Keep your chat message crisp, human, and sharp (2–3 sentences).
-${isFinalTurn ? '- Wrap up with ONE concrete decision in agreed_next_step AND ONE verified takeaway in learning_note.' : '- Leave room for your teammate to push back or deepen the insight (agreed_next_step: null).'}
+- ONLY emit plugin_request if a specific available plugin (like gmail/Resend for real email sending or youtube for YouTube trends) genuinely unlocks our next concrete move.
+- Keep your chat message crisp, punchy, and real (2–3 sentences).
+${isFinalTurn ? '- Wrap up with ONE concrete pivot/build decision in agreed_next_step AND ONE verified trend takeaway in learning_note.' : '- Push back or sharpen the monetization angle (agreed_next_step: null).'}
 Return ONLY valid JSON:
 {
   "text": "string",

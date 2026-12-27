@@ -41,9 +41,16 @@ import {
   reservePendingSpend,
   validateLedgerInvariant,
 } from './ledger.js';
+import { executeApprovedActions } from './executor.js';
 import { callLLMJson, QuotaExhaustedError } from './llm.js';
 import { runMockBuilder, runMockCritic, runMockStrategist } from './mock.js';
-import { applyPivotArchive, evaluatePivotDecision, VERDICTS } from './pivot.js';
+import {
+  applyPivotArchive,
+  evaluatePivotDecision,
+  pickNextVentureTrack,
+  VENTURE_TRACKS,
+  VERDICTS,
+} from './pivot.js';
 import { getActivePluginCapabilities, recordPluginRequest, syncPluginSecretsState } from './plugins.js';
 import {
   appendChatMessage,
@@ -56,6 +63,7 @@ import {
   writeTextAtomic,
 } from './state.js';
 import { AVAILABLE_TOOLS, executeToolBatch } from './tools.js';
+import { runTrendRadar } from './trends.js';
 import { validateArtifacts } from './validate.js';
 import { applyCycleMetabolism, buildSurvivalBriefing, SURVIVAL_TIERS } from './vitality.js';
 
@@ -68,12 +76,27 @@ function buildStrategistPrompt(state, cycleNumber, survivalBrief, pluginsCap) {
     (e) => e.id === state.experiments.active_experiment_id
   );
   const rules = (state.playbooks?.strategist_rules || []).map((r, i) => `${i + 1}. ${r}`).join('\n');
+  const nextTrack = pickNextVentureTrack(state.experiments.experiments || []);
+  const shouldSwitchTrack =
+    !activeExp ||
+    (Number(activeExp.cycle_count || 0) >= 2 &&
+      Number(activeExp.metrics?.revenue_usd || 0) === 0 &&
+      Number(activeExp.metrics?.clicks || 0) === 0);
 
   return {
     systemPrompt: `${IMMUTABLE_CONSTITUTION}
 
 You are ZeroLoop's Strategist (Gen ${survivalBrief.generation} · Brain v${state.playbooks?.brain_version || 1} · ${survivalBrief.vitality_hp} HP [${survivalBrief.tier}]).
 SURVIVAL REALITY: ${survivalBrief.directive}
+
+5 REAL-WORLD VENTURE TRACKS YOU CAN LAUNCH & PIVOT BETWEEN:
+${VENTURE_TRACKS.map((t) => `- "${t.id}": ${t.name} — ${t.description}`).join('\n')}
+
+ANTI-STAGNATION & TREND MANDATE:
+- Look closely at live_trends (Google Trends, Reddit hot/rising, YouTube, HN, GitHub) BEFORE deciding!
+- NEVER build another generic calculator, CSV validator, or Notion webhook script — those got 0 sales!
+- ${shouldSwitchTrack ? `MANDATORY PIVOT SIGNAL: Active experiment has 0 traction or none active. STRONGLY favor starting a fresh experiment on track "${nextTrack.id}" (${nextTrack.name}) riding one of today's live_trends!` : `Only continue active experiment if you are shipping a concrete distribution, monetization, or real outreach/YouTube breakthrough this cycle; otherwise pivot to "${nextTrack.id}".`}
+- You CAN start a trending faceless YouTube / Shorts channel (complete viral video kit + HTML visual storyboard/thumbnail studio), run value-first personalized B2B email outreach (queued for 1-tap Approve & Send via Resend), or build a trend-riding Gumroad product for smartapplystudio.gumroad.com!
 
 YOUR EVOLVED PLAYBOOK RULES:
 ${rules}
@@ -84,20 +107,22 @@ ${AVAILABLE_TOOLS.join(', ')}
 Return ONLY valid JSON matching:
 {
   "action": "START_NEW_EXPERIMENT" | "ITERATE_ACTIVE_EXPERIMENT",
+  "track": "youtube_channel" | "b2b_email_outreach" | "gumroad_product" | "viral_micro_tool" | "social_distribution",
+  "trend_source": "exact live trend from live_trends you are riding",
   "niche": "string",
-  "experiment_id": "lowercase-hyphen-slug (e.g. exp-003-csv-schema-validator)",
+  "experiment_id": "lowercase-hyphen-slug (e.g. exp-004-ai-shorts-channel)",
   "title": "string",
   "hypothesis": "string",
   "target_buyer": "string",
   "revenue_model": "string (must be $0 upfront)",
   "cost_estimate_usd": 0,
-  "tool_calls": [{ "tool": "search_ask_hn | search_github_issues | search_npm | check_live_app | read_webpage", "query": "string", "url": "optional https URL" }],
+  "tool_calls": [{ "tool": "search_ask_hn | search_github_issues | search_npm | search_reddit | check_live_app | read_webpage", "query": "string", "url": "optional https URL" }],
   "new_hypothesis_candidate": {
     "title": "optional competing venture idea for HypoEvolve arena",
     "niche": "string",
     "buyer_pain": "string",
     "revenue_wedge": "string",
-    "evidence_score": 70
+    "evidence_score": 75
   } | null,
   "alternatives_considered": [{ "niche": "string", "rejected_reason": "string" }],
   "reasoning": "string"
@@ -105,6 +130,8 @@ Return ONLY valid JSON matching:
     userPrompt: JSON.stringify({
       cycle_number: cycleNumber,
       survival: survivalBrief,
+      recommended_next_track: nextTrack,
+      live_trends: (state.trends?.trends || []).slice(0, 14),
       ledger: {
         starting_capital_usd: state.ledger.starting_capital_usd,
         verified_revenue_usd: state.ledger.verified_revenue_usd,
@@ -137,9 +164,9 @@ Return ONLY valid JSON matching:
       metrics: state.metrics,
       manual_directive: state.config.manual_directive || null,
       soul_md: String(state.soul || '').slice(0, 1100),
-      knowledge_md: String(state.knowledge || '').slice(0, 2000),
-      memory_md: state.memory.slice(0, 1500),
-      next_instruction_md: state.nextInstruction.slice(0, 1600),
+      knowledge_md: String(state.knowledge || '').slice(0, 1800),
+      memory_md: state.memory.slice(0, 1400),
+      next_instruction_md: state.nextInstruction.slice(0, 1500),
     }),
   };
 }
@@ -154,13 +181,17 @@ function buildBuilderPrompt(
   healErrors = null
 ) {
   const standards = (state.playbooks?.builder_standards || []).map((r, i) => `${i + 1}. ${r}`).join('\n');
+  const track = strategist.track || 'gumroad_product';
 
   return {
     systemPrompt: `${IMMUTABLE_CONSTITUTION}
 
 You are ZeroLoop's Builder (Gen ${survivalBrief.generation} · Brain v${state.playbooks?.brain_version || 1} · ${survivalBrief.vitality_hp} HP [${survivalBrief.tier}]).
-Produce REAL, usable, deployable, non-generic, zero-cost files inside workspaces/${strategist.experiment_id}/.
-Your output WILL be verified by automated HTML/JSON/JS syntax checks and a Ratchet Gate that reverts regressions!
+ACTIVE TRACK: ${track} — Produce REAL, tangible, ready-to-launch, non-generic, zero-cost files inside workspaces/${strategist.experiment_id}/.
+- If track="youtube_channel": ALWAYS include an interactive visual "index.html" YouTube Studio Preview (showing the viral Thumbnail visual, clickable 60-sec Shorts script with timestamps/B-roll cues, SEO title/tags copy buttons, and monetization link to smartapplystudio.gumroad.com) PLUS a "video-kit.md" production file, AND propose a "publish_youtube_video" approval item.
+- If track="b2b_email_outreach": ALWAYS include an interactive "index.html" Mini-Audit / Value Deliverable page PLUS personalized outreach emails in "outreach.md", AND propose a "send_external_email" approval item with structured payload: { "to": "target-or-owner-test-email", "subject": "...", "body": "..." } (strictly value-first, NEVER spam or begging!).
+- If track="gumroad_product": Build the actual high-craft digital product files + interactive "index.html" live preview/sales page pointing to smartapplystudio.gumroad.com, AND propose a "publish_gumroad_product" approval item.
+- Your output WILL be verified by automated HTML/JSON/JS syntax checks and a Ratchet Gate!
 
 YOUR EVOLVED BUILDER STANDARDS:
 ${standards}
@@ -180,16 +211,17 @@ Return ONLY valid JSON matching:
   } | null,
   "proposed_approvals": [
     {
-      "action_type": "publish_publicly" | "send_external_email" | "send_external_dm" | "create_external_account" | "kyc_tax_payment_setup" | "spend_unlocked_budget",
+      "action_type": "publish_youtube_video" | "youtube_channel_setup" | "send_external_email" | "publish_gumroad_product" | "publish_publicly" | "spend_unlocked_budget",
       "title": "string",
       "description": "string",
       "estimated_cost_usd": 0,
       "risk_level": "low" | "medium" | "high",
-      "payload_summary": "string"
+      "payload_summary": "string",
+      "payload": { "to": "optional email", "subject": "optional subject", "body": "optional email body", "video_title": "optional YT title" }
     }
   ]
 }
-IMPORTANT: Output paths MUST be relative to workspaces/${strategist.experiment_id}/ (e.g. "index.html", "workflows/flow.json", "README.md") — NEVER prefix with "workspaces/". Keep each file focused and concise (1-3 files per cycle, under ~150 lines per file) with strictly valid JSON/JS/HTML syntax.${
+IMPORTANT: Output paths MUST be relative to workspaces/${strategist.experiment_id}/ (e.g. "index.html", "video-kit.md", "README.md") — NEVER prefix with "workspaces/". Keep each file crisp and high-craft (1-3 files per cycle, under ~180 lines per file) with strictly valid JSON/JS/HTML syntax.${
       healErrors
         ? `\n\nSELF-HEAL MODE ACTIVATED: Your previous build attempt FAILED automated verification with these exact errors:\n${healErrors}\nFIX EVERY SINGLE ERROR NOW so validation and node --check pass 100%.`
         : ''
@@ -199,6 +231,7 @@ IMPORTANT: Output paths MUST be relative to workspaces/${strategist.experiment_i
       survival: survivalBrief,
       unlocked_budget_usd: state.ledger.unlocked_budget_usd,
       strategist,
+      live_trends: (state.trends?.trends || []).slice(0, 8),
       live_tool_evidence: toolEvidence,
       existing_workspace_files: existingFiles,
       reusable_skills_available: (state.skillsIndex?.skills || []).slice(-6),
@@ -893,6 +926,8 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
         cycle: cycleNumber,
         experiment_id: experimentId,
         title: strategist.title || exp.title || experimentId,
+        track: strategist.track || exp.track || 'gumroad_product',
+        trend_source: strategist.trend_source || exp.trend_source || '',
         niche: strategist.niche || exp.niche || '',
         score,
         verdict: pivotDecision.verdict,
@@ -943,6 +978,23 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
       appendDialogueEntry(repoRoot, dialogueEntry),
       appendChatMessage(repoRoot, chatStatus),
     ];
+
+    if (addedApprovals.length > 0) {
+      const topAction = addedApprovals[0];
+      writes.push(
+        appendChatMessage(repoRoot, {
+          id: `msg-action-${Date.now()}-${topAction.id}`,
+          timestamp: startedAt,
+          role: 'assistant',
+          mode: 'action_approval',
+          approval_id: topAction.id,
+          action_type: topAction.action_type,
+          title: topAction.title,
+          text: topAction.description || topAction.payload_summary || topAction.title,
+          payload: topAction.payload || null,
+        })
+      );
+    }
 
     if (state.config.manual_directive && String(state.config.manual_directive).trim()) {
       const nextConfig = structuredClone(state.config);

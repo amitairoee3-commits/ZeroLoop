@@ -49,10 +49,20 @@ export const STATE_FILES = Object.freeze({
   wake: 'wake.json',
   storeSnapshot: 'store_snapshot.json',
   liveTrace: 'live_trace.json',
+  trends: 'trends.json',
 });
 
 export function createDefaultWake() {
   return { requested_at: null, reason: '' };
+}
+
+export function createDefaultTrends() {
+  return {
+    schema_version: 1,
+    updated_at: null,
+    sources_scanned: [],
+    trends: [],
+  };
 }
 
 export function createDefaultStoreSnapshot() {
@@ -286,6 +296,7 @@ export async function initStateIfMissing(repoRoot) {
     [STATE_FILES.wake, createDefaultWake()],
     [STATE_FILES.storeSnapshot, createDefaultStoreSnapshot()],
     [STATE_FILES.liveTrace, createDefaultLiveTrace()],
+    [STATE_FILES.trends, createDefaultTrends()],
   ];
 
   for (const [filename, value] of jsonSeeds) {
@@ -336,6 +347,7 @@ export async function loadAllState(repoRoot) {
     hypotheses,
     storeSnapshot,
     liveTrace,
+    trends,
     memory,
     knowledge,
     soul,
@@ -357,6 +369,7 @@ export async function loadAllState(repoRoot) {
     readJsonSafe(path.join(stateDir, STATE_FILES.hypotheses), createInitialHypotheses()),
     readJsonSafe(path.join(stateDir, STATE_FILES.storeSnapshot), createDefaultStoreSnapshot()),
     readJsonSafe(path.join(stateDir, STATE_FILES.liveTrace), createDefaultLiveTrace()),
+    readJsonSafe(path.join(stateDir, STATE_FILES.trends), createDefaultTrends()),
     readTextSafe(path.join(stateDir, STATE_FILES.memory), createDefaultMemory()),
     readTextSafe(path.join(stateDir, STATE_FILES.knowledge), createDefaultKnowledge()),
     readTextSafe(path.join(stateDir, STATE_FILES.soul), createInitialSoul()),
@@ -386,6 +399,7 @@ export async function loadAllState(repoRoot) {
     hypotheses,
     storeSnapshot,
     liveTrace,
+    trends,
     memory,
     knowledge,
     soul,

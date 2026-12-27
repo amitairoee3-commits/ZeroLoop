@@ -179,13 +179,19 @@
           </p>
         </section>
 
-        <!-- PANEL 4: VAULT, HYPOEVOLVE ARENA & LIVE PREVIEW -->
+        <!-- PANEL 4: VAULT, LIVE TREND RADAR & HYPOEVOLVE ARENA -->
         <section class="island-panel" id="panel-vault">
           <div class="panel-head-row">
-            <strong>Built Products</strong>
+            <strong>Built Products &amp; Studios</strong>
             <span class="muted" id="vault-count">0 live</span>
           </div>
           <div class="glass-list" id="vault-apps-list"></div>
+
+          <div class="panel-head-row" style="margin-top:2px;">
+            <strong>🔥 Live Trend Radar</strong>
+            <span class="muted" id="trends-count">Scanning…</span>
+          </div>
+          <div class="glass-list compact-list" id="trends-list"></div>
 
           <div class="panel-head-row" style="margin-top:2px;">
             <strong>HypoEvolve Idea Arena</strong>
@@ -230,11 +236,12 @@
     <div class="live-ribbon liquid-surface" id="live-ribbon">
       <div class="live-ribbon-left">
         <span class="live-beacon" id="live-beacon"></span>
-        <span class="live-ribbon-text" id="live-ribbon-text">Alive · 5m clock</span>
+        <span class="live-ribbon-text" id="live-ribbon-text">Alive · Trend Radar</span>
       </div>
       <div class="live-ribbon-right">
         <a class="ribbon-chip store-chip" id="ribbon-store-chip" href="#" target="_blank" rel="noopener" hidden>🏪 Gumroad</a>
         <a class="ribbon-chip" id="ribbon-watch-link" href="#" target="_blank" rel="noopener" hidden>Watch</a>
+        <button type="button" class="ribbon-auto-btn" id="btn-auto-live" title="Keep bots running continuously while open">∞ Auto</button>
         <button type="button" class="ribbon-run-btn" id="btn-ribbon-wake" title="Run a live sprint right now">⚡ Run</button>
       </div>
     </div>

@@ -19,6 +19,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { processPendingChat } from './chat.js';
 import { runCycle } from './engine.js';
+import { executeApprovedActions } from './executor.js';
 import { runTeamHuddle } from './team.js';
 import {
   commitApprovedSpend,
@@ -63,6 +64,14 @@ async function main() {
   const stateDir = path.join(repoRoot, 'state');
 
   switch (command) {
+    case 'execute-approved': {
+      const dryRun = flags['dry-run'] ? true : String(process.env.DRY_RUN ?? 'true').toLowerCase() !== 'false';
+      const state = await loadAllState(repoRoot);
+      const res = await executeApprovedActions({ repoRoot, state, env: process.env, dryRun });
+      console.log(`[zeroloop] execute-approved count=${res.executed.length}`);
+      break;
+    }
+
     case 'team-huddle': {
       const dryRun = flags['dry-run'] ? true : undefined;
       const res = await runTeamHuddle({
@@ -88,6 +97,13 @@ async function main() {
 
     case 'heartbeat': {
       const dryRun = flags['dry-run'] ? true : undefined;
+      const preState = await loadAllState(repoRoot);
+      await executeApprovedActions({
+        repoRoot,
+        state: preState,
+        env: process.env,
+        dryRun: typeof dryRun === 'boolean' ? dryRun : String(process.env.DRY_RUN ?? 'true').toLowerCase() !== 'false',
+      });
       const chatRes = await processPendingChat({ repoRoot, env: process.env, dryRun });
       if (chatRes.status === 'quota_limited') {
         process.exit(0);

@@ -13,6 +13,7 @@
 const REPO = 'amitairoee3-commits/ZeroLoop';
 const BRANCH = 'main';
 const TOKEN_KEY = 'zeroloop_gh_token_v1';
+const AUTO_LIVE_KEY = 'zeroloop_auto_live_v1';
 const SECRETS_URL = `https://github.com/${REPO}/settings/secrets/actions/new`;
 const BOT_COLORS = ['#C8A04A', '#3B82B6', '#2A8C64', '#B5637A', '#7C6FB0', '#C47B17'];
 const RING_CIRCUMFERENCE = 2 * Math.PI * 14.5;
@@ -40,11 +41,15 @@ const state = {
   playbooks: { brain_version: 2 },
   botsState: { schema_version: 1, team_huddle_turns: 3, bots: [] },
   pluginsState: { schema_version: 1, plugins: [] },
+  approvalQueue: { schema_version: 1, items: [] },
+  trends: { sources_scanned: [], trends: [] },
   hypotheses: { population: [], culled: [] },
   artifactsIndex: { workspaces: [] },
   storeSnapshot: null,
   liveTrace: null,
   liveRun: null,
+  autoLive: false,
+  lastAutoWakeAt: 0,
   soulText: '',
   knowledgeText: '',
   waitingForReplyId: null,
@@ -57,6 +62,15 @@ const $ = (id) => document.getElementById(id);
 
 function getToken() {
   try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+}
+
+function getAutoLive() {
+  try { return localStorage.getItem(AUTO_LIVE_KEY) === 'true'; } catch { return false; }
+}
+
+function setAutoLive(val) {
+  state.autoLive = Boolean(val);
+  try { localStorage.setItem(AUTO_LIVE_KEY, state.autoLive ? 'true' : 'false'); } catch { /* ignore */ }
 }
 
 function setToken(token) {
@@ -408,7 +422,92 @@ function renderIsland() {
 
   $('token-status').textContent = getToken() ? 'Connected on phone ✓' : 'Not connected';
   renderStoreLiveCard();
+  renderPendingActionsCard();
   renderLiveRibbon();
+}
+
+function trackBadgeLabel(track) {
+  const map = {
+    youtube_channel: '🎬 YouTube Channel',
+    b2b_email_outreach: '✉️ B2B Email Outreach',
+    gumroad_product: '🏪 Gumroad Product',
+    viral_micro_tool: '⚡ Viral Micro-App',
+    social_distribution: '📣 Growth Funnel',
+  };
+  return map[track] || '';
+}
+
+function renderPendingActionsCard() {
+  const card = $('actions-live-card');
+  const list = $('actions-live-list');
+  if (!card || !list) return;
+  const pending = (state.approvalQueue?.items || []).filter((i) => i.status === 'pending').slice(-4).reverse();
+  card.hidden = pending.length === 0;
+  if (!pending.length) return;
+  $('actions-live-count').textContent = `${pending.length} pending`;
+  list.innerHTML = pending
+    .map(
+      (item) => `
+      <div class="item-row">
+        <div class="item-left">
+          <div class="item-text">
+            <strong>${escapeHtml(item.title)}</strong>
+            <span>${escapeHtml(item.action_type.replaceAll('_', ' '))} · $${Number(item.estimated_cost_usd || 0).toFixed(2)}</span>
+          </div>
+        </div>
+        <div class="item-actions">
+          <button type="button" class="mini-pill on" data-approve-action="${escapeHtml(item.id)}">Run</button>
+          <button type="button" class="mini-pill danger" data-reject-action="${escapeHtml(item.id)}">×</button>
+        </div>
+      </div>`
+    )
+    .join('');
+
+  list.querySelectorAll('[data-approve-action]').forEach((btn) => {
+    btn.addEventListener('click', () => decideApproval(btn.dataset.approveAction, 'approved'));
+  });
+  list.querySelectorAll('[data-reject-action]').forEach((btn) => {
+    btn.addEventListener('click', () => decideApproval(btn.dataset.rejectAction, 'rejected'));
+  });
+}
+
+async function decideApproval(approvalId, decision) {
+  if (!getToken()) {
+    setIslandExpanded(true);
+    setIslandPanel('vault');
+    showToast('Save your GitHub token first in Vault to execute actions.');
+    return;
+  }
+  try {
+    const file = await ghGetFile('state/approval_queue.json');
+    const q = JSON.parse(file.content);
+    const target = (q.items || []).find((i) => i.id === approvalId);
+    if (!target) {
+      showToast('Action not found.');
+      return;
+    }
+    target.status = decision;
+    target.approved_by = 'owner_phone';
+    target.decided_at = new Date().toISOString();
+    q.updated_at = target.decided_at;
+
+    await ghPutFile(
+      'state/approval_queue.json',
+      `${JSON.stringify(q, null, 2)}\n`,
+      file.sha,
+      `action(${decision}): ${target.title.slice(0, 60)}`
+    );
+    state.approvalQueue = q;
+    renderAll();
+    if (decision === 'approved') {
+      showToast('⚡ Approved! Executing live right now (~25s)…');
+      startPolling();
+    } else {
+      showToast('Action skipped.');
+    }
+  } catch (err) {
+    showToast(err.message);
+  }
 }
 
 function renderStoreLiveCard() {
@@ -450,6 +549,12 @@ function renderLiveRibbon() {
   if (!ribbon) return;
   ribbon.hidden = state.islandExpanded;
 
+  const autoBtn = $('btn-auto-live');
+  if (autoBtn) {
+    autoBtn.classList.toggle('on', state.autoLive);
+    autoBtn.textContent = state.autoLive ? '∞ Live ON' : '∞ Auto';
+  }
+
   const run = state.liveRun;
   const isActiveRun = Boolean(
     (run && (run.status === 'in_progress' || run.status === 'queued')) ||
@@ -477,10 +582,12 @@ function renderLiveRibbon() {
     const trace = state.liveTrace;
     if (state.config?.paused) {
       textEl.textContent = 'Paused · tap ⚡ Run anytime';
+    } else if (state.autoLive) {
+      textEl.textContent = '∞ Continuous Live · auto-sprinting';
     } else if (trace?.detail) {
-      textEl.textContent = `5m clock · ${trace.detail}`;
+      textEl.textContent = trace.detail;
     } else {
-      textEl.textContent = 'Alive · 5m clock · 24/7';
+      textEl.textContent = 'Alive · Trend Radar 24/7';
     }
   }
 
@@ -490,8 +597,8 @@ function renderLiveRibbon() {
     storeChip.hidden = false;
     storeChip.href = snap?.store_url || 'https://app.gumroad.com/products';
     storeChip.textContent = snap?.connected
-      ? `🏪 ${snap.total_products || 0} prod · ${snap.total_sales_count || 0} sales`
-      : '🏪 Gumroad On';
+      ? `🏪 ${snap.total_products || 0}·${snap.total_sales_count || 0}$`
+      : '🏪 Store';
   } else {
     storeChip.hidden = true;
   }
@@ -523,6 +630,7 @@ function renderWorkCard(m) {
   const summaryText = String(m.text || '').includes(' — ')
     ? String(m.text).split(' — ').slice(1).join(' — ')
     : m.text;
+  const trackTag = trackBadgeLabel(wc.track);
 
   const filesHtml = (wc.files || [])
     .map((f) => {
@@ -550,6 +658,7 @@ function renderWorkCard(m) {
       <div class="work-card-head">
         <div class="work-card-title">⚡ Cycle #${escapeHtml(wc.cycle)} · ${escapeHtml(wc.title || wc.experiment_id)}</div>
         <div class="work-card-badges">
+          ${trackTag ? `<span class="wc-badge">${escapeHtml(trackTag)}</span>` : ''}
           <span class="wc-badge ${scoreClass}">${escapeHtml(wc.score)}/100 · ${escapeHtml(wc.verdict)}</span>
           <span class="wc-badge">Brain v${escapeHtml(wc.brain_version)}</span>
           ${wc.self_heals > 0 ? `<span class="wc-badge good">Self-Healed ×${escapeHtml(wc.self_heals)}</span>` : ''}
@@ -559,10 +668,54 @@ function renderWorkCard(m) {
       <p class="work-card-summary" dir="auto">${escapeHtml(summaryText)}</p>
       ${filesHtml ? `<div class="work-card-files">${filesHtml}</div>` : ''}
       <div class="work-card-foot">
+        ${wc.trend_source ? `<div dir="auto">🔥 <strong>Trend:</strong> ${escapeHtml(wc.trend_source)}</div>` : ''}
         ${storeText ? `<div>${escapeHtml(storeText)}</div>` : ''}
         ${toolsText ? `<div>${escapeHtml(toolsText)}</div>` : ''}
         ${wc.next_move ? `<div dir="auto"><strong>Next:</strong> ${escapeHtml(wc.next_move)}</div>` : ''}
       </div>
+    </div>`;
+}
+
+function renderActionApprovalCard(m) {
+  const liveItem = (state.approvalQueue?.items || []).find((i) => i.id === m.approval_id);
+  const status = liveItem?.status || 'pending';
+  const execStatus = liveItem?.execution_status || '';
+  const badgeText =
+    execStatus === 'executed'
+      ? 'Executed ✓'
+      : status === 'approved'
+        ? 'Executing…'
+        : status === 'rejected'
+          ? 'Skipped'
+          : '1-Tap Action';
+  const badgeClass = execStatus === 'executed' || status === 'approved' ? 'connected' : '';
+  const payload = liveItem?.payload || m.payload;
+  const payloadLines = [];
+  if (payload?.to) payloadLines.push(`To: ${payload.to}`);
+  if (payload?.subject) payloadLines.push(`Subject: ${payload.subject}`);
+  if (payload?.video_title) payloadLines.push(`Video: ${payload.video_title}`);
+  if (payload?.body) payloadLines.push(String(payload.body).slice(0, 220));
+
+  return `
+    <div class="action-card">
+      <div class="plugin-card-head">
+        <div class="plugin-card-title">
+          <span>🚀 ${escapeHtml(m.title || liveItem?.title || 'Action Ready')}</span>
+          <span class="plugin-badge ${badgeClass}">${escapeHtml(badgeText)}</span>
+        </div>
+        <span class="muted">${escapeHtml(String(m.action_type || '').replaceAll('_', ' '))}</span>
+      </div>
+      <p class="plugin-reason" dir="auto">${escapeHtml(m.text || liveItem?.description || '')}</p>
+      ${payloadLines.length ? `<div class="action-payload-preview" dir="auto">${escapeHtml(payloadLines.join('\n'))}</div>` : ''}
+      ${liveItem?.execution_note ? `<div class="muted" dir="auto">${escapeHtml(liveItem.execution_note)}</div>` : ''}
+      ${
+        status === 'pending'
+          ? `<div class="plugin-actions">
+               <button type="button" class="plugin-btn primary" data-approve-action="${escapeHtml(m.approval_id)}">✓ Approve &amp; Execute</button>
+               <button type="button" class="plugin-btn" data-reject-action="${escapeHtml(m.approval_id)}">Skip</button>
+             </div>`
+          : ''
+      }
     </div>`;
 }
 
@@ -608,6 +761,7 @@ function renderMessages() {
   const html = state.messages
     .map((m) => {
       if (m.mode === 'plugin_request') return renderPluginCard(m);
+      if (m.mode === 'action_approval') return renderActionApprovalCard(m);
       if (m.mode === 'status') {
         if (m.work_card) return renderWorkCard(m);
         return `<div class="msg status"><div class="bubble" dir="auto">${escapeHtml(m.text)}</div></div>`;
@@ -652,6 +806,14 @@ function renderMessages() {
 
   el.querySelectorAll('[data-plugin-status]').forEach((btn) => {
     btn.addEventListener('click', () => updatePluginStatus(btn.dataset.pluginId, btn.dataset.pluginStatus));
+  });
+
+  el.querySelectorAll('[data-approve-action]').forEach((btn) => {
+    btn.addEventListener('click', () => decideApproval(btn.dataset.approveAction, 'approved'));
+  });
+
+  el.querySelectorAll('[data-reject-action]').forEach((btn) => {
+    btn.addEventListener('click', () => decideApproval(btn.dataset.rejectAction, 'rejected'));
   });
 
   el.querySelectorAll('[data-preview-app]').forEach((btn) => {
@@ -1152,6 +1314,24 @@ function bindEvents() {
 
   $('btn-wake-now').addEventListener('click', handleWakeNow);
   if ($('btn-ribbon-wake')) $('btn-ribbon-wake').addEventListener('click', handleWakeNow);
+  if ($('btn-auto-live')) {
+    $('btn-auto-live').addEventListener('click', () => {
+      if (!getToken()) {
+        setIslandExpanded(true);
+        setIslandPanel('vault');
+        showToast('Save your GitHub token first in Vault for ∞ Auto Live.');
+        return;
+      }
+      setAutoLive(!state.autoLive);
+      renderLiveRibbon();
+      if (state.autoLive) {
+        showToast('∞ Continuous Live ON — team will auto-sprint back-to-back while open!');
+        state.lastAutoWakeAt = 0;
+      } else {
+        showToast('∞ Continuous Live paused.');
+      }
+    });
+  }
   $('btn-toggle-pause').addEventListener('click', handleTogglePause);
   $('revenue-form').addEventListener('submit', handleRevenueSubmit);
 
@@ -1224,8 +1404,23 @@ function bindEvents() {
   setInterval(() => {
     if (!document.hidden) pollLiveRunStatus();
   }, 8000);
+
+  // Continuous ∞ Auto-Live heartbeat while app is open
+  setInterval(() => {
+    if (!state.autoLive || document.hidden || state.config?.paused || !getToken()) return;
+    const busy = Boolean(
+      state.waitingForReplyId ||
+      state.wakingUntilCycle !== null ||
+      (state.liveRun && (state.liveRun.status === 'in_progress' || state.liveRun.status === 'queued'))
+    );
+    if (busy) return;
+    if (Date.now() - state.lastAutoWakeAt < 150000) return;
+    state.lastAutoWakeAt = Date.now();
+    handleWakeNow();
+  }, 15000);
 }
 
+state.autoLive = getAutoLive();
 initOpticalLightPhysics();
 bindEvents();
 setMode('ask');

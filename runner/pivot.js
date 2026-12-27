@@ -14,6 +14,51 @@ export const VERDICTS = Object.freeze({
   KILL_AND_PIVOT: 'KILL_AND_PIVOT',
 });
 
+export const VENTURE_TRACKS = Object.freeze([
+  {
+    id: 'youtube_channel',
+    name: 'Trending Faceless YouTube / Shorts Channel',
+    description: 'Ride a live spiking Google/YouTube/Reddit trend with a complete viral Shorts/Video production kit (hook, retention script, visual HTML storyboard + thumbnail studio preview, SEO title/tags, and monetization link to Gumroad).',
+  },
+  {
+    id: 'b2b_email_outreach',
+    name: 'Value-First B2B Audit & Personalized Email Outreach',
+    description: 'Target a real small-business or agency pain point, build a genuinely useful free mini-audit/deliverable, and draft personalized value-first emails (with recipient, subject, body) queued for 1-tap Approve & Send via Resend.',
+  },
+  {
+    id: 'gumroad_product',
+    name: 'Trending Gumroad Digital Product Pack',
+    description: 'Build a high-margin digital kit/template/blueprint riding a hot current trend, packaged with ready-to-upload files and sales copy for smartapplystudio.gumroad.com.',
+  },
+  {
+    id: 'viral_micro_tool',
+    name: 'Trend-Surfing Interactive Consumer/Creator Utility',
+    description: 'Build a viral, shareable browser app directly riding a live spiking trend (NO generic calculators or boring developer CSV tools!).',
+  },
+  {
+    id: 'social_distribution',
+    name: 'Multi-Channel Viral Distribution & Conversion Funnel',
+    description: 'Build high-converting landing funnels, lead magnets, and organic community playbooks driving real traffic to our Gumroad products and YouTube channel.',
+  },
+]);
+
+/**
+ * Pick the next venture track to force genuine channel pivoting rather than repeating dev tools.
+ */
+export function pickNextVentureTrack(experiments = []) {
+  const recentTracks = experiments
+    .slice(-3)
+    .map((e) => String(e.track || 'viral_micro_tool'));
+  const lastTrack = recentTracks[recentTracks.length - 1] || '';
+
+  // Prioritize tracks not tried recently (starting with YouTube & B2B Email Outreach!)
+  const untried = VENTURE_TRACKS.find((t) => !recentTracks.includes(t.id));
+  if (untried) return untried;
+
+  const different = VENTURE_TRACKS.find((t) => t.id !== lastTrack);
+  return different || VENTURE_TRACKS[0];
+}
+
 /**
  * Evaluate an experiment + critic assessment and return a deterministic verdict.
  *

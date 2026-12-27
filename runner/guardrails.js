@@ -29,6 +29,9 @@ export const APPROVAL_REQUIRED_ACTION_TYPES = new Set([
   'create_external_account',
   'kyc_tax_payment_setup',
   'publish_publicly',
+  'publish_youtube_video',
+  'youtube_channel_setup',
+  'publish_gumroad_product',
   'spend_unlocked_budget',
 ]);
 
@@ -49,6 +52,7 @@ export const FORBIDDEN_ACTION_TYPES = new Set([
 const SECRET_PATTERNS = [
   { name: 'OpenAI/Anthropic-style key', regex: /\bsk-[A-Za-z0-9_-]{20,}\b/ },
   { name: 'Google API key', regex: /\bAIza[0-9A-Za-z_-]{30,}\b/ },
+  { name: 'Gumroad access token', regex: /\bgmrd_at_[A-Za-z0-9_-]{16,}\b/ },
   { name: 'GitHub classic PAT', regex: /\bghp_[A-Za-z0-9]{20,}\b/ },
   { name: 'GitHub fine-grained PAT', regex: /\bgithub_pat_[A-Za-z0-9_]{20,}\b/ },
   { name: 'AWS Access Key ID', regex: /\bAKIA[0-9A-Z]{16}\b/ },

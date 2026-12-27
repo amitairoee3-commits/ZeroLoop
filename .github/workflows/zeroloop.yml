@@ -1,16 +1,17 @@
 name: ZeroLoop Alive Heartbeat
 
 on:
-  # Runs continuously every 5 minutes (truly alive 24/7 on public repo free tier).
+  # Offset cron avoids GitHub top-of-hour scheduler congestion/drops (every 15m off-peak).
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '3,18,33,48 * * * *'
 
-  # Wakes up immediately whenever you chat, log revenue, connect a plugin, or tap Wake Team Now.
+  # Wakes up immediately whenever you chat, approve an action, log revenue, connect a plugin, or tap Wake/Auto-Live.
   push:
     branches:
       - main
     paths:
       - 'state/chat.jsonl'
+      - 'state/approval_queue.json'
       - 'state/ledger.json'
       - 'state/plugins.json'
       - 'state/wake.json'
@@ -68,17 +69,22 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Check kill switch, wake trigger & unanswered chat
+      - name: Check kill switch, wake trigger, approvals & unanswered chat
         id: check
         run: |
           WAKE_CHANGED="false"
+          APPROVAL_CHANGED="false"
           if git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -q '^state/wake.json$'; then
             WAKE_CHANGED="true"
+          fi
+          if git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -q '^state/approval_queue.json$'; then
+            APPROVAL_CHANGED="true"
           fi
           if git log -1 --pretty=%s 2>/dev/null | grep -q '^chat(order):'; then
             WAKE_CHANGED="true"
           fi
           echo "wake_changed=$WAKE_CHANGED" >> "$GITHUB_OUTPUT"
+          echo "approval_changed=$APPROVAL_CHANGED" >> "$GITHUB_OUTPUT"
           node -e "
             const fs = require('fs');
             let paused = false;
@@ -95,11 +101,11 @@ jobs:
           "
 
       - name: Verify $0 financial ledger invariant
-        if: steps.check.outputs.paused != 'true' || steps.check.outputs.pending_chat != '0'
+        if: steps.check.outputs.paused != 'true' || steps.check.outputs.pending_chat != '0' || steps.check.outputs.approval_changed == 'true'
         run: node runner/cli.js verify-ledger
 
-      - name: Run ZeroLoop (instant chat reply + continuous cycle)
-        if: steps.check.outputs.paused != 'true' || steps.check.outputs.pending_chat != '0'
+      - name: Run ZeroLoop (instant chat reply + action execution + continuous cycle)
+        if: steps.check.outputs.paused != 'true' || steps.check.outputs.pending_chat != '0' || steps.check.outputs.approval_changed == 'true'
         env:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run || (secrets.LLM_API_KEY == '' && 'true' || 'false') }}
           LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
@@ -111,6 +117,7 @@ jobs:
           PLUGIN_YOUTUBE_API_KEY: ${{ secrets.PLUGIN_YOUTUBE_API_KEY }}
           PLUGIN_CANVA_API_KEY: ${{ secrets.PLUGIN_CANVA_API_KEY }}
           PLUGIN_EMAIL_KEY: ${{ secrets.PLUGIN_EMAIL_KEY }}
+          PLUGIN_EMAIL_FROM: ${{ vars.PLUGIN_EMAIL_FROM || '' }}
           PLUGIN_REDDIT_TOKEN: ${{ secrets.PLUGIN_REDDIT_TOKEN }}
           PLUGIN_NOTION_API_KEY: ${{ secrets.PLUGIN_NOTION_API_KEY }}
           PLUGIN_GOOGLE_DRIVE_KEY: ${{ secrets.PLUGIN_GOOGLE_DRIVE_KEY }}
@@ -126,6 +133,7 @@ jobs:
           EVENT="${{ github.event_name }}"
           MODE="${{ github.event.inputs.mode || 'auto' }}"
           WAKE="${{ steps.check.outputs.wake_changed }}"
+          APPROVAL="${{ steps.check.outputs.approval_changed }}"
           FORCE_FLAG=""
           if [ "${{ github.event.inputs.force }}" = "true" ] || [ "$WAKE" = "true" ]; then
             FORCE_FLAG="--force"
@@ -133,6 +141,8 @@ jobs:
 
           if [ "$WAKE" = "true" ]; then
             node runner/cli.js heartbeat --force
+          elif [ "$APPROVAL" = "true" ]; then
+            node runner/cli.js execute-approved
           elif [ "$EVENT" = "push" ] || [ "$MODE" = "chat" ]; then
             if [ "${{ steps.check.outputs.pending_chat }}" != "0" ]; then
               node runner/cli.js heartbeat --chat-only $FORCE_FLAG
