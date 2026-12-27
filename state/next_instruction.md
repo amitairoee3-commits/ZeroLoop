@@ -1,1 +1,1 @@
-Execute outbound distribution playbooks for exp-002: prepare exact submission text for GitHub awesome-n8n repositories and automation communities without violating spam policies, and track incoming traffic metrics.
+Create a fully functional HTML/Markdown sales landing page with a direct checkout link placeholder and a concrete, active outbound outreach script for specific automation subreddits and Discord servers.

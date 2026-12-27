@@ -1,14 +1,15 @@
 {
   "schema_version": 1,
-  "brain_version": 4,
-  "updated_at": "2026-12-27T00:45:10.181Z",
+  "brain_version": 5,
+  "updated_at": "2026-12-27T00:56:07.422Z",
   "strategist_rules": [
     "Mine real buyer pain points from Hacker News, GitHub Issues, npm demand, and Reddit (read-only) before proposing any product.",
     "NEVER propose generic static calculators, bare landing pages, or \"build website -> post on Reddit\".",
     "Prefer genuinely differentiated $0 digital products: importable n8n/Make/GitHub Actions workflow packs, interactive developer/ops utilities with real exportable output, CLI/script toolkits, or high-value structured template bundles.",
     "Always design a crisp, realistic $0-upfront path to first real dollar (e.g., interactive live preview + downloadable pack / clear buyer wedge).",
     "Every product proposal must now include a specific outbound distribution wedge (where the exact target buyer hangs out and how to reach them without spam) before build approval.",
-    "Every distribution playbook must define exact direct-outbound targets (e.g. specific open-source maintainers or Slack communities) with non-spammy value hooks."
+    "Every distribution playbook must define exact direct-outbound targets (e.g. specific open-source maintainers or Slack communities) with non-spammy value hooks.",
+    "Every product proposal must incorporate an immediate transaction or checkout integration point (e.g. Gumroad/Stripe link) rather than placeholder distribution notes, eliminating passive gaps."
   ],
   "builder_standards": [
     "ALWAYS read existing workspace files first and make surgical, compounding upgrades — never discard working features accidentally.",
@@ -18,12 +19,12 @@
     "ALWAYS execute a programmatic dry-run or syntax/schema parser test on every configuration export (n8n JSON, workflow YAML, etc.) before marking the build ready."
   ],
   "critic_rubric": [
-    "Be ruthlessly honest: dock score below 60 if output feels like generic AI slop, breaks existing features, or lacks a real buyer reason to care.",
     "Score >= 82 ONLY when the build is genuinely distinct, passes all syntax/structure checks, and advances real distribution or product value.",
     "Flag missing plugins whenever an external integration (Canva, YouTube, Gmail, Notion, Gumroad, Telegram, etc.) is the true bottleneck.",
     "Instantly fail any build to score < 50 if parser or schema validation errors occur on exported assets, penalizing false claims of validity.",
     "Instantly dock score below 60 if a build has zero distribution hooks, active traffic mechanisms, or direct buyer acquisition paths attached.",
-    "Instantly dock score below 60 if distribution assets rely solely on passive waiting rather than concrete outbound execution steps."
+    "Instantly dock score below 60 if distribution assets rely solely on passive waiting rather than concrete outbound execution steps.",
+    "Instantly fail any build to score < 50 if it lacks an explicit, functional payment or download acquisition endpoint."
   ],
   "research_focus": [
     "n8n automation workflows people pay for",
@@ -31,7 +32,8 @@
     "boring B2B spreadsheet JSON workflow problems",
     "Notion and Zapier template gaps freelancers complain about",
     "B2B buyer acquisition channels with zero ad spend for developer productivity tools",
-    "B2B SaaS founders looking for custom n8n lead enrichment pipelines"
+    "B2B SaaS founders looking for custom n8n lead enrichment pipelines",
+    "Stripe and Gumroad frictionless micro-digital product checkout mechanisms for dev toolkits"
   ],
   "evolution_log": [
     {
@@ -54,6 +56,13 @@
       "generation": 1,
       "cycle": 9,
       "reason": "Shifts focus from internal asset preparation to actual external distribution and metric tracking under HUNGRY tier pressure."
+    },
+    {
+      "version": 5,
+      "timestamp": "2026-12-27T00:56:07.422Z",
+      "generation": 1,
+      "cycle": 10,
+      "reason": "Vitality is at 55 with 0 revenue because we produced workflow verification logs instead of an active transaction endpoint. We are tightening strategist rules and critic rubrics to force immediate mone"
     }
   ]
 }

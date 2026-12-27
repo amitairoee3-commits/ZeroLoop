@@ -29,5 +29,8 @@
 
 - exp-002 lead triage n8n blueprint pack finalized with distribution playbook; shifting focus strictly to outbound execution and traffic generation. | Ratchet KEPT iteration (score 85 vs prior best 85). | Vitality 66 HP (HUNGRY).
 
+- Exp-002 reached deployment readiness, but requires active outbound distribution hooks and a transactional checkout link to move past $0 revenue. | Ratchet REVERTED regression: score dropped from 85 to 65 (>-15 drop). | Vitality 55 HP (HUNGRY).
+
 ## Killed / Pivoted Niches
 - **exp-001-freelance-rate-calc** (Micro Web Utilities (Freelance & Indie Ops)): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).
+- **exp-002-n8n-lead-triage-pack** (n8n & Make Workflow Automation Blueprints): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).

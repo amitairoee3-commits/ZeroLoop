@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T00:45:02.431Z",
+  "updated_at": "2026-12-27T00:56:02.676Z",
   "items": [
     {
       "id": "apr-1-1",
@@ -86,6 +86,21 @@
       "title": "Publish Exp-002 n8n Lead Triage Pack Landing Page & GitHub Assets",
       "description": "Make the landing page and workflow JSON publicly accessible to developers and automation engineers.",
       "payload_summary": "Publish static files and README/DISTRIBUTION guides for exp-002.",
+      "estimated_cost_usd": 0,
+      "risk_level": "low",
+      "status": "pending",
+      "approved_by": null,
+      "decided_at": null
+    },
+    {
+      "id": "apr-10-7",
+      "created_at": "2026-12-27T00:56:02.676Z",
+      "experiment_id": "exp-002-n8n-lead-triage-pack",
+      "action_type": "publish_publicly",
+      "autonomy_tier": "REQUIRES_APPROVAL",
+      "title": "Publish Exp-002 n8n Lead Triage Pack to GitHub Public Repository",
+      "description": "Publish the validated n8n workflow JSON, landing page, and documentation to a public GitHub repository to drive developer discovery and inbound traffic.",
+      "payload_summary": "Push exp-002 files to public GitHub repository and activate landing page.",
       "estimated_cost_usd": 0,
       "risk_level": "low",
       "status": "pending",

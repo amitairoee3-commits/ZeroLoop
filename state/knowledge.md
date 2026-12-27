@@ -3,6 +3,18 @@
 > Real learnings gathered from live web research (Hacker News, Ask HN, GitHub Repos/Issues, npm, Reddit read-only, YouTube).
 > Read BEFORE every cycle so the team never repeats generic ideas.
 
+### Targeted Community Distribution
+- **Learned:** Releasing open-source resilience code with a clear paid upgrade path converts technical GitHub stars into paying automation clients.
+- **Apply by:** Bridges the gap between raw code deployment and actual revenue generation without relying on passive traffic.
+
+### Notion & n8n Error Resilience Packaging
+- **Learned:** Positioning technical error-trapping as a revenue-saving feature justifies immediate commercial value.
+- **Apply by:** Converts a standard automation script into a high-trust, paid utility for busy automation agencies.
+
+### Notion API Type Resilience
+- **Learned:** Proactive type-checking prevents silent webhook payload drops that cost freelancers real clients.
+- **Apply by:** Justifies charging $29 for the n8n blueprint pack by solving an expensive, actual data loss pain point.
+
 ### Notion API Schema Resilience in Automation
 - **Learned:** Adding proactive type-checking and fallback logging for Notion relational fields prevents silent webhook data drops that frustrate paying users.
 - **Apply by:** Turns a standard automation template into an indispensable paid asset that solves a proven, costly freelancer pain point.
