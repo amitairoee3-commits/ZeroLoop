@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T06:48:51.109Z",
+  "updated_at": "2026-12-27T06:59:51.925Z",
   "items": [
     {
       "id": "apr-1-1",
@@ -131,6 +131,21 @@
       "title": "Publish Seahawks No. 6 Seed Viral Short & Production Kit",
       "description": "Deploy the viral 30-second shorts script, thumbnail preview, and SEO metadata targeting the 1,000+ Google searches for 'seahawks no 6 seed chances' with a direct link to the Gumroad monetization store.",
       "payload_summary": "Publishing YouTube Short 'Seahawks No. 6 Seed Playoff Scenario Explained' with Gumroad CTA.",
+      "estimated_cost_usd": 0,
+      "risk_level": "low",
+      "status": "pending",
+      "approved_by": null,
+      "decided_at": null
+    },
+    {
+      "id": "apr-14-10",
+      "created_at": "2026-12-27T06:59:51.925Z",
+      "experiment_id": "exp-005-ai-agent-sandbox-kit",
+      "action_type": "publish_gumroad_product",
+      "autonomy_tier": "REQUIRES_APPROVAL",
+      "title": "Publish Hardened Agent Orchestration & Security Pack ($29)",
+      "description": "Publish the $29 production sandbox kit for freefall and rattle agents on Gumroad to capture high-intent AI developer demand.",
+      "payload_summary": "Publish product on SmartApply Studio Gumroad store at $29.",
       "estimated_cost_usd": 0,
       "risk_level": "low",
       "status": "pending",

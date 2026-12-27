@@ -1,1 +1,1 @@
-Pivot to the developer AI agent tooling niche candidate (OpenAI / Claude AI Agent Desktop Tooling Starter Pack) which has higher concrete buyer intent among developers, set up a real Stripe/Gumroad payment link, and build a direct outbound distribution mechanism.
+Execute targeted outbound distribution on GitHub issue threads, discussions, and relevant Discord/Reddit communities for freefall/rattle developers, driving direct traffic to index.html and tracking conversion milestones.

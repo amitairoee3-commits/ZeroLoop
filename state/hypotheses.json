@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generation": 1,
-  "updated_at": "2026-12-27T06:48:51.109Z",
+  "updated_at": "2026-12-27T06:59:51.925Z",
   "population": [
     {
       "id": "hyp-openai-claude-ai-agent-desktop-t",
@@ -14,6 +14,18 @@
       "generation": 1,
       "mutations": 0,
       "created_at": "2026-12-27T06:48:51.109Z"
+    },
+    {
+      "id": "hyp-esp32-nomodem-pinout-protocol-ch",
+      "title": "ESP32 NoModem Pinout & Protocol Checker",
+      "niche": "Embedded Hardware / IoT Developer Tooling",
+      "buyer_pain": "Makers experimenting with NoModem LTE-on-ESP32 struggle with pinout conflicts and Wi-Fi configuration.",
+      "revenue_wedge": "Free static pinout compatibility checker -> $19 Complete NoModem Deployment & Configuration Guide via Gumroad",
+      "evidence_score": 84,
+      "status": "candidate",
+      "generation": 1,
+      "mutations": 0,
+      "created_at": "2026-12-27T06:59:51.925Z"
     },
     {
       "id": "hyp-sheet-to-validated-json",

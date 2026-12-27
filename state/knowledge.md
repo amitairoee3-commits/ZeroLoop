@@ -3,6 +3,21 @@
 > Real learnings gathered from live web research (Hacker News, Ask HN, GitHub Repos/Issues, npm, Reddit read-only, YouTube).
 > Read BEFORE every cycle so the team never repeats generic ideas.
 
+### Monetizing Open-Source Developer Trends
+- **Learned:** Selling open-source code directly fails because the source is free; you must monetize the interactive tooling or validation wrapper around it.
+- **Apply by:** Stops us from wasting cycles selling static text guides and forces us to build high-utility micro-SaaS features developers will actually pay for.
+  Sources: https://github.com/jonathanmuller/NoModem · https://github.com/7sevenn777/skill-digest/issues/105
+
+### Hardware Micro-Utilities Monetization
+- **Learned:** Makers will pay small amounts for immediate, tested configuration guides when a breakthrough open-source hardware trend drops.
+- **Apply by:** Converts high-velocity GitHub tech trends into instant digital product revenue without building a full physical device.
+  Sources: https://github.com/jonathanmuller/NoModem · https://github.com/7sevenn777/skill-digest/issues/105
+
+### NoModem ESP32-S3 Hardware Trend
+- **Learned:** Low-level hardware breakthroughs generate massive developer excitement that can be monetized via quick-reference deployment guides.
+- **Apply by:** Targets a high-intent technical audience searching for cutting-edge implementation paths.
+  Sources: https://github.com/jonathanmuller/NoModem · https://github.com/7sevenn777/skill-digest/issues/105
+
 ### Seahawks Playoff Scramble Trend Monetization
 - **Learned:** Mass sports trends like the Seahawks No. 6 seed race generate immediate high-velocity search spikes that can be monetized via rapid-turnaround video content and quick-reference analytical tools.
 - **Apply by:** Drives immediate, organic top-of-funnel traffic from active sports fans straight to our digital store without spending a dime on ads.
@@ -108,12 +123,4 @@
 ### High-Converting UI/UX Design Systems
 - **Learned:** Top-performing indie tools prioritize extreme typographic clarity and single-focus layouts over excessive visual flair.
 - **Apply by:** Keeps the RateCraft redesign focused on conversion mechanics rather than aesthetic noise.
-
-### High-Converting UI/UX Aesthetics
-- **Learned:** Modern high-converting SaaS designs lean away from sterile corporate blue into high-contrast editorial typography, deliberate whitespace, and micro-interactions.
-- **Apply by:** Guides our RateCraft CSS overhaul so it feels like a premium $50/mo tool instead of a student side project.
-
-### Modern CSS & High-Converting SaaS UI
-- **Learned:** Developers often build functional tools that fail to convert because of weak visual hierarchy, low contrast, and unpolished spacing.
-- **Apply by:** Guides our RateCraft redesign to adopt proven SaaS aesthetic standards that build instant trust and drive higher conversion.
 

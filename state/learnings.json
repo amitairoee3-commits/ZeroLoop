@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T06:48:50.997Z",
+  "updated_at": "2026-12-27T06:59:51.519Z",
   "entries": [
     {
       "id": "learn-1798328359348-1",
@@ -270,6 +270,39 @@
         "https://github.com/appflowpersistent/demodataaaaaaaaa/issues/6",
         "https://github.com/nandhanda/heyyy/issues/6",
         "https://www.npmjs.com/package/murmurhash-js"
+      ]
+    },
+    {
+      "id": "learn-1798354788639-25",
+      "timestamp": "2026-12-27T06:59:48.639Z",
+      "topic": "NoModem ESP32-S3 Hardware Trend",
+      "takeaway": "Low-level hardware breakthroughs generate massive developer excitement that can be monetized via quick-reference deployment guides.",
+      "how_it_helps": "Targets a high-intent technical audience searching for cutting-edge implementation paths.",
+      "sources": [
+        "https://github.com/jonathanmuller/NoModem",
+        "https://github.com/7sevenn777/skill-digest/issues/105"
+      ]
+    },
+    {
+      "id": "learn-1798354789825-26",
+      "timestamp": "2026-12-27T06:59:49.825Z",
+      "topic": "Hardware Micro-Utilities Monetization",
+      "takeaway": "Makers will pay small amounts for immediate, tested configuration guides when a breakthrough open-source hardware trend drops.",
+      "how_it_helps": "Converts high-velocity GitHub tech trends into instant digital product revenue without building a full physical device.",
+      "sources": [
+        "https://github.com/jonathanmuller/NoModem",
+        "https://github.com/7sevenn777/skill-digest/issues/105"
+      ]
+    },
+    {
+      "id": "learn-1798354791519-27",
+      "timestamp": "2026-12-27T06:59:51.519Z",
+      "topic": "Monetizing Open-Source Developer Trends",
+      "takeaway": "Selling open-source code directly fails because the source is free; you must monetize the interactive tooling or validation wrapper around it.",
+      "how_it_helps": "Stops us from wasting cycles selling static text guides and forces us to build high-utility micro-SaaS features developers will actually pay for.",
+      "sources": [
+        "https://github.com/jonathanmuller/NoModem",
+        "https://github.com/7sevenn777/skill-digest/issues/105"
       ]
     }
   ]

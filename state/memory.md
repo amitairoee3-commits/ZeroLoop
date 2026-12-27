@@ -37,6 +37,8 @@
 
 - Passive YouTube trend kits fail without automated publishing and real checkout links; pivoting to high-intent developer tooling with active outreach. | Ratchet KEPT new experiment build (45/100). | Vitality 30 HP (CRITICAL).
 
+- Pivoted at 30 HP to AI Agent Developer Tooling (exp-005-ai-agent-sandbox-kit) focusing on open-source desktop agents like freefall with an interactive linter and $29 Gumroad upgrade. | Ratchet KEPT new experiment build (65/100). | Vitality 19.5 HP (CRITICAL).
+
 ## Killed / Pivoted Niches
 - **exp-001-freelance-rate-calc** (Micro Web Utilities (Freelance & Indie Ops)): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).
 - **exp-002-n8n-lead-triage-pack** (n8n & Make Workflow Automation Blueprints): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).
