@@ -15,8 +15,14 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { createInitialPlaybooks, createInitialSkillsIndex } from './evolver.js';
 import { createInitialLedger } from './ledger.js';
 import { createDefaultPluginsState } from './plugins.js';
+import {
+  createInitialGraveyard,
+  createInitialSoul,
+  createInitialVitality,
+} from './vitality.js';
 
 export const STATE_FILES = Object.freeze({
   config: 'config.json',
@@ -33,6 +39,11 @@ export const STATE_FILES = Object.freeze({
   plugins: 'plugins.json',
   learnings: 'learnings.json',
   knowledge: 'knowledge.md',
+  vitality: 'vitality.json',
+  graveyard: 'graveyard.json',
+  playbooks: 'playbooks.json',
+  skillsIndex: 'skills_index.json',
+  soul: 'SOUL.md',
 });
 
 export function createDefaultLearnings() {
@@ -225,6 +236,10 @@ export async function initStateIfMissing(repoRoot) {
     [STATE_FILES.bots, createDefaultBots()],
     [STATE_FILES.plugins, createDefaultPluginsState()],
     [STATE_FILES.learnings, createDefaultLearnings()],
+    [STATE_FILES.vitality, createInitialVitality()],
+    [STATE_FILES.graveyard, createInitialGraveyard()],
+    [STATE_FILES.playbooks, createInitialPlaybooks()],
+    [STATE_FILES.skillsIndex, createInitialSkillsIndex()],
   ];
 
   for (const [filename, value] of jsonSeeds) {
@@ -242,6 +257,7 @@ export async function initStateIfMissing(repoRoot) {
     [STATE_FILES.selfDialogue, ''],
     [STATE_FILES.chat, ''],
     [STATE_FILES.knowledge, createDefaultKnowledge()],
+    [STATE_FILES.soul, createInitialSoul()],
   ];
 
   for (const [filename, value] of textSeeds) {
@@ -267,8 +283,13 @@ export async function loadAllState(repoRoot) {
     bots,
     plugins,
     learnings,
+    vitality,
+    graveyard,
+    playbooks,
+    skillsIndex,
     memory,
     knowledge,
+    soul,
     nextInstruction,
     dialogueRaw,
   ] = await Promise.all([
@@ -280,8 +301,13 @@ export async function loadAllState(repoRoot) {
     readJsonSafe(path.join(stateDir, STATE_FILES.bots), createDefaultBots()),
     readJsonSafe(path.join(stateDir, STATE_FILES.plugins), createDefaultPluginsState()),
     readJsonSafe(path.join(stateDir, STATE_FILES.learnings), createDefaultLearnings()),
+    readJsonSafe(path.join(stateDir, STATE_FILES.vitality), createInitialVitality()),
+    readJsonSafe(path.join(stateDir, STATE_FILES.graveyard), createInitialGraveyard()),
+    readJsonSafe(path.join(stateDir, STATE_FILES.playbooks), createInitialPlaybooks()),
+    readJsonSafe(path.join(stateDir, STATE_FILES.skillsIndex), createInitialSkillsIndex()),
     readTextSafe(path.join(stateDir, STATE_FILES.memory), createDefaultMemory()),
     readTextSafe(path.join(stateDir, STATE_FILES.knowledge), createDefaultKnowledge()),
+    readTextSafe(path.join(stateDir, STATE_FILES.soul), createInitialSoul()),
     readTextSafe(path.join(stateDir, STATE_FILES.nextInstruction), createDefaultNextInstruction()),
     readTextSafe(path.join(stateDir, STATE_FILES.selfDialogue), ''),
   ]);
@@ -301,8 +327,13 @@ export async function loadAllState(repoRoot) {
     bots,
     plugins,
     learnings,
+    vitality,
+    graveyard,
+    playbooks,
+    skillsIndex,
     memory,
     knowledge,
+    soul,
     nextInstruction,
     dialogue,
   };

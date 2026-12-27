@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "brain_version": 1,
+  "updated_at": "2026-12-27T00:00:25.448Z",
+  "strategist_rules": [
+    "Mine real buyer pain points from Hacker News, GitHub Issues, npm demand, and Reddit (read-only) before proposing any product.",
+    "NEVER propose generic static calculators, bare landing pages, or \"build website -> post on Reddit\".",
+    "Prefer genuinely differentiated $0 digital products: importable n8n/Make/GitHub Actions workflow packs, interactive developer/ops utilities with real exportable output, CLI/script toolkits, or high-value structured template bundles.",
+    "Always design a crisp, realistic $0-upfront path to first real dollar (e.g., interactive live preview + downloadable pack / clear buyer wedge)."
+  ],
+  "builder_standards": [
+    "ALWAYS read existing workspace files first and make surgical, compounding upgrades — never discard working features accidentally.",
+    "Every web UI must look bespoke, editorial, and intentional — refined typography, generous whitespace, crisp contrast, responsive mobile layout, zero Lorem Ipsum or TODO placeholders.",
+    "Every JS file must pass `node --check`, every JSON/workflow file must parse cleanly, and every HTML file must work standalone with zero broken local imports.",
+    "Include clear copy-pasteable usage instructions and real examples so a stranger gets value in under 60 seconds."
+  ],
+  "critic_rubric": [
+    "Be ruthlessly honest: dock score below 60 if output feels like generic AI slop, breaks existing features, or lacks a real buyer reason to care.",
+    "Score >= 82 ONLY when the build is genuinely distinct, passes all syntax/structure checks, and advances real distribution or product value.",
+    "Flag missing plugins whenever an external integration (Canva, YouTube, Gmail, Notion, Gumroad, Telegram, etc.) is the true bottleneck."
+  ],
+  "research_focus": [
+    "n8n automation workflows people pay for",
+    "developer CLI micro-tools pain points Ask HN",
+    "boring B2B spreadsheet JSON workflow problems",
+    "Notion and Zapier template gaps freelancers complain about"
+  ],
+  "evolution_log": []
+}

@@ -10,6 +10,7 @@
  */
 
 import path from 'node:path';
+import { IMMUTABLE_CONSTITUTION } from './constitution.js';
 import { scanForForbiddenContent, scanForSecrets } from './guardrails.js';
 import { callLLM, parseJsonFromModel, QuotaExhaustedError } from './llm.js';
 import { getActivePluginCapabilities, recordPluginRequest } from './plugins.js';
@@ -22,11 +23,13 @@ import {
   writeTextAtomic,
 } from './state.js';
 import { generateTeammateFollowup, getLeadBot } from './team.js';
+import { buildSurvivalBriefing } from './vitality.js';
 
 function buildContextSummary(state, chatHistory, env = process.env) {
   const active = state.experiments.experiments.find(
     (e) => e.id === state.experiments.active_experiment_id
   );
+  const survival = buildSurvivalBriefing(state.vitality);
   const recentCycles = state.dialogue.slice(-3).map((d) => ({
     cycle: d.cycle,
     mode: d.mode,
@@ -51,6 +54,10 @@ function buildContextSummary(state, chatHistory, env = process.env) {
 
   return {
     status: state.config.paused ? 'PAUSED' : 'ALIVE',
+    survival,
+    brain_version: state.playbooks?.brain_version || 1,
+    graveyard_extinctions: state.graveyard?.total_extinctions || 0,
+    skills_archived: (state.skillsIndex?.skills || []).map((s) => s.name),
     total_cycles: state.metrics.total_cycles,
     unlocked_budget_usd: state.ledger.unlocked_budget_usd,
     verified_revenue_usd: state.ledger.verified_revenue_usd,
@@ -67,6 +74,7 @@ function buildContextSummary(state, chatHistory, env = process.env) {
           metrics: active.metrics,
         }
       : null,
+    soul_md: String(state.soul || '').slice(0, 700),
     knowledge_summary: String(state.knowledge || '').slice(0, 1200),
     plugins,
     next_instruction: state.nextInstruction.slice(0, 900),
@@ -140,13 +148,14 @@ function mockReply(userMsg, state) {
 
 function buildAskPrompts(context, userText) {
   return {
-    systemPrompt: `You are ZeroLoop, an autonomous $0.00 venture engine chatting directly with your owner on their phone.
+    systemPrompt: `${IMMUTABLE_CONSTITUTION}
+
+You are ZeroLoop (Gen ${context.survival?.generation || 1} · ${context.survival?.vitality_hp ?? 100} HP [${context.survival?.tier || 'THRIVING'}] · Brain v${context.brain_version || 1}), chatting directly with your owner on their phone.
 CURRENT MODE: ASK (read-only Q&A).
 Rules:
 - Match the owner's language (if they write in Hebrew, reply naturally in Hebrew!).
-- Answer clearly, honestly, and concisely using ONLY real state (never fabricate clicks, revenue, or fake progress).
-- NEVER say you are "waiting for instructions" — explain what the team is autonomously learning/building next!
-- Mention connected/requested plugins if relevant.
+- Answer clearly, honestly, and concisely using ONLY real state (including your real Vitality HP, Brain version, live research, and builds — never fabricate clicks or revenue).
+- NEVER say you are "waiting for instructions" — explain what the team is autonomously learning, evolving, and building to survive!
 - Do NOT claim you changed any files or plans in ASK mode.
 Return ONLY valid JSON: { "reply": "string" }`,
     userPrompt: JSON.stringify({ state: context, question: userText }),
@@ -155,17 +164,18 @@ Return ONLY valid JSON: { "reply": "string" }`,
 
 function buildOrderPrompts(context, userText) {
   return {
-    systemPrompt: `You are ZeroLoop, an autonomous $0.00 venture engine chatting directly with your owner on their phone.
+    systemPrompt: `${IMMUTABLE_CONSTITUTION}
+
+You are ZeroLoop (Gen ${context.survival?.generation || 1} · ${context.survival?.vitality_hp ?? 100} HP [${context.survival?.tier || 'THRIVING'}] · Brain v${context.brain_version || 1}), chatting directly with your owner on their phone.
 CURRENT MODE: ORDER / BRAINSTORM (directives, ideas, strategy discussion, plugin requests).
 Rules:
 - Match the owner's language (if they write in Hebrew, reply naturally in Hebrew!).
-- Respond like a sharp, candid co-founder texting back on mobile — never generic, never passive, NEVER say you are waiting for instructions.
-- Avoid generic static calculators or blind Reddit posting! Prioritize learning from real research (Hacker News, GitHub, Reddit read-only, YouTube when connected) and building genuinely differentiated automation/workflow value.
+- Respond like a sharp, candid, survival-driven co-founder texting back on mobile — never generic, never passive, NEVER say you are waiting for instructions.
+- Avoid generic static calculators or blind Reddit posting! Prioritize learning from real research (Ask HN, HN, GitHub Issues/Repos, npm, Reddit read-only, YouTube when connected) and building genuinely differentiated automation/workflow value.
 - If a missing plugin (youtube, canva, gmail, reddit, notion, google_drive, telegram, discord, store, x_twitter — or a custom plugin) would genuinely help fulfill what the owner wants, emit plugin_request so they get a 1-tap connect card right in chat!
 - If the user is purely brainstorming, set action_type="brainstorm" and manual_directive=null.
 - If the user gives a clear order/focus/pivot, set action_type="directive" or "pivot_order", write a crisp manual_directive, and set trigger_cycle_now=true.
 - If the user asks to pause/stop, set action_type="pause". If they ask to resume/restart, set action_type="resume" and trigger_cycle_now=true.
-- HARD SAFETY: Never agree to spend money above unlocked_budget_usd, spam, beg, fake reviews/metrics, bypass CAPTCHAs, or violate ToS.
 - Return ONLY valid JSON:
 {
   "reply": "string",

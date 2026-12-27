@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * ZeroLoop Static Dashboard Build Script
+ * ZeroLoop Static Dashboard & Live App Vault Bundler
  *
- * Bundles dashboard/, state/, and workspaces/ into dist/ for zero-cost static hosting
- * on GitHub Pages, Vercel, Cloudflare Pages, or any static file server.
- * Validates all JSON state files and checks for accidentally leaked secrets.
+ * Bundles dashboard/, state/, workspaces/ (and clean live mirrors under apps/),
+ * plus skills_library/ into dist/ for $0 hosting on GitHub Pages.
+ * Validates all JSON/JSONL state files and scans for accidentally leaked secrets.
  */
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scanForSecrets } from '../runner/guardrails.js';
-import { rebuildArtifactsIndex } from '../runner/state.js';
+import { initStateIfMissing, rebuildArtifactsIndex } from '../runner/state.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,9 +20,9 @@ const DIST = path.join(ROOT, 'dist');
 const DASHBOARD = path.join(ROOT, 'dashboard');
 const STATE = path.join(ROOT, 'state');
 const WORKSPACES = path.join(ROOT, 'workspaces');
+const SKILLS = path.join(ROOT, 'skills_library');
 
 async function copyDir(src, dest) {
-  await fs.mkdir(dest, { recursive: true });
   let entries = [];
   try {
     entries = await fs.readdir(src, { withFileTypes: true });
@@ -31,6 +31,7 @@ async function copyDir(src, dest) {
     throw err;
   }
 
+  await fs.mkdir(dest, { recursive: true });
   for (const entry of entries) {
     if (entry.name.startsWith('.') && entry.name !== '.nojekyll') continue;
     const s = path.join(src, entry.name);
@@ -71,6 +72,7 @@ async function validateStateJson(dir) {
 }
 
 async function build() {
+  await initStateIfMissing(ROOT);
   const index = await rebuildArtifactsIndex(ROOT);
   await validateStateJson(STATE);
 
@@ -80,8 +82,10 @@ async function build() {
   await copyDir(DASHBOARD, DIST);
   await copyDir(STATE, path.join(DIST, 'state'));
   await copyDir(WORKSPACES, path.join(DIST, 'workspaces'));
+  // Clean public mirrors at /apps/<exp-id>/ so built projects have clean live URLs
+  await copyDir(WORKSPACES, path.join(DIST, 'apps'));
+  await copyDir(SKILLS, path.join(DIST, 'skills_library'));
 
-  // Disable Jekyll processing on GitHub Pages
   await fs.writeFile(path.join(DIST, '.nojekyll'), '', 'utf8');
 
   const html = await fs.readFile(path.join(DIST, 'index.html'), 'utf8');

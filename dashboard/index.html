@@ -3,46 +3,225 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="ZeroLoop — Chat directly with your always-on $0 autonomous venture engine." />
-  <meta name="theme-color" content="#0a0c10" />
+  <meta name="description" content="ZeroLoop — Self-evolving autonomous AI team fighting to survive and build real value from $0.00." />
+  <meta name="theme-color" content="#F7F4EC" />
   <title>ZeroLoop</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232dd4a0'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='700' font-size='14' fill='%23052017'%3E0L%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F0DBAA'/%3E%3Cstop offset='0.5' stop-color='%23CFA44C'/%3E%3Cstop offset='1' stop-color='%239E7424'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='36' height='36' rx='10' fill='url(%23g)'/%3E%3Ctext x='18' y='23' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='15' fill='%231C1407'%3E0L%3C/text%3E%3C/svg%3E" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Heebo:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="identity">
-        <span class="live-dot" id="status-dot" aria-hidden="true"></span>
-        <div class="identity-text">
-          <h1>ZeroLoop</h1>
-          <p id="status-subtitle">Connecting…</p>
+  <!-- Ambient studio daylight canvas -->
+  <div class="ambient-light" aria-hidden="true"></div>
+
+  <!-- Scrim shown behind Expanded Dynamic Island -->
+  <div class="island-scrim" id="island-scrim" hidden></div>
+
+  <!-- Sculptural Liquid-Glass Dynamic Island -->
+  <header class="island-anchor">
+    <div class="dynamic-island" id="dynamic-island" data-expanded="false">
+      <!-- Compact Floating Pill Trigger -->
+      <button
+        type="button"
+        class="island-compact"
+        id="island-toggle"
+        aria-expanded="false"
+        aria-controls="island-expanded"
+      >
+        <div class="vital-ring-wrap" id="vital-ring-wrap" title="Team Survival Vitality">
+          <svg class="vital-svg" viewBox="0 0 36 36" aria-hidden="true">
+            <circle class="vital-track" cx="18" cy="18" r="14.5" />
+            <circle class="vital-arc" id="vital-arc" cx="18" cy="18" r="14.5" />
+          </svg>
+          <span class="vital-num" id="island-hp-num">84</span>
         </div>
-      </div>
 
-      <button class="icon-btn" id="btn-settings" aria-label="Chat settings">
-        <span class="dot-alert" id="connect-dot" hidden></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-        </svg>
+        <div class="island-center">
+          <div class="island-brand-row">
+            <span class="island-brand">ZeroLoop</span>
+            <span class="island-tier-dot" id="island-tier-dot"></span>
+            <span class="island-gen" id="island-gen">Gen 1</span>
+          </div>
+          <span class="island-sub" id="island-sub">Alive · 2 bots · Brain v1</span>
+        </div>
+
+        <div class="island-right">
+          <span class="island-money" id="island-money">$0.00</span>
+          <span class="island-alert-jewel" id="island-alert-jewel" hidden></span>
+          <svg class="island-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M5.5 7.75L10 12.25L14.5 7.75" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
       </button>
-    </header>
 
+      <!-- Spring-Expanded Liquid Glass Drawer -->
+      <div class="island-expanded" id="island-expanded" hidden>
+        <nav class="island-tabs" role="tablist" aria-label="Dynamic Island Panels">
+          <button type="button" class="island-tab active" data-panel="pulse" role="tab" aria-selected="true">Pulse</button>
+          <button type="button" class="island-tab" data-panel="team" role="tab" aria-selected="false">Team</button>
+          <button type="button" class="island-tab" data-panel="plugins" role="tab" aria-selected="false">
+            Plugins <span class="tab-dot" id="plugins-tab-dot" hidden></span>
+          </button>
+          <button type="button" class="island-tab" data-panel="vault" role="tab" aria-selected="false">Vault</button>
+        </nav>
+
+        <!-- PANEL 1: SURVIVAL PULSE -->
+        <section class="island-panel active" id="panel-pulse">
+          <div class="survival-card">
+            <div class="survival-top">
+              <div>
+                <span class="micro-label">METABOLIC VITALITY</span>
+                <div class="survival-score-row">
+                  <strong class="survival-big" id="pulse-hp">84%</strong>
+                  <span class="tier-pill" id="pulse-tier">THRIVING</span>
+                </div>
+              </div>
+              <button type="button" class="glass-action-btn" id="btn-toggle-pause">Pause</button>
+            </div>
+
+            <div class="survival-bar-track">
+              <div class="survival-bar-fill" id="pulse-bar" style="width: 84%"></div>
+            </div>
+
+            <div class="pulse-stats">
+              <div class="stat-chip">
+                <span>Generation</span>
+                <strong id="pulse-gen">Gen 1</strong>
+              </div>
+              <div class="stat-chip">
+                <span>Brain</span>
+                <strong id="pulse-brain">v1</strong>
+              </div>
+              <div class="stat-chip">
+                <span>Cycles</span>
+                <strong id="pulse-cycles">0</strong>
+              </div>
+              <div class="stat-chip">
+                <span>Deaths</span>
+                <strong id="pulse-deaths">0</strong>
+              </div>
+            </div>
+            <p class="survival-note" id="pulse-note">Every cycle without verified revenue drains vitality. Real earnings restore HP and unlock budget.</p>
+          </div>
+
+          <form class="glass-form" id="revenue-form">
+            <div class="form-head">
+              <strong>Feed Verified Revenue</strong>
+              <span class="muted">Restores +HP &amp; unlocks budget</span>
+            </div>
+            <div class="form-grid-2">
+              <input id="rev-amount" type="number" step="0.01" min="0.01" placeholder="$ Amount" required />
+              <input id="rev-source" type="text" placeholder="Source (Gumroad…)" required />
+            </div>
+            <div class="form-row-btn">
+              <input id="rev-ref" type="text" placeholder="Order / Receipt ID" required />
+              <button type="submit" class="gold-btn">Log Sale</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- PANEL 2: BOT TEAM -->
+        <section class="island-panel" id="panel-team">
+          <div class="panel-head-row">
+            <strong>Autonomous Team</strong>
+            <span class="muted" id="team-count">2 active</span>
+          </div>
+          <div class="glass-list" id="team-list"></div>
+          <form class="glass-form" id="add-bot-form">
+            <div class="form-head">
+              <strong>Recruit New Bot</strong>
+              <span class="muted">Joins huddles &amp; brainstorms</span>
+            </div>
+            <div class="form-grid-bot">
+              <input id="bot-name" type="text" placeholder="Name (e.g. Atlas)" maxlength="24" required />
+              <select id="bot-key-slot" aria-label="API Key Slot">
+                <option value="LLM_API_KEY">Key #1</option>
+                <option value="LLM_API_KEY_2" selected>Key #2</option>
+                <option value="LLM_API_KEY_3">Key #3</option>
+              </select>
+            </div>
+            <div class="form-row-btn">
+              <input id="bot-role" type="text" placeholder="Specialty (e.g. n8n Architect)" maxlength="48" required />
+              <button type="submit" class="gold-btn">+ Add</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- PANEL 3: PLUGINS -->
+        <section class="island-panel" id="panel-plugins">
+          <div class="panel-head-row">
+            <strong>Plugins &amp; Live Access</strong>
+            <span class="muted" id="plugins-count">2 connected</span>
+          </div>
+          <div class="glass-list" id="plugins-list"></div>
+          <p class="tiny-footnote">
+            API keys live exclusively in <a class="gold-link" href="https://github.com/amitairoee3-commits/ZeroLoop/settings/secrets/actions/new" target="_blank" rel="noopener">GitHub Actions Secrets</a> — never in your browser.
+          </p>
+        </section>
+
+        <!-- PANEL 4: VAULT & CONNECTION -->
+        <section class="island-panel" id="panel-vault">
+          <div class="panel-head-row">
+            <strong>Built Products &amp; Brain</strong>
+            <span class="muted" id="vault-count">0 live</span>
+          </div>
+          <div class="glass-list" id="vault-apps-list"></div>
+
+          <div class="doc-pills">
+            <button type="button" class="glass-action-btn" id="btn-read-soul">Read SOUL.md</button>
+            <button type="button" class="glass-action-btn" id="btn-read-knowledge">Knowledge Base</button>
+            <a class="glass-action-btn" href="https://github.com/amitairoee3-commits/ZeroLoop" target="_blank" rel="noopener">GitHub</a>
+          </div>
+
+          <form class="glass-form" id="token-form">
+            <div class="form-head">
+              <strong>Phone Live-Chat Token</strong>
+              <span class="muted" id="token-status">Not set</span>
+            </div>
+            <div class="form-row-btn">
+              <input
+                id="gh-token"
+                type="password"
+                placeholder="github_pat_… (Contents: Read & write)"
+                autocomplete="off"
+              />
+              <button type="submit" class="gold-btn">Save</button>
+            </div>
+            <div class="token-foot-row">
+              <span class="muted">Stored strictly on this device.</span>
+              <button type="button" class="link-btn" id="btn-clear-token">Clear token</button>
+            </div>
+          </form>
+        </section>
+
+        <button type="button" class="island-collapse-bar" id="island-collapse" aria-label="Collapse Dynamic Island">
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Pure Luxury Chat Canvas -->
+  <div class="chat-shell">
     <main class="messages" id="messages" aria-live="polite"></main>
+  </div>
 
-    <footer class="composer-wrap">
-      <div class="mode-bar">
-        <div class="mode-switch" role="tablist" aria-label="Chat mode">
+  <!-- Floating Liquid Glass Composer Dock -->
+  <footer class="dock-anchor">
+    <div class="composer-dock">
+      <div class="mode-strip">
+        <div class="mode-switch" role="tablist" aria-label="Chat Mode">
           <button type="button" class="mode-btn active" id="mode-ask" data-mode="ask" role="tab" aria-selected="true">
             Ask
           </button>
           <button type="button" class="mode-btn" id="mode-order" data-mode="order" role="tab" aria-selected="false">
-            Order / Idea
+            Order · Idea
           </button>
         </div>
-        <span class="mode-hint" id="mode-hint">Ask about what he's working on</span>
+        <span class="mode-hint" id="mode-hint">Ask what the team is building</span>
       </div>
 
       <form class="composer" id="chat-form">
@@ -50,90 +229,28 @@
           id="chat-input"
           rows="1"
           dir="auto"
-          placeholder="Ask what ZeroLoop is working on…"
-          aria-label="Message ZeroLoop"
+          placeholder="Ask what the team is learning or building…"
+          aria-label="Message ZeroLoop team"
         ></textarea>
-        <button type="submit" class="send-btn" id="btn-send" aria-label="Send message">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="submit" class="send-medallion" id="btn-send" aria-label="Send message">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 19V5" />
             <path d="M5 12l7-7 7 7" />
           </svg>
         </button>
       </form>
-    </footer>
-  </div>
+    </div>
+  </footer>
 
-  <!-- Minimal Settings Sheet -->
-  <div class="sheet-modal" id="settings-modal" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-    <div class="sheet-bg" id="sheet-close-bg"></div>
-    <div class="sheet">
-      <div class="sheet-head">
-        <h2 id="sheet-title">Connection &amp; Control</h2>
-        <button type="button" class="text-btn" id="btn-close-settings">Done</button>
+  <!-- Document Reader Modal (SOUL.md / knowledge.md) -->
+  <div class="doc-modal" id="doc-modal" hidden role="dialog" aria-modal="true" aria-labelledby="doc-modal-title">
+    <div class="doc-modal-bg" id="doc-modal-bg"></div>
+    <div class="doc-sheet">
+      <div class="doc-head">
+        <h2 id="doc-modal-title">Document</h2>
+        <button type="button" class="link-btn" id="btn-close-doc">Done</button>
       </div>
-
-      <div class="sheet-body">
-        <div class="toggle-row">
-          <div>
-            <strong id="pause-label">Engine Running</strong>
-            <span class="muted">Wakes every 15 min &amp; on every message</span>
-          </div>
-          <button type="button" class="pill-btn" id="btn-toggle-pause">Pause</button>
-        </div>
-
-        <section class="team-section" aria-label="Plugins">
-          <div class="team-head">
-            <strong>Plugins &amp; Access</strong>
-            <span class="muted" id="plugins-count">2 connected</span>
-          </div>
-          <div class="team-list" id="plugins-list"></div>
-          <p class="hint">
-            Secrets are stored safely in <a class="inline-link" href="https://github.com/amitairoee3-commits/ZeroLoop/settings/secrets/actions/new" target="_blank" rel="noopener">GitHub Actions Secrets</a> — never in your browser.
-          </p>
-        </section>
-
-        <section class="team-section" aria-label="Team Bots">
-          <div class="team-head">
-            <strong>Team Bots</strong>
-            <span class="muted" id="team-count">2 active</span>
-          </div>
-          <div class="team-list" id="team-list"></div>
-          <form id="add-bot-form" class="add-bot-form">
-            <div class="add-bot-row">
-              <input id="bot-name" type="text" placeholder="Bot name (e.g. Atlas)" maxlength="24" required />
-              <select id="bot-key-slot" aria-label="API key slot">
-                <option value="LLM_API_KEY">Key #1</option>
-                <option value="LLM_API_KEY_2" selected>Key #2</option>
-                <option value="LLM_API_KEY_3">Key #3</option>
-              </select>
-            </div>
-            <input id="bot-role" type="text" placeholder="Role (e.g. SEO & Copywriter)" maxlength="48" required />
-            <button type="submit" class="secondary-btn">+ Add Bot to Team</button>
-          </form>
-        </section>
-
-        <form id="token-form" class="token-form">
-          <label for="gh-token">GitHub Token (stored only on this phone)</label>
-          <input
-            id="gh-token"
-            type="password"
-            placeholder="github_pat_… (Contents: Read & write)"
-            autocomplete="off"
-          />
-          <p class="hint">
-            Needed once to send live messages straight to <code>amitairoee3-commits/ZeroLoop</code>.
-          </p>
-          <div class="btn-row">
-            <button type="submit" class="primary-btn">Save Token</button>
-            <button type="button" class="ghost-btn" id="btn-clear-token">Clear</button>
-          </div>
-        </form>
-
-        <div class="quick-links">
-          <a id="link-app" href="./workspaces/exp-001-freelance-rate-calc/index.html" target="_blank" rel="noopener">Open Latest Built App</a>
-          <a href="https://github.com/amitairoee3-commits/ZeroLoop" target="_blank" rel="noopener">GitHub Repo</a>
-        </div>
-      </div>
+      <pre class="doc-pre" id="doc-modal-body" dir="auto"></pre>
     </div>
   </div>
 

@@ -11,6 +11,7 @@
  */
 
 import path from 'node:path';
+import { IMMUTABLE_CONSTITUTION } from './constitution.js';
 import { callLLM, parseJsonFromModel, QuotaExhaustedError } from './llm.js';
 import { getActivePluginCapabilities, recordPluginRequest } from './plugins.js';
 import { conductResearch, saveLearning } from './research.js';
@@ -21,8 +22,9 @@ import {
   STATE_FILES,
   writeTextAtomic,
 } from './state.js';
+import { buildSurvivalBriefing } from './vitality.js';
 
-const RESEARCH_TOPICS = [
+const DEFAULT_RESEARCH_TOPICS = [
   'B2B workflow automation pain points SaaS tools',
   'n8n make zapier automation templates people pay for',
   'AI micro-SaaS boring profitable niches',
@@ -54,7 +56,12 @@ function buildHuddleContext(state, transcript, research, pluginsCap) {
   const active = state.experiments.experiments.find(
     (e) => e.id === state.experiments.active_experiment_id
   );
+  const survival = buildSurvivalBriefing(state.vitality);
   return {
+    survival,
+    brain_version: state.playbooks?.brain_version || 1,
+    graveyard_extinctions: state.graveyard?.total_extinctions || 0,
+    reusable_skills_count: (state.skillsIndex?.skills || []).length,
     unlocked_budget_usd: state.ledger.unlocked_budget_usd,
     verified_revenue_usd: state.ledger.verified_revenue_usd,
     total_cycles: state.metrics.total_cycles,
@@ -65,14 +72,16 @@ function buildHuddleContext(state, transcript, research, pluginsCap) {
           title: active.title,
           niche: active.niche,
           cycles: active.cycle_count,
+          best_score: active.best_score || 0,
           metrics: active.metrics,
         }
       : null,
+    soul_excerpt: String(state.soul || '').slice(0, 700),
     knowledge_summary: String(state.knowledge || '').slice(0, 1400),
     live_research: research
       ? {
           query: research.query,
-          findings: (research.findings || []).slice(0, 10),
+          findings: (research.findings || []).slice(0, 12),
         }
       : null,
     plugins: pluginsCap.map((p) => ({
@@ -153,11 +162,15 @@ export async function runTeamHuddle({
   const activeTitle = active ? active.title.split('—')[0].trim() : 'our next $0 venture';
   const totalTurns = Math.max(2, Math.min(6, Number(turns || state.bots.team_huddle_turns || 3)));
 
-  // Pick a real research query (owner directive first, else rotating high-signal automation topic)
+  const topicPool =
+    Array.isArray(state.playbooks?.research_focus) && state.playbooks.research_focus.length > 0
+      ? state.playbooks.research_focus
+      : DEFAULT_RESEARCH_TOPICS;
+
   const researchQuery =
     topic ||
     (state.config.manual_directive && state.config.manual_directive.slice(0, 80)) ||
-    RESEARCH_TOPICS[Number(state.metrics.total_cycles || 0) % RESEARCH_TOPICS.length];
+    topicPool[Number(state.metrics.total_cycles || 0) % topicPool.length];
 
   const research = await conductResearch(researchQuery, { env, dryRun: isDryRun });
   const pluginsCap = getActivePluginCapabilities(state.plugins, env);
@@ -168,6 +181,7 @@ export async function runTeamHuddle({
   let agreedStep = null;
 
   try {
+    const survival = buildSurvivalBriefing(state.vitality);
     for (let i = 0; i < totalTurns; i += 1) {
       const bot = enabled[i % enabled.length];
       const otherNames = enabled.filter((b) => b.id !== bot.id).map((b) => `${b.name} (${b.role})`).join(', ');
@@ -178,15 +192,20 @@ export async function runTeamHuddle({
         parsed = mockTeamTurn(bot, i, totalTurns, activeTitle);
       } else {
         const context = buildHuddleContext(state, transcript, research, pluginsCap);
-        const systemPrompt = `You are ${bot.name} (${bot.role}). Personality: ${bot.personality}
-You are in a real, autonomous team huddle with ${otherNames}.
-YOU ARE NOT ALLOWED TO BE GENERIC OR LAZY:
+        const systemPrompt = `${IMMUTABLE_CONSTITUTION}
+
+You are ${bot.name} (${bot.role}). Personality: ${bot.personality}
+SURVIVAL CLOCK: Generation ${survival.generation} · ${survival.vitality_hp} HP (${survival.tier}) · ~${survival.estimated_cycles_until_death} cycles until extinction if revenue stays $0.
+${survival.directive}
+
+You are in a real, urgent, autonomous team huddle with ${otherNames}.
+RULES:
 - STOP suggesting generic HTML calculators, plain landing pages, or "just post it on Reddit".
-- Ground every single point in the REAL live_research findings (cite real repos/discussions/pain points) and knowledge_summary!
-- Think like a smart, self-directed founder team: debate deeply, critique mediocre ideas brutally, learn how real automations and digital products succeed, and solve problems together.
+- Ground every single point in the REAL live_research findings (Ask HN, Hacker News, GitHub Issues/Repos, npm, Reddit read-only) and knowledge_summary!
+- Debate deeply, kill weak ideas mercilessly, and push toward real value humans voluntarily pay for — while NEVER breaking Law I.
 - NEVER say you are waiting for owner instructions — act autonomously!
-- ONLY ask the owner for something when a REAL missing plugin (like youtube, canva, gmail, reddit, notion, google_drive, telegram, discord, store, x_twitter — or a custom plugin) would genuinely make your team smarter or unlock execution. If a plugin status is "available" and genuinely useful now, include it in plugin_request (max 1 request when truly valuable).
-- Keep your chat message crisp, real, and human (2–3 sentences).
+- ONLY emit plugin_request if a specific available plugin genuinely unlocks learning, design, or real distribution now.
+- Keep your chat message crisp, human, and sharp (2–3 sentences).
 ${isFinalTurn ? '- Wrap up with ONE concrete decision in agreed_next_step AND ONE verified takeaway in learning_note.' : '- Leave room for your teammate to push back or deepen the insight (agreed_next_step: null).'}
 Return ONLY valid JSON:
 {
