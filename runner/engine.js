@@ -44,7 +44,7 @@ import {
 import { callLLMJson, QuotaExhaustedError } from './llm.js';
 import { runMockBuilder, runMockCritic, runMockStrategist } from './mock.js';
 import { applyPivotArchive, evaluatePivotDecision, VERDICTS } from './pivot.js';
-import { getActivePluginCapabilities, recordPluginRequest } from './plugins.js';
+import { getActivePluginCapabilities, recordPluginRequest, syncPluginSecretsState } from './plugins.js';
 import {
   appendChatMessage,
   appendDialogueEntry,
@@ -118,6 +118,22 @@ Return ONLY valid JSON matching:
       graveyard_lessons: (state.graveyard?.generations || []).slice(-3),
       reusable_skills: (state.skillsIndex?.skills || []).slice(-8),
       connected_plugins: pluginsCap.filter((p) => p.status === 'connected').map((p) => p.name),
+      live_store_snapshot: state.storeSnapshot?.connected
+        ? {
+            provider: state.storeSnapshot.provider,
+            store_name: state.storeSnapshot.store_name,
+            store_url: state.storeSnapshot.store_url,
+            total_products: state.storeSnapshot.total_products,
+            total_sales_count: state.storeSnapshot.total_sales_count,
+            products: (state.storeSnapshot.products || []).slice(0, 6).map((p) => ({
+              name: p.name,
+              price: p.formatted_price,
+              published: p.published,
+              url: p.short_url,
+              sales: p.sales_count,
+            })),
+          }
+        : null,
       metrics: state.metrics,
       manual_directive: state.config.manual_directive || null,
       soul_md: String(state.soul || '').slice(0, 1100),
@@ -312,10 +328,35 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
     return { status: 'daily_cap_reached', cycles_today: cyclesToday, max_daily_cycles: maxDaily };
   }
 
-  // 3. Auto-sync REAL verified store sales (Gumroad) before invariant verification
+  // 3. Auto-sync connected plugin secrets & REAL verified store snapshot/sales (Gumroad)
+  const pluginSync = await syncPluginSecretsState(repoRoot, state.plugins, env);
+  if (pluginSync.changed) {
+    state.plugins = pluginSync.pluginsState;
+    console.log('[plugins] Auto-promoted newly connected plugin secret(s) to connected.');
+  }
+
   let nextLedger = state.ledger;
+  let liveStoreSnapshot = state.storeSnapshot || null;
   if (!isDryRun) {
     const storeSync = await fetchVerifiedStoreSales(env);
+    if (storeSync.snapshot && storeSync.connected) {
+      liveStoreSnapshot = {
+        connected: true,
+        ok: storeSync.ok,
+        provider: storeSync.snapshot.provider,
+        store_name: storeSync.snapshot.store_name,
+        store_url: storeSync.snapshot.store_url,
+        products: storeSync.snapshot.products || [],
+        total_products: storeSync.snapshot.total_products || 0,
+        total_sales_count: storeSync.snapshot.total_sales_count || 0,
+        checked_at: storeSync.snapshot.checked_at,
+      };
+      state.storeSnapshot = liveStoreSnapshot;
+      await writeJsonAtomic(path.join(stateDir, STATE_FILES.storeSnapshot), liveStoreSnapshot);
+      console.log(
+        `[store-sync] Gumroad connected: ${liveStoreSnapshot.store_url || 'store'} (${liveStoreSnapshot.total_products} product(s), ${liveStoreSnapshot.total_sales_count} sale(s))`
+      );
+    }
     for (const sale of storeSync.sales || []) {
       try {
         const res = logVerifiedRevenue(nextLedger, {
@@ -788,6 +829,54 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
     if (!ratchet.keep) statusPieces.push('Ratchet Reverted');
     if (archivedSkill) statusPieces.push(`+Skill: ${archivedSkill.name}`);
 
+    const htmlFile = writtenFiles.find((f) => /\.html?$/i.test(f.path));
+    const previewUrl = htmlFile ? `./apps/${experimentId}/${htmlFile.path}` : null;
+    const nextMoveLine = String(nextInstructionText || '')
+      .split('\n')
+      .map((l) => l.trim())
+      .find((l) => l && !l.startsWith('#') && !l.startsWith('>')) || '';
+
+    const liveTracePayload = {
+      status: 'completed',
+      cycle_number: cycleNumber,
+      experiment_id: experimentId,
+      experiment_title: strategist.title || exp.title || experimentId,
+      phase: 'completed',
+      actor: 'ZeroLoop Team',
+      detail: `${pivotDecision.verdict} (${score}/100) · ${writtenFiles.length} file(s) · Brain v${evolution.brain_version}`,
+      started_at: startedAt,
+      updated_at: new Date().toISOString(),
+      steps: [
+        liveStoreSnapshot?.connected
+          ? {
+              phase: 'store_sync',
+              label: `Gumroad synced (${liveStoreSnapshot.total_products} product, ${liveStoreSnapshot.total_sales_count} sales)`,
+              ok: Boolean(liveStoreSnapshot.ok),
+            }
+          : null,
+        {
+          phase: 'strategist',
+          label: `Strategy: ${strategist.title || experimentId} (${toolEvidence.length} live tool call${toolEvidence.length === 1 ? '' : 's'})`,
+          ok: true,
+        },
+        {
+          phase: 'builder',
+          label: `Built ${writtenFiles.length} file(s)${selfHealAttempts > 0 ? ` · Self-Healed ×${selfHealAttempts}` : ''}`,
+          ok: Boolean(validation.passed && sandboxCheck.passed),
+        },
+        {
+          phase: 'critic',
+          label: `Audit ${score}/100 · ${pivotDecision.verdict}${ratchet.keep ? '' : ' (Ratchet Reverted)'}`,
+          ok: ratchet.keep,
+        },
+        {
+          phase: 'evolver',
+          label: `Brain v${evolution.brain_version}${archivedSkill ? ` · +Skill ${archivedSkill.name}` : ''}`,
+          ok: true,
+        },
+      ].filter(Boolean),
+    };
+
     const chatStatus = {
       id: `msg-cycle-${cycleNumber}-${Date.now()}`,
       timestamp: startedAt,
@@ -799,6 +888,40 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
       tier: postVitalityBrief.tier,
       brain_version: evolution.brain_version,
       text: `${statusPieces.join(' · ')} — ${builder.summary}`,
+      work_card: {
+        cycle: cycleNumber,
+        experiment_id: experimentId,
+        title: strategist.title || exp.title || experimentId,
+        niche: strategist.niche || exp.niche || '',
+        score,
+        verdict: pivotDecision.verdict,
+        hp: postVitalityBrief.vitality_hp,
+        tier: postVitalityBrief.tier,
+        brain_version: evolution.brain_version,
+        self_heals: selfHealAttempts,
+        ratchet_kept: ratchet.keep,
+        archived_skill: archivedSkill ? archivedSkill.name : null,
+        preview_url: previewUrl,
+        files: writtenFiles.slice(0, 6).map((f) => ({
+          path: f.path,
+          repo_path: `workspaces/${experimentId}/${f.path}`,
+          summary: String(f.summary || '').slice(0, 120),
+        })),
+        tools_used: toolEvidence.map((t) => ({
+          tool: t.tool,
+          query: String(t.query || t.url || '').slice(0, 80),
+        })),
+        store: liveStoreSnapshot?.connected
+          ? {
+              store_url: liveStoreSnapshot.store_url,
+              total_products: liveStoreSnapshot.total_products,
+              total_sales_count: liveStoreSnapshot.total_sales_count,
+              top_product: liveStoreSnapshot.products?.[0]?.name || null,
+            }
+          : null,
+        next_move: nextMoveLine.slice(0, 180),
+        soul_thought: String(evolution.soul_reflection || '').slice(0, 220),
+      },
     };
 
     const writes = [
@@ -810,6 +933,7 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
       writeJsonAtomic(path.join(stateDir, STATE_FILES.graveyard), metabolism.graveyard),
       writeJsonAtomic(path.join(stateDir, STATE_FILES.hypotheses), nextHypotheses),
       writeJsonAtomic(path.join(stateDir, STATE_FILES.bots), botFitness.botsState),
+      writeJsonAtomic(path.join(stateDir, STATE_FILES.liveTrace), liveTracePayload),
       writeTextAtomic(path.join(stateDir, STATE_FILES.memory), nextMemoryText),
       writeTextAtomic(path.join(stateDir, STATE_FILES.nextInstruction), nextInstructionText),
       appendDialogueEntry(repoRoot, dialogueEntry),

@@ -171,14 +171,23 @@ export function createDefaultPluginsState() {
   };
 }
 
+function hasPluginSecret(plugin, env = process.env) {
+  if (!plugin?.secret_env) return true;
+  if (String(env[plugin.secret_env] || '').trim()) return true;
+  if (plugin.id === 'store' || plugin.id === 'gumroad') {
+    return Boolean(String(env.PLUGIN_STORE_API_KEY || env.PLUGIN_GUMROAD_API_KEY || '').trim());
+  }
+  return false;
+}
+
 /**
- * Return plugins that are genuinely usable right now (built-in OR marked connected with env secret present).
+ * Return plugins that are genuinely usable right now (built-in OR env secret present).
  */
 export function getActivePluginCapabilities(pluginsState, env = process.env) {
   const list = Array.isArray(pluginsState?.plugins) ? pluginsState.plugins : DEFAULT_PLUGINS;
   return list.map((p) => {
-    const hasSecret = !p.secret_env || Boolean(String(env[p.secret_env] || '').trim());
-    const live = p.built_in || (p.status === 'connected' && hasSecret);
+    const hasSecret = hasPluginSecret(p, env);
+    const live = p.built_in || (hasSecret && (p.status === 'connected' || Boolean(p.secret_env && String(env[p.secret_env] || '').trim())));
     return {
       id: p.id,
       name: p.name,
@@ -189,6 +198,32 @@ export function getActivePluginCapabilities(pluginsState, env = process.env) {
       description: p.description,
     };
   });
+}
+
+/**
+ * Automatically promote any plugin whose GitHub Secret is present in env to `status: "connected"`
+ * and persist `state/plugins.json` so the dashboard shows the live green Connected badge.
+ */
+export async function syncPluginSecretsState(repoRoot, pluginsState, env = process.env) {
+  const next = structuredClone(pluginsState || createDefaultPluginsState());
+  if (!Array.isArray(next.plugins)) next.plugins = structuredClone(DEFAULT_PLUGINS);
+  let changed = false;
+  const now = new Date().toISOString();
+
+  for (const p of next.plugins) {
+    if (p.built_in) continue;
+    if (hasPluginSecret(p, env) && p.status !== 'connected') {
+      p.status = 'connected';
+      p.connected_at = now;
+      changed = true;
+    }
+  }
+
+  if (changed) {
+    next.updated_at = now;
+    await writeJsonAtomic(path.join(repoRoot, 'state', STATE_FILES.plugins), next);
+  }
+  return { changed, pluginsState: next };
 }
 
 /**

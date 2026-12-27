@@ -1,0 +1,10 @@
+{
+  "status": "idle",
+  "cycle_number": 0,
+  "phase": "idle",
+  "actor": "ZeroLoop",
+  "detail": "Standing by for next heartbeat.",
+  "started_at": null,
+  "updated_at": "2026-12-27T01:23:29.174Z",
+  "steps": []
+}

@@ -35,31 +35,85 @@ async function fetchJsonSafe(url, options = {}, timeoutMs = 9000) {
 }
 
 /**
- * Sync REAL settled sales from Gumroad API if PLUGIN_STORE_API_KEY is configured.
- * Returns array of { amountUsd, source, referenceId, note, timestamp } for ledger verification.
+ * Pull full non-secret live snapshot from Gumroad API (/v2/user, /v2/products, /v2/sales).
+ * Never exposes or returns the access token.
  */
-export async function fetchVerifiedStoreSales(env = process.env) {
-  const token = String(env.PLUGIN_STORE_API_KEY || '').trim();
-  if (!token) return { connected: false, sales: [] };
-
-  const res = await fetchJsonSafe(
-    `https://api.gumroad.com/v2/sales?access_token=${encodeURIComponent(token)}`
-  );
-  if (!res.ok || !Array.isArray(res.data?.sales)) {
-    return { connected: true, ok: false, status: res.status, sales: [] };
+export async function fetchGumroadStoreSnapshot(env = process.env) {
+  const token = String(
+    env.PLUGIN_STORE_API_KEY || env.PLUGIN_GUMROAD_API_KEY || ''
+  ).trim();
+  if (!token) {
+    return {
+      connected: false,
+      ok: false,
+      provider: 'Gumroad',
+      store_name: null,
+      store_url: null,
+      products: [],
+      sales: [],
+      checked_at: new Date().toISOString(),
+    };
   }
 
-  const sales = res.data.sales
+  const q = encodeURIComponent(token);
+  const [userRes, prodRes, salesRes] = await Promise.all([
+    fetchJsonSafe(`https://api.gumroad.com/v2/user?access_token=${q}`),
+    fetchJsonSafe(`https://api.gumroad.com/v2/products?access_token=${q}`),
+    fetchJsonSafe(`https://api.gumroad.com/v2/sales?access_token=${q}`),
+  ]);
+
+  const user = userRes.ok && userRes.data?.user ? userRes.data.user : null;
+  const rawProducts = prodRes.ok && Array.isArray(prodRes.data?.products) ? prodRes.data.products : [];
+  const rawSales = salesRes.ok && Array.isArray(salesRes.data?.sales) ? salesRes.data.sales : [];
+
+  const products = rawProducts.slice(0, 20).map((p) => ({
+    id: String(p.id || ''),
+    name: String(p.name || 'Untitled Product').slice(0, 120),
+    price_usd: Math.round(Number(p.price || 0)) / 100,
+    formatted_price: String(p.formatted_price || `$${(Number(p.price || 0) / 100).toFixed(2)}`),
+    short_url: String(p.short_url || ''),
+    published: Boolean(p.published),
+    sales_count: Number(p.sales_count || 0),
+    sales_usd_cents: Number(p.sales_usd_cents || 0),
+    summary: String(p.custom_summary || p.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200),
+  }));
+
+  const sales = rawSales
     .filter((s) => !s.refunded && !s.disputed && Number(s.price) > 0)
     .map((s) => ({
-      amountUsd: Math.round(Number(s.price)) / 100, // Gumroad returns cents
+      amountUsd: Math.round(Number(s.price)) / 100,
       source: 'Gumroad',
       referenceId: String(s.id || s.order_id),
       note: `Verified sale: ${String(s.product_name || 'Digital Product').slice(0, 80)}`,
       timestamp: s.created_at || new Date().toISOString(),
     }));
 
-  return { connected: true, ok: true, sales };
+  return {
+    connected: true,
+    ok: Boolean(userRes.ok || prodRes.ok || salesRes.ok),
+    provider: 'Gumroad',
+    store_name: user?.name ? String(user.name).slice(0, 80) : null,
+    store_url: user?.url ? String(user.url).slice(0, 160) : null,
+    products,
+    sales,
+    total_products: products.length,
+    total_sales_count: sales.length,
+    checked_at: new Date().toISOString(),
+  };
+}
+
+/**
+ * Sync REAL settled sales from Gumroad API if PLUGIN_STORE_API_KEY or PLUGIN_GUMROAD_API_KEY is configured.
+ * Returns array of { amountUsd, source, referenceId, note, timestamp } for ledger verification.
+ */
+export async function fetchVerifiedStoreSales(env = process.env) {
+  const snap = await fetchGumroadStoreSnapshot(env);
+  return {
+    connected: snap.connected,
+    ok: snap.ok,
+    sales: snap.sales,
+    snapshot: snap,
+  };
 }
 
 /**

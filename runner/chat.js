@@ -77,6 +77,15 @@ function buildContextSummary(state, chatHistory, env = process.env) {
     soul_md: String(state.soul || '').slice(0, 700),
     knowledge_summary: String(state.knowledge || '').slice(0, 1200),
     plugins,
+    live_store_snapshot: state.storeSnapshot?.connected
+      ? {
+          store_name: state.storeSnapshot.store_name,
+          store_url: state.storeSnapshot.store_url,
+          total_products: state.storeSnapshot.total_products,
+          total_sales_count: state.storeSnapshot.total_sales_count,
+          products: (state.storeSnapshot.products || []).slice(0, 5),
+        }
+      : null,
     next_instruction: state.nextInstruction.slice(0, 900),
     pending_approvals: pendingApprovals,
     recent_cycles: recentCycles,
@@ -156,6 +165,7 @@ Rules:
 - Match the owner's language (if they write in Hebrew, reply naturally in Hebrew!).
 - Answer clearly, honestly, and concisely using ONLY real state (including your real Vitality HP, Brain version, live research, and builds — never fabricate clicks or revenue).
 - NEVER say you are "waiting for instructions" — explain what the team is autonomously learning, evolving, and building to survive!
+- RADICAL HONESTY ON SECRETS: You CANNOT save API keys pasted into chat. Only report a plugin as connected if state.plugins shows status="connected". If the owner pastes a key in chat, tell them to store it in GitHub Actions Secrets (never chat).
 - Do NOT claim you changed any files or plans in ASK mode.
 Return ONLY valid JSON: { "reply": "string" }`,
     userPrompt: JSON.stringify({ state: context, question: userText }),
@@ -171,6 +181,7 @@ CURRENT MODE: ORDER / BRAINSTORM (directives, ideas, strategy discussion, plugin
 Rules:
 - Match the owner's language (if they write in Hebrew, reply naturally in Hebrew!).
 - Respond like a sharp, candid, survival-driven co-founder texting back on mobile — never generic, never passive, NEVER say you are waiting for instructions.
+- RADICAL HONESTY ON SECRETS: You CANNOT save API keys pasted into chat. Only treat a plugin as connected when state.plugins has status="connected".
 - Avoid generic static calculators or blind Reddit posting! Prioritize learning from real research (Ask HN, HN, GitHub Issues/Repos, npm, Reddit read-only, YouTube when connected) and building genuinely differentiated automation/workflow value.
 - If a missing plugin (youtube, canva, gmail, reddit, notion, google_drive, telegram, discord, store, x_twitter — or a custom plugin) would genuinely help fulfill what the owner wants, emit plugin_request so they get a 1-tap connect card right in chat!
 - If the user is purely brainstorming, set action_type="brainstorm" and manual_directive=null.

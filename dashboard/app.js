@@ -42,6 +42,9 @@ const state = {
   pluginsState: { schema_version: 1, plugins: [] },
   hypotheses: { population: [], culled: [] },
   artifactsIndex: { workspaces: [] },
+  storeSnapshot: null,
+  liveTrace: null,
+  liveRun: null,
   soulText: '',
   knowledgeText: '',
   waitingForReplyId: null,
@@ -243,6 +246,8 @@ async function refreshState() {
       pluginsState,
       hypotheses,
       artifactsIndex,
+      storeSnapshot,
+      liveTrace,
       soulText,
       knowledgeText,
     ] = await Promise.all([
@@ -256,6 +261,8 @@ async function refreshState() {
       loadJson('state/plugins.json'),
       loadJson('state/hypotheses.json'),
       loadJson('state/artifacts_index.json'),
+      loadJson('state/store_snapshot.json'),
+      loadJson('state/live_trace.json'),
       loadText('state/SOUL.md'),
       loadText('state/knowledge.md'),
     ]);
@@ -270,6 +277,8 @@ async function refreshState() {
     if (pluginsState) state.pluginsState = pluginsState;
     if (hypotheses) state.hypotheses = hypotheses;
     if (artifactsIndex) state.artifactsIndex = artifactsIndex;
+    if (storeSnapshot) state.storeSnapshot = storeSnapshot;
+    if (liveTrace) state.liveTrace = liveTrace;
     if (soulText) state.soulText = soulText;
     if (knowledgeText) state.knowledgeText = knowledgeText;
 
@@ -292,6 +301,39 @@ async function refreshState() {
     renderAll();
   } catch (err) {
     console.warn('[zeroloop] refresh warning:', err.message);
+  }
+}
+
+async function pollLiveRunStatus() {
+  try {
+    const token = getToken();
+    const headers = { Accept: 'application/vnd.github+json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(
+      `https://api.github.com/repos/${REPO}/actions/runs?per_page=1&t=${Date.now()}`,
+      { headers, cache: 'no-store' }
+    );
+    if (!res.ok) return;
+    const data = await res.json();
+    const run = Array.isArray(data.workflow_runs) ? data.workflow_runs[0] : null;
+    if (!run) return;
+    const wasRunning = state.liveRun && (state.liveRun.status === 'in_progress' || state.liveRun.status === 'queued');
+    state.liveRun = {
+      id: run.id,
+      status: run.status,
+      conclusion: run.conclusion,
+      html_url: run.html_url,
+      created_at: run.created_at,
+      run_started_at: run.run_started_at,
+      event: run.event,
+    };
+    const isRunning = run.status === 'in_progress' || run.status === 'queued';
+    renderLiveRibbon();
+    if (wasRunning && !isRunning) {
+      refreshState();
+    }
+  } catch {
+    // Ignore offline / sandbox errors
   }
 }
 
@@ -365,6 +407,161 @@ function renderIsland() {
       : 'Every cycle burns vitality. Real verified sales restore HP and unlock budget.';
 
   $('token-status').textContent = getToken() ? 'Connected on phone ✓' : 'Not connected';
+  renderStoreLiveCard();
+  renderLiveRibbon();
+}
+
+function renderStoreLiveCard() {
+  const card = $('store-live-card');
+  if (!card) return;
+  const snap = state.storeSnapshot;
+  const storePlug = (state.pluginsState?.plugins || []).find((p) => p.id === 'store');
+  const isConnected = Boolean(snap?.connected || storePlug?.status === 'connected');
+  card.hidden = !isConnected;
+  if (!isConnected) return;
+
+  const url = snap?.store_url || 'https://app.gumroad.com/products';
+  const products = Array.isArray(snap?.products) ? snap.products : [];
+  $('store-live-title').textContent = `🏪 ${snap?.store_name ? `${snap.store_name} · Gumroad` : 'Gumroad Connected'}`;
+  $('store-live-link').href = url;
+  $('store-live-meta').textContent = snap?.checked_at
+    ? `${products.length} product${products.length === 1 ? '' : 's'} · ${snap.total_sales_count || 0} verified sales · synced ${formatTime(snap.checked_at)}`
+    : 'Connected via GitHub Secret · syncing next heartbeat';
+
+  const list = $('store-live-products');
+  if (!products.length) {
+    list.innerHTML = '';
+    return;
+  }
+  list.innerHTML = products
+    .slice(0, 4)
+    .map(
+      (p) => `
+      <a class="store-prod-row" href="${escapeHtml(p.short_url || url)}" target="_blank" rel="noopener">
+        <strong>${escapeHtml(p.name)}</strong>
+        <span class="mini-pill ${p.published ? 'on' : 'off'}">${escapeHtml(p.formatted_price || '$0')} · ${p.sales_count || 0} sold</span>
+      </a>`
+    )
+    .join('');
+}
+
+function renderLiveRibbon() {
+  const ribbon = $('live-ribbon');
+  if (!ribbon) return;
+  ribbon.hidden = state.islandExpanded;
+
+  const run = state.liveRun;
+  const isActiveRun = Boolean(
+    (run && (run.status === 'in_progress' || run.status === 'queued')) ||
+    state.waitingForReplyId ||
+    state.wakingUntilCycle !== null
+  );
+  ribbon.classList.toggle('running', isActiveRun);
+
+  const textEl = $('live-ribbon-text');
+  const watchLink = $('ribbon-watch-link');
+  const storeChip = $('ribbon-store-chip');
+
+  if (isActiveRun) {
+    const startIso = run?.run_started_at || run?.created_at;
+    const secs = startIso ? Math.max(1, Math.round((Date.now() - new Date(startIso).getTime()) / 1000)) : null;
+    textEl.textContent = secs ? `⚡ Working live now (${secs}s)…` : '⚡ Team working live now…';
+    if (run?.html_url) {
+      watchLink.href = run.html_url;
+      watchLink.hidden = false;
+    } else {
+      watchLink.hidden = true;
+    }
+  } else {
+    watchLink.hidden = true;
+    const trace = state.liveTrace;
+    if (state.config?.paused) {
+      textEl.textContent = 'Paused · tap ⚡ Run anytime';
+    } else if (trace?.detail) {
+      textEl.textContent = `5m clock · ${trace.detail}`;
+    } else {
+      textEl.textContent = 'Alive · 5m clock · 24/7';
+    }
+  }
+
+  const snap = state.storeSnapshot;
+  const storePlug = (state.pluginsState?.plugins || []).find((p) => p.id === 'store');
+  if (snap?.connected || storePlug?.status === 'connected') {
+    storeChip.hidden = false;
+    storeChip.href = snap?.store_url || 'https://app.gumroad.com/products';
+    storeChip.textContent = snap?.connected
+      ? `🏪 ${snap.total_products || 0} prod · ${snap.total_sales_count || 0} sales`
+      : '🏪 Gumroad On';
+  } else {
+    storeChip.hidden = true;
+  }
+}
+
+async function openRepoFileModal(repoPath, title) {
+  openDocModal(title || repoPath, 'Loading file…');
+  try {
+    let content = '';
+    if (getToken()) {
+      const f = await ghGetFile(repoPath);
+      content = f.content;
+    } else {
+      const res = await fetch(`https://raw.githubusercontent.com/${REPO}/${BRANCH}/${repoPath}`, { cache: 'no-store' });
+      content = res.ok ? await res.text() : `Could not load ${repoPath} (${res.status})`;
+    }
+    $('doc-modal-body').textContent = content || '(empty file)';
+    const ext = $('doc-open-ext');
+    ext.href = `https://github.com/${REPO}/blob/${BRANCH}/${repoPath}`;
+    ext.hidden = false;
+  } catch (err) {
+    $('doc-modal-body').textContent = `Could not load ${repoPath}: ${err.message}`;
+  }
+}
+
+function renderWorkCard(m) {
+  const wc = m.work_card;
+  const scoreClass = Number(wc.score || 0) >= 80 ? 'good' : Number(wc.score || 0) < 70 ? 'warn' : '';
+  const summaryText = String(m.text || '').includes(' — ')
+    ? String(m.text).split(' — ').slice(1).join(' — ')
+    : m.text;
+
+  const filesHtml = (wc.files || [])
+    .map((f) => {
+      const isHtml = /\.html?$/i.test(f.path);
+      if (isHtml) {
+        const previewHref = `${state.basePrefix}/apps/${wc.experiment_id}/${f.path}`;
+        return `<button type="button" class="file-chip preview" data-preview-app="${escapeHtml(previewHref)}" data-preview-title="${escapeHtml(wc.title || f.path)}">▶ Preview ${escapeHtml(f.path)}</button>`;
+      }
+      return `<button type="button" class="file-chip" data-open-file="${escapeHtml(f.repo_path)}" data-open-title="${escapeHtml(f.path)}">📄 ${escapeHtml(f.path)}</button>`;
+    })
+    .join('');
+
+  const toolsText = (wc.tools_used || []).length
+    ? `🔍 Live tools: ${wc.tools_used.map((t) => `${t.tool}(${t.query})`).join(' · ')}`
+    : '';
+
+  const storeText = wc.store
+    ? `🏪 Gumroad live: ${wc.store.total_products} product(s) · ${wc.store.total_sales_count} sales${wc.store.top_product ? ` (${wc.store.top_product})` : ''}`
+    : '';
+
+  return `
+    <div class="work-card">
+      <div class="work-card-head">
+        <div class="work-card-title">⚡ Cycle #${escapeHtml(wc.cycle)} · ${escapeHtml(wc.title || wc.experiment_id)}</div>
+        <div class="work-card-badges">
+          <span class="wc-badge ${scoreClass}">${escapeHtml(wc.score)}/100 · ${escapeHtml(wc.verdict)}</span>
+          <span class="wc-badge">Brain v${escapeHtml(wc.brain_version)}</span>
+          ${wc.self_heals > 0 ? `<span class="wc-badge good">Self-Healed ×${escapeHtml(wc.self_heals)}</span>` : ''}
+          ${wc.archived_skill ? `<span class="wc-badge good">+Skill</span>` : ''}
+        </div>
+      </div>
+      <p class="work-card-summary" dir="auto">${escapeHtml(summaryText)}</p>
+      ${filesHtml ? `<div class="work-card-files">${filesHtml}</div>` : ''}
+      <div class="work-card-foot">
+        ${storeText ? `<div>${escapeHtml(storeText)}</div>` : ''}
+        ${toolsText ? `<div>${escapeHtml(toolsText)}</div>` : ''}
+        ${wc.next_move ? `<div dir="auto"><strong>Next:</strong> ${escapeHtml(wc.next_move)}</div>` : ''}
+      </div>
+    </div>`;
 }
 
 function renderPluginCard(m) {
@@ -410,6 +607,7 @@ function renderMessages() {
     .map((m) => {
       if (m.mode === 'plugin_request') return renderPluginCard(m);
       if (m.mode === 'status') {
+        if (m.work_card) return renderWorkCard(m);
         return `<div class="msg status"><div class="bubble" dir="auto">${escapeHtml(m.text)}</div></div>`;
       }
 
@@ -452,6 +650,14 @@ function renderMessages() {
 
   el.querySelectorAll('[data-plugin-status]').forEach((btn) => {
     btn.addEventListener('click', () => updatePluginStatus(btn.dataset.pluginId, btn.dataset.pluginStatus));
+  });
+
+  el.querySelectorAll('[data-preview-app]').forEach((btn) => {
+    btn.addEventListener('click', () => openAppPreviewModal(btn.dataset.previewTitle, btn.dataset.previewApp));
+  });
+
+  el.querySelectorAll('[data-open-file]').forEach((btn) => {
+    btn.addEventListener('click', () => openRepoFileModal(btn.dataset.openFile, btn.dataset.openTitle));
   });
 
   if (shouldStick) el.scrollTop = el.scrollHeight;
@@ -943,6 +1149,7 @@ function bindEvents() {
   });
 
   $('btn-wake-now').addEventListener('click', handleWakeNow);
+  if ($('btn-ribbon-wake')) $('btn-ribbon-wake').addEventListener('click', handleWakeNow);
   $('btn-toggle-pause').addEventListener('click', handleTogglePause);
   $('revenue-form').addEventListener('submit', handleRevenueSubmit);
 
@@ -1010,10 +1217,15 @@ function bindEvents() {
     if (!document.hidden && !state.waitingForReplyId && state.wakingUntilCycle === null) {
       refreshState();
     }
-  }, 25000);
+  }, 15000);
+
+  setInterval(() => {
+    if (!document.hidden) pollLiveRunStatus();
+  }, 8000);
 }
 
 initOpticalLightPhysics();
 bindEvents();
 setMode('ask');
 refreshState();
+pollLiveRunStatus();

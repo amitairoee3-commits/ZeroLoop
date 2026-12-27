@@ -47,10 +47,39 @@ export const STATE_FILES = Object.freeze({
   soul: 'SOUL.md',
   hypotheses: 'hypotheses.json',
   wake: 'wake.json',
+  storeSnapshot: 'store_snapshot.json',
+  liveTrace: 'live_trace.json',
 });
 
 export function createDefaultWake() {
   return { requested_at: null, reason: '' };
+}
+
+export function createDefaultStoreSnapshot() {
+  return {
+    connected: false,
+    ok: false,
+    provider: 'Gumroad',
+    store_name: null,
+    store_url: null,
+    products: [],
+    total_products: 0,
+    total_sales_count: 0,
+    checked_at: null,
+  };
+}
+
+export function createDefaultLiveTrace() {
+  return {
+    status: 'idle',
+    cycle_number: 0,
+    phase: 'idle',
+    actor: 'ZeroLoop',
+    detail: 'Standing by for next heartbeat.',
+    started_at: null,
+    updated_at: new Date().toISOString(),
+    steps: [],
+  };
 }
 
 export function createDefaultLearnings() {
@@ -255,6 +284,8 @@ export async function initStateIfMissing(repoRoot) {
     [STATE_FILES.skillsIndex, createInitialSkillsIndex()],
     [STATE_FILES.hypotheses, createInitialHypotheses()],
     [STATE_FILES.wake, createDefaultWake()],
+    [STATE_FILES.storeSnapshot, createDefaultStoreSnapshot()],
+    [STATE_FILES.liveTrace, createDefaultLiveTrace()],
   ];
 
   for (const [filename, value] of jsonSeeds) {
@@ -303,6 +334,8 @@ export async function loadAllState(repoRoot) {
     playbooks,
     skillsIndex,
     hypotheses,
+    storeSnapshot,
+    liveTrace,
     memory,
     knowledge,
     soul,
@@ -322,6 +355,8 @@ export async function loadAllState(repoRoot) {
     readJsonSafe(path.join(stateDir, STATE_FILES.playbooks), createInitialPlaybooks()),
     readJsonSafe(path.join(stateDir, STATE_FILES.skillsIndex), createInitialSkillsIndex()),
     readJsonSafe(path.join(stateDir, STATE_FILES.hypotheses), createInitialHypotheses()),
+    readJsonSafe(path.join(stateDir, STATE_FILES.storeSnapshot), createDefaultStoreSnapshot()),
+    readJsonSafe(path.join(stateDir, STATE_FILES.liveTrace), createDefaultLiveTrace()),
     readTextSafe(path.join(stateDir, STATE_FILES.memory), createDefaultMemory()),
     readTextSafe(path.join(stateDir, STATE_FILES.knowledge), createDefaultKnowledge()),
     readTextSafe(path.join(stateDir, STATE_FILES.soul), createInitialSoul()),
@@ -349,6 +384,8 @@ export async function loadAllState(repoRoot) {
     playbooks,
     skillsIndex,
     hypotheses,
+    storeSnapshot,
+    liveTrace,
     memory,
     knowledge,
     soul,

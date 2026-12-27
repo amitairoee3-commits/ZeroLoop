@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T00:56:07.420Z",
+  "updated_at": "2026-12-27T01:20:24.285Z",
   "plugins": [
     {
       "id": "web_research",
@@ -130,11 +130,12 @@
       "description": "Publish real digital products and track verified sales (zero monthly fee).",
       "secret_env": "PLUGIN_STORE_API_KEY",
       "setup_url": "https://app.gumroad.com/settings/advanced",
-      "status": "requested",
+      "status": "connected",
       "built_in": false,
       "requested_by": "Learning",
       "request_reason": "חייבים חיבור לחנות אמיתית כדי לגבות כסף על ה-n8n Lead Triage ולא להישאר רק ברמת ההבטחות.",
-      "requested_at": "2026-12-27T00:55:59.227Z"
+      "requested_at": "2026-12-27T00:55:59.227Z",
+      "connected_at": "2026-12-27T01:20:24.285Z"
     },
     {
       "id": "x_twitter",
@@ -147,19 +148,6 @@
       "built_in": false,
       "requested_by": null,
       "request_reason": null
-    },
-    {
-      "id": "gumroad",
-      "name": "Gumroad API / Checkout Link Generator",
-      "category": "E-commerce",
-      "description": "Needed to instantly generate and verify live digital product checkout links for the $29 blueprint pack without manual intervention.",
-      "secret_env": "PLUGIN_GUMROAD_API_KEY",
-      "setup_url": "",
-      "status": "requested",
-      "built_in": false,
-      "requested_by": "Auditor",
-      "request_reason": "Needed to instantly generate and verify live digital product checkout links for the $29 blueprint pack without manual intervention.",
-      "requested_at": "2026-12-27T00:56:07.420Z"
     }
   ]
 }

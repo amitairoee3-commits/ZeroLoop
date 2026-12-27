@@ -1,9 +1,9 @@
 name: ZeroLoop Alive Heartbeat
 
 on:
-  # Runs continuously every 15 minutes (feels alive 24/7 on free tier).
+  # Runs continuously every 5 minutes (truly alive 24/7 on public repo free tier).
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '*/5 * * * *'
 
   # Wakes up immediately whenever you chat, log revenue, connect a plugin, or tap Wake Team Now.
   push:
@@ -75,6 +75,9 @@ jobs:
           if git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -q '^state/wake.json$'; then
             WAKE_CHANGED="true"
           fi
+          if git log -1 --pretty=%s 2>/dev/null | grep -q '^chat(order):'; then
+            WAKE_CHANGED="true"
+          fi
           echo "wake_changed=$WAKE_CHANGED" >> "$GITHUB_OUTPUT"
           node -e "
             const fs = require('fs');
@@ -115,6 +118,7 @@ jobs:
           PLUGIN_TELEGRAM_CHAT_ID: ${{ secrets.PLUGIN_TELEGRAM_CHAT_ID }}
           PLUGIN_DISCORD_WEBHOOK: ${{ secrets.PLUGIN_DISCORD_WEBHOOK }}
           PLUGIN_STORE_API_KEY: ${{ secrets.PLUGIN_STORE_API_KEY }}
+          PLUGIN_GUMROAD_API_KEY: ${{ secrets.PLUGIN_GUMROAD_API_KEY }}
           PLUGIN_X_API_KEY: ${{ secrets.PLUGIN_X_API_KEY }}
           LLM_MAX_RETRIES: '4'
           LLM_BASE_BACKOFF_MS: '2000'
