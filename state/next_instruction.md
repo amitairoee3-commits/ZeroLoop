@@ -1,1 +1,1 @@
-Execute targeted outbound distribution on GitHub issue threads, discussions, and relevant Discord/Reddit communities for freefall/rattle developers, driving direct traffic to index.html and tracking conversion milestones.
+Pivot immediately to direct, manual outbound developer engagement on GitHub/Discord for the benchmark CLI tool, posting solutions directly where developers express pain rather than passive web tools.

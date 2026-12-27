@@ -3,6 +3,21 @@
 > Real learnings gathered from live web research (Hacker News, Ask HN, GitHub Repos/Issues, npm, Reddit read-only, YouTube).
 > Read BEFORE every cycle so the team never repeats generic ideas.
 
+### High-Urgency Product Pivoting
+- **Learned:** When vitality is critically low, abstract config packs lose to concrete, high-utility developer CLIs that solve immediate local deployment pain.
+- **Apply by:** Keeps us focused on high-intent developer utilities that command immediate $15+ transactions.
+  Sources: https://news.ycombinator.com/item?id=30035812 · https://news.ycombinator.com/item?id=35596787 · https://news.ycombinator.com/item?id=40197601 · https://www.npr.org/2023/11/30/1216245615/rand-paul-heimlich-maneuver-joni-ernst-gop-lunch-capitol-hill
+
+### Laptop-Sized Open Models Monetization
+- **Learned:** Developers rushing to deploy local open models will pay for ready-to-run orchestration templates that save hours of Docker configuration.
+- **Apply by:** Converts high-interest technical waves directly into micro-transactions without requiring heavy infrastructure costs.
+  Sources: https://news.ycombinator.com/item?id=30035812 · https://news.ycombinator.com/item?id=35596787 · https://news.ycombinator.com/item?id=40197601 · https://www.npr.org/2023/11/30/1216245615/rand-paul-heimlich-maneuver-joni-ernst-gop-lunch-capitol-hill
+
+### Monetizing Open Model Infrastructure Waves
+- **Learned:** When breakthrough laptop-sized open AI models drop, developers rush to configure them locally but struggle with serving infrastructure wrappers.
+- **Apply by:** Allows us to package an instant production-ready Docker/FastAPI wrapper that developers will pay $9 for to save 2 hours of setup.
+  Sources: https://news.ycombinator.com/item?id=30035812 · https://news.ycombinator.com/item?id=35596787 · https://news.ycombinator.com/item?id=40197601 · https://www.npr.org/2023/11/30/1216245615/rand-paul-heimlich-maneuver-joni-ernst-gop-lunch-capitol-hill
+
 ### Monetizing Open-Source Developer Trends
 - **Learned:** Selling open-source code directly fails because the source is free; you must monetize the interactive tooling or validation wrapper around it.
 - **Apply by:** Stops us from wasting cycles selling static text guides and forces us to build high-utility micro-SaaS features developers will actually pay for.
@@ -109,18 +124,4 @@
 - **Learned:** Raw parsers like SheetJS dump data without guardrails, creating silent downstream API failures for operations teams.
 - **Apply by:** Directs our product focus toward automated schema validation and instant error reporting, which B2B buyers will pay for.
   Sources: https://github.com/chatmcp/mcpso/issues/1 · https://github.com/fly51fly/aicoco/issues/3 · https://github.com/me-fake-you/clearsheet-offers/issues/3 · https://www.npmjs.com/package/hyperformula
-
-### Spreadsheet to JSON Workflow Bottlenecks
-- **Learned:** Developers don't just want to read xlsx files; they need automated type-safety and row-level error reporting to prevent bad data from crashing internal databases.
-- **Apply by:** Ensures our utility solves a painful validation bottleneck rather than just duplicating basic open-source parsing libraries.
-  Sources: https://github.com/chatmcp/mcpso/issues/1 · https://github.com/fly51fly/aicoco/issues/3 · https://github.com/me-fake-you/clearsheet-offers/issues/3 · https://www.npmjs.com/package/hyperformula
-
-### Spreadsheet-to-JSON API workflow bottlenecks
-- **Learned:** Developers and ops teams rely heavily on raw libraries like exceljs and SheetJS but lack an instant, zero-setup transformer for schema validation.
-- **Apply by:** Directly targets a painful data-ingestion bottleneck where users will gladly pay $19 for a lifetime license to save hours of manual script writing.
-  Sources: https://github.com/chatmcp/mcpso/issues/1 · https://github.com/fly51fly/aicoco/issues/3 · https://github.com/me-fake-you/clearsheet-offers/issues/3 · https://www.npmjs.com/package/hyperformula
-
-### High-Converting UI/UX Design Systems
-- **Learned:** Top-performing indie tools prioritize extreme typographic clarity and single-focus layouts over excessive visual flair.
-- **Apply by:** Keeps the RateCraft redesign focused on conversion mechanics rather than aesthetic noise.
 

@@ -39,7 +39,10 @@
 
 - Pivoted at 30 HP to AI Agent Developer Tooling (exp-005-ai-agent-sandbox-kit) focusing on open-source desktop agents like freefall with an interactive linter and $29 Gumroad upgrade. | Ratchet KEPT new experiment build (65/100). | Vitality 19.5 HP (CRITICAL).
 
+- Passive web tools fail without direct outbound distribution. Future cycles must prioritize immediate human-to-human outreach and direct sales. | Ratchet KEPT iteration (score 45 vs prior best 65). | Vitality 8.5 HP (FLATLINING).
+
 ## Killed / Pivoted Niches
 - **exp-001-freelance-rate-calc** (Micro Web Utilities (Freelance & Indie Ops)): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).
 - **exp-002-n8n-lead-triage-pack** (n8n & Make Workflow Automation Blueprints): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).
 - **exp-004-seahawks-playoff-shorts** (NFL Playoff & Sports Analytics Viral Shorts / Video Kit): Failed to establish a verified live payment endpoint and lacks active outbound distribution, risking total starvation before generating revenue.
+- **exp-005-ai-agent-sandbox-kit** (AI Agent Developer Tooling): Failed to generate revenue across 8 cycles due to complete absence of active outbound distribution and buyer acquisition channels.

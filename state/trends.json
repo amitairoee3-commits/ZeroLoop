@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T06:59:46.294Z",
+  "updated_at": "2026-12-27T14:20:45.838Z",
   "sources_scanned": [
     "Google Trends (US)",
     "Hacker News",
@@ -9,58 +9,50 @@
   "trends": [
     {
       "source": "Google Trends (US)",
-      "topic": "snl tonight host",
+      "topic": "joni ernst",
       "signal": "200+ searches",
-      "context": "Is SNL New Tonight? (December 26, 2026)? Host, Musical Guest, Episode Details",
+      "context": "Opinion | These Two Haunted Republicans Are a Warning to Their Colleagues",
       "category": "mass_trend"
     },
     {
       "source": "Google Trends (US)",
-      "topic": "california lottery",
+      "topic": "chris long",
+      "signal": "200+ searches",
+      "context": "Josh Allen walking away from Ryan Clark on Netflix ignites race debate and anti-Trump tirade from Chris Long",
+      "category": "mass_trend"
+    },
+    {
+      "source": "Google Trends (US)",
+      "topic": "tgl schedule",
+      "signal": "200+ searches",
+      "context": "Third TGL season starts Sunday with Woods, McIlroy and others in action",
+      "category": "mass_trend"
+    },
+    {
+      "source": "Google Trends (US)",
+      "topic": "patriots injury report",
       "signal": "100+ searches",
-      "context": "Lottery ticket worth $25 million sold in California",
+      "context": "Roster Analysis: Patriots place FB Reggie Gilliam on injured reserve, CB Christian Gonzalez questionable for Sunday&apos;s game vs. Jets",
       "category": "mass_trend"
     },
     {
       "source": "Google Trends (US)",
-      "topic": "seahawks no 6 seed chances",
-      "signal": "1000+ searches",
-      "context": "Next-day takeaways from Seahawks’ significant win over Rams",
+      "topic": "guardia nacional de méxico",
+      "signal": "100+ searches",
+      "context": "Golpean Ejército y GN a &apos;Los Chapitos&apos;, &apos;La Mayiza&apos; y CJNG en operativos en cuatro estados",
       "category": "mass_trend"
     },
     {
       "source": "Google Trends (US)",
-      "topic": "sicario",
-      "signal": "200+ searches",
-      "context": "Incineraron a un hombre en Tuluá tras señalarlo como responsable de un asesinato",
+      "topic": "livvy dunne",
+      "signal": "100+ searches",
+      "context": "Livvy Dunne and Paul Skenes have Christmas date night, groom&apos;s insane wedding entrance & wild company parties",
       "category": "mass_trend"
-    },
-    {
-      "source": "Google Trends (US)",
-      "topic": "shah rukh khan",
-      "signal": "2000+ searches",
-      "context": "Shah Rukh Khan Speaks Out as ‘King’ Loses Sequence Amid Protests, Legal Notices and Indian Politicians’ Attacks",
-      "category": "mass_trend"
-    },
-    {
-      "source": "Google Trends (US)",
-      "topic": "chadwick boseman",
-      "signal": "200+ searches",
-      "context": "",
-      "category": "mass_trend"
-    },
-    {
-      "source": "Hacker News",
-      "topic": "Tell HN: Everyone is building something and no one is using anything",
-      "signal": "1586 pts · 1116 comments",
-      "context": "",
-      "url": "https://news.ycombinator.com/item?id=51061881",
-      "category": "tech_wave"
     },
     {
       "source": "Hacker News",
       "topic": "Frontier AI arrives in laptop-sized open models approximately 11 months later",
-      "signal": "949 pts · 383 comments",
+      "signal": "1098 pts · 435 comments",
       "context": "https://epoch.ai/data-insights/laptop-open-models-eci-gap",
       "url": "https://news.ycombinator.com/item?id=51062875",
       "category": "tech_wave"
@@ -68,15 +60,23 @@
     {
       "source": "Hacker News",
       "topic": "The bitter lesson of biology: Compute doesn’t always win",
-      "signal": "356 pts · 371 comments",
+      "signal": "430 pts · 431 comments",
       "context": "https://aaronfeller.substack.com/p/the-bitter-lesson-of-biology",
       "url": "https://news.ycombinator.com/item?id=51061657",
       "category": "tech_wave"
     },
     {
       "source": "Hacker News",
+      "topic": "Filling arbitrary shapes with non-overlapping procedural floral patterns",
+      "signal": "424 pts · 31 comments",
+      "context": "https://www.media.mit.edu/projects/non-overlapping-floral-patterns/overview/",
+      "url": "https://news.ycombinator.com/item?id=51065904",
+      "category": "tech_wave"
+    },
+    {
+      "source": "Hacker News",
       "topic": "Pill designed to remove radioactive metals well tolerated in first human trial",
-      "signal": "303 pts · 73 comments",
+      "signal": "337 pts · 79 comments",
       "context": "https://www.michiganmedicine.org/health-lab/pill-designed-remove-radioactive-metals-well-tolerated-first-human-trial",
       "url": "https://news.ycombinator.com/item?id=51055663",
       "category": "tech_wave"
@@ -84,7 +84,7 @@
     {
       "source": "GitHub Rising",
       "topic": "walidboulanouar/freefall: The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent fo",
-      "signal": "44792★ in 14d",
+      "signal": "45079★ in 14d",
       "context": "ai-agent, claude, computer-use, desktop-agent, gemini",
       "url": "https://github.com/walidboulanouar/freefall",
       "category": "ai_tooling"
@@ -92,7 +92,7 @@
     {
       "source": "GitHub Rising",
       "topic": "anthropics/rattle: ",
-      "signal": "33618★ in 14d",
+      "signal": "33697★ in 14d",
       "context": "",
       "url": "https://github.com/anthropics/rattle",
       "category": "ai_tooling"
@@ -100,7 +100,7 @@
     {
       "source": "GitHub Rising",
       "topic": "the-shop/mitnc: MIT + NO CLAUDE License (MITNC-1.0): MIT-style permissive terms for everyone except Anthro",
-      "signal": "25282★ in 14d",
+      "signal": "25402★ in 14d",
       "context": "",
       "url": "https://github.com/the-shop/mitnc",
       "category": "ai_tooling"
@@ -108,7 +108,7 @@
     {
       "source": "GitHub Rising",
       "topic": "jonathanmuller/NoModem: LTE on a $5 ESP32-S3: no modem chip, no SIM card. The Wi-Fi radio becomes a software-defin",
-      "signal": "11949★ in 14d",
+      "signal": "12007★ in 14d",
       "context": "",
       "url": "https://github.com/jonathanmuller/NoModem",
       "category": "ai_tooling"

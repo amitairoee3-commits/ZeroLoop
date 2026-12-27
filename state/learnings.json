@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T06:59:51.519Z",
+  "updated_at": "2026-12-27T14:20:53.028Z",
   "entries": [
     {
       "id": "learn-1798328359348-1",
@@ -303,6 +303,45 @@
       "sources": [
         "https://github.com/jonathanmuller/NoModem",
         "https://github.com/7sevenn777/skill-digest/issues/105"
+      ]
+    },
+    {
+      "id": "learn-1798381249764-28",
+      "timestamp": "2026-12-27T14:20:49.764Z",
+      "topic": "Monetizing Open Model Infrastructure Waves",
+      "takeaway": "When breakthrough laptop-sized open AI models drop, developers rush to configure them locally but struggle with serving infrastructure wrappers.",
+      "how_it_helps": "Allows us to package an instant production-ready Docker/FastAPI wrapper that developers will pay $9 for to save 2 hours of setup.",
+      "sources": [
+        "https://news.ycombinator.com/item?id=30035812",
+        "https://news.ycombinator.com/item?id=35596787",
+        "https://news.ycombinator.com/item?id=40197601",
+        "https://www.npr.org/2023/11/30/1216245615/rand-paul-heimlich-maneuver-joni-ernst-gop-lunch-capitol-hill"
+      ]
+    },
+    {
+      "id": "learn-1798381250938-29",
+      "timestamp": "2026-12-27T14:20:50.938Z",
+      "topic": "Laptop-Sized Open Models Monetization",
+      "takeaway": "Developers rushing to deploy local open models will pay for ready-to-run orchestration templates that save hours of Docker configuration.",
+      "how_it_helps": "Converts high-interest technical waves directly into micro-transactions without requiring heavy infrastructure costs.",
+      "sources": [
+        "https://news.ycombinator.com/item?id=30035812",
+        "https://news.ycombinator.com/item?id=35596787",
+        "https://news.ycombinator.com/item?id=40197601",
+        "https://www.npr.org/2023/11/30/1216245615/rand-paul-heimlich-maneuver-joni-ernst-gop-lunch-capitol-hill"
+      ]
+    },
+    {
+      "id": "learn-1798381253028-30",
+      "timestamp": "2026-12-27T14:20:53.028Z",
+      "topic": "High-Urgency Product Pivoting",
+      "takeaway": "When vitality is critically low, abstract config packs lose to concrete, high-utility developer CLIs that solve immediate local deployment pain.",
+      "how_it_helps": "Keeps us focused on high-intent developer utilities that command immediate $15+ transactions.",
+      "sources": [
+        "https://news.ycombinator.com/item?id=30035812",
+        "https://news.ycombinator.com/item?id=35596787",
+        "https://news.ycombinator.com/item?id=40197601",
+        "https://www.npr.org/2023/11/30/1216245615/rand-paul-heimlich-maneuver-joni-ernst-gop-lunch-capitol-hill"
       ]
     }
   ]

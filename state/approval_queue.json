@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T07:20:48.066Z",
+  "updated_at": "2026-12-27T14:20:53.243Z",
   "items": [
     {
       "id": "apr-1-1",
@@ -154,6 +154,21 @@
       "executed_at": "2026-12-27T07:20:48.066Z",
       "execution_status": "executed",
       "execution_note": "✅ Approved action logged & marked ready: Publish Hardened Agent Orchestration & Security Pack ($29)"
+    },
+    {
+      "id": "apr-15-11",
+      "created_at": "2026-12-27T14:20:53.243Z",
+      "experiment_id": "exp-005-ai-agent-sandbox-kit",
+      "action_type": "publish_gumroad_product",
+      "autonomy_tier": "REQUIRES_APPROVAL",
+      "title": "Publish AI Agent Hardened Sandbox & Orchestration Kit ($29)",
+      "description": "Publish the production hardening kit for Freefall and Rattle developers to our live Gumroad store.",
+      "payload_summary": "Gumroad product listing for $29 AI Agent Sandbox & Orchestration Kit",
+      "estimated_cost_usd": 0,
+      "risk_level": "low",
+      "status": "pending",
+      "approved_by": null,
+      "decided_at": null
     }
   ]
 }

@@ -13,7 +13,7 @@
             --surface: #13151f;
             --surface-hover: #1a1d2d;
             --border: #232738;
-            --border-active: #4f46e5;
+            --border-active: #6366f1;
             --text-main: #f3f4f6;
             --text-muted: #9ca3af;
             --accent: #6366f1;
@@ -23,550 +23,202 @@
             --warning: #f59e0b;
             --error: #ef4444;
         }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+        header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1.25rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; }
+        .logo-area { display: flex; align-items: center; gap: 0.75rem; }
+        .logo-badge { background: var(--accent); color: white; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.5rem; border-radius: 4px; }
+        .logo-title { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.025em; }
+        .nav-cta { background: var(--accent); color: white; padding: 0.6rem 1.25rem; border-radius: 6px; font-weight: 600; font-size: 0.875rem; text-decoration: none; transition: background 0.2s, box-shadow 0.2s; box-shadow: 0 0 20px var(--accent-glow); }
+        .nav-cta:hover { background: var(--accent-hover); }
+        main { flex: 1; max-width: 1400px; width: 100%; margin: 0 auto; padding: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        @media (max-width: 1024px) { main { grid-template-columns: 1fr; } }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; }
+        .card-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+        .btn-group { display: flex; gap: 0.5rem; }
+        button { background: var(--surface-hover); color: var(--text-main); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; font-size: 0.8125rem; cursor: pointer; transition: all 0.2s; }
+        button:hover { border-color: var(--border-active); background: var(--border);
         }
-
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--bg);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-        }
-
-        header {
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-            padding: 1.25rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 50;
-        }
-
-        .logo-area {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .logo-badge {
-            background: var(--accent-glow);
-            color: var(--accent);
-            border: 1px solid var(--border-active);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 0.25rem 0.5rem;
-            border-radius: 4px;
-            text-transform: uppercase;
-        }
-
-        h1 {
-            font-size: 1.15rem;
-            font-weight: 700;
-            letter-spacing: -0.025em;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .btn {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.875rem;
-            font-weight: 600;
-            padding: 0.6rem 1.25rem;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            text-decoration: none;
-            border: none;
-        }
-
-        .btn-primary {
-            background-color: var(--accent);
-            color: white;
-            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
-        }
-
-        .btn-primary:hover {
-            background-color: var(--accent-hover);
-            transform: translateY(-1px);
-        }
-
-        .btn-secondary {
-            background-color: var(--surface-hover);
-            color: var(--text-main);
-            border: 1px solid var(--border);
-        }
-
-        .btn-secondary:hover {
-            background-color: var(--border);
-        }
-
-        main {
-            flex: 1;
-            max-width: 1400px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 2rem;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 2rem;
-        }
-
-        @media (max-width: 1024px) {
-            main {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .card {
-            background-color: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        .card-header {
-            padding: 1.25rem 1.5rem;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(255, 255, 255, 0.01);
-        }
-
-        .card-title {
-            font-size: 0.95rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .card-body {
-            padding: 1.5rem;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        textarea {
-            width: 100%;
-            height: 320px;
-            background-color: var(--bg);
-            color: #e2e8f0;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            line-height: 1.5;
-            padding: 1rem;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            resize: vertical;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        textarea:focus {
-            border-color: var(--accent);
-        }
-
-        .toolbar {
-            display: flex;
-            gap: 0.75rem;
-            flex-wrap: wrap;
-        }
-
-        .results-container {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            max-height: 480px;
-            overflow-y: auto;
-            padding-right: 0.25rem;
-        }
-
-        .alert {
-            padding: 1rem;
-            border-radius: 8px;
-            border: 1px solid;
-            display: flex;
-            gap: 0.75rem;
-            align-items: flex-start;
-        }
-
-        .alert-success {
-            background-color: rgba(16, 185, 129, 0.1);
-            border-color: rgba(16, 185, 129, 0.2);
-            color: #34d399;
-        }
-
-        .alert-warning {
-            background-color: rgba(245, 158, 11, 0.1);
-            border-color: rgba(245, 158, 11, 0.2);
-            color: #fbbf24;
-        }
-
-        .alert-error {
-            background-color: rgba(239, 68, 68, 0.1);
-            border-color: rgba(239, 68, 68, 0.2);
-            color: #f87171;
-        }
-
-        .alert-icon {
-            font-size: 1.1rem;
-            margin-top: -0.05rem;
-        }
-
-        .alert-content h4 {
-            font-weight: 700;
-            font-size: 0.9rem;
-            margin-bottom: 0.2rem;
-        }
-
-        .alert-content p {
-            font-size: 0.825rem;
-            color: var(--text-muted);
-        }
-
-        .pricing-banner {
-            grid-column: 1 / -1;
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(16, 185, 129, 0.1) 100%);
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            border-radius: 12px;
-            padding: 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 2rem;
-            margin-top: 1rem;
-        }
-
-        @media (max-width: 768px) {
-            .pricing-banner {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-        }
-
-        .pricing-info h3 {
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-            color: white;
-        }
-
-        .pricing-info p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            max-width: 700px;
-            line-height: 1.5;
-        }
-
-        .pricing-action {
-            display: flex;
-            align-items: center;
-            gap: 1.25rem;
-            white-space: nowrap;
-        }
-
-        .price {
-            font-size: 1.75rem;
-            font-weight: 800;
-            color: var(--text-main);
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        footer {
-            text-align: center;
-            padding: 2rem;
-            color: var(--text-muted);
-            font-size: 0.8rem;
-            border-top: 1px solid var(--border);
-            margin-top: auto;
-        }
-
-        footer a {
-            color: var(--accent);
-            text-decoration: none;
-        }
+        button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+        button.primary:hover { background: var(--accent-hover); }
+        textarea { width: 100%; height: 320px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text-main); font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; padding: 1rem; resize: vertical; line-height: 1.5; }
+        textarea:focus { outline: none; border-color: var(--border-active); }
+        .report-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+        .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; text-align: center; }
+        .stat-val { font-size: 1.5rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+        .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .issues-list { display: flex; flex-direction: column; gap: 0.75rem; max-height: 280px; overflow-y: auto; }
+        .issue-item { background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--warning); border-radius: 6px; padding: 0.875rem; display: flex; flex-direction: column; gap: 0.25rem; }
+        .issue-item.error { border-left-color: var(--error); }
+        .issue-item.success { border-left-color: var(--success); }
+        .issue-title { font-size: 0.875rem; font-weight: 700; }
+        .issue-desc { font-size: 0.8125rem; color: var(--text-muted); }
+        .banner { background: linear-gradient(135deg, rgba(99,102,241,0.1) 0%, rgba(16,185,129,0.1) 100%); border: 1px solid var(--border-active); border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; grid-column: 1 / -1; }
+        .banner-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .banner-text h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.25rem; }
+        .banner-text p { font-size: 0.875rem; color: var(--text-muted); }
+        footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.8125rem; }
     </style>
 </head>
 <body>
     <header>
         <div class="logo-area">
-            <div class="logo-badge">exp-005</div>
-            <h1>AI Agent Secure Sandbox & Config Linter</h1>
+            <span class="logo-badge">EXP-005</span>
+            <span class="logo-title">AI Agent Sandbox & Linter</span>
         </div>
-        <div class="header-actions">
-            <a href="https://smartapplystudio.gumroad.com" target="_blank" class="btn btn-primary">
-                ⚡ Get $29 Pro Kit
-            </a>
-        </div>
+        <a href="https://smartapplystudio.gumroad.com" target="_blank" class="nav-cta">Get Pro Kit ($29) &rarr;</a>
     </header>
-
     <main>
-        <!-- Left Column: Config Editor -->
         <div class="card">
             <div class="card-header">
-                <div class="card-title">
-                    <span>📄</span> agent.config.json (Freefall / Rattle / MCP)
+                <span class="card-title">&gt; agent.config.json</span>
+                <div class="btn-group">
+                    <button onclick="loadSample()">Load Sample</button>
+                    <button class="primary" onclick="runAudit()">Run Security Audit</button>
                 </div>
-                <button class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;" onclick="loadSample()">
-                    Load Sample Payload
-                </button>
             </div>
-            <div class="card-body">
-                <textarea id="configInput" placeholder="Paste your agent configuration JSON here...">{
-  "agent_name": "dev-desktop-assistant",
-  "runtime": "freefall-rs",
+            <textarea id="configInput" placeholder="Paste agent.config.json here...">{
+  "agent_name": "freefall-local-01",
+  "model": "llama3.3:70b",
   "sandbox": {
-    "enabled": true,
+    "enabled": false,
+    "mode": "host",
     "allow_shell_execution": true,
-    "network_mode": "bridge",
-    "max_token_budget": 100000
-  },
-  "mcp_servers": [
-    {
-      "name": "filesystem",
-      "path": "/Users/shared/workspace"
+    "filesystem_mcp": {
+      "root_path": "/",
+      "read_only": false
     }
-  ],
+  },
   "guardrails": {
-    "require_human_approval_for_delete": false,
-    "log_all_prompts": true
+    "max_tokens_per_call": 8000,
+    "prompt_injection_filter": false
   }
 }</textarea>
-                <div class="toolbar">
-                    <button class="btn btn-primary" onclick="runValidation()">
-                        🔍 Run Security & Schema Linter
-                    </button>
-                    <button class="btn btn-secondary" onclick="exportReport()">
-                        📥 Export Report JSON
-                    </button>
-                </div>
-            </div>
         </div>
-
-        <!-- Right Column: Validation Results -->
         <div class="card">
             <div class="card-header">
-                <div class="card-title">
-                    <span>🛡️</span> Security & Compliance Audit Log
-                </div>
-                <span id="statusBadge" class="logo-badge" style="background: rgba(245,158,11,0.1); color: var(--warning); border-color: rgba(245,158,11,0.2);">Pending Linter</span>
+                <span class="card-title">Security Audit Report</span>
+                <button onclick="exportReport()">Export JSON Report</button>
             </div>
-            <div class="card-body">
-                <div id="resultsContainer" class="results-container">
-                    <div class="alert alert-warning">
-                        <div class="alert-icon">⚠️</div>
-                        <div class="alert-content">
-                            <h4>Ready for Inspection</h4>
-                            <p>Click "Run Security & Schema Linter" to scan your desktop agent config for dangerous shell permissions, unconstrained file system paths, and missing guardrails.</p>
-                        </div>
-                    </div>
+            <div class="report-stats">
+                <div class="stat-box">
+                    <div class="stat-val" id="scoreVal">42/100</div>
+                    <div class="stat-label">Security Score</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="criticalCount" style="color: var(--error);">3</div>
+                    <div class="stat-label">Critical Issues</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="warnCount" style="color: var(--warning);">2</div>
+                    <div class="stat-label">Warnings</div>
+                </div>
+            </div>
+            <div class="issues-list" id="issuesList">
+                <div class="issue-item error">
+                    <div class="issue-title">[CRITICAL] Host Sandbox Mode Enabled</div>
+                    <div class="issue-desc">Agent runs directly on host machine with full system privileges. Enable gVisor or Docker containerization.</div>
+                </div>
+                <div class="issue-item error">
+                    <div class="issue-title">[CRITICAL] Unrestricted Filesystem MCP Root</div>
+                    <div class="issue-desc">Filesystem root is set to '/' with read_only: false. Agent can modify system binaries.</div>
+                </div>
+                <div class="issue-item warning">
+                    <div class="issue-title">[WARNING] Prompt Injection Filter Disabled</div>
+                    <div class="issue-desc">No regex or LLM guardrail proxy active to intercept jailbreak attempts.</div>
                 </div>
             </div>
         </div>
-
-        <!-- Pricing Banner -->
-        <div class="pricing-banner">
-            <div class="pricing-info">
-                <h3>Unlock Hardened Agent Orchestration & Production Sandbox Kit</h3>
-                <p>Building open-source agents like <strong>freefall</strong> or <strong>rattle</strong>? Get the complete production-grade hardening pack with Docker/gVisor isolation templates, automated prompt guardrail proxy, rate limiting, and encrypted state storage.</p>
-            </div>
-            <div class="pricing-action">
-                <div class="price">$29</div>
-                <a href="https://smartapplystudio.gumroad.com" target="_blank" class="btn btn-primary" style="padding: 0.8rem 1.5rem; font-size: 1rem;">
-                    Buy Now on Gumroad
-                </a>
+        <div class="banner">
+            <div class="banner-content">
+                <div class="banner-text">
+                    <h3>Need Production-Grade Hardened Agent Orchestration?</h3>
+                    <p>Upgrade to the complete $29 Pro Kit featuring gVisor templates, encrypted secret vaults, rate limits, and automated token budgeting.</p>
+                </div>
+                <a href="https://smartapplystudio.gumroad.com" target="_blank" class="nav-cta">Get $29 Pro Hardened Kit</a>
             </div>
         </div>
     </main>
-
     <footer>
-        AI Agent Developer Tooling & Sandbox Pack · Built for <a href="https://github.com/walidboulanouar/freefall" target="_blank">Freefall / Rattle</a> Ecosystem · Powered by <a href="https://smartapplystudio.gumroad.com" target="_blank">SmartApply Studio</a>
+        ZeroLoop Builder &bull; AI Agent Developer Tooling & Sandbox Pack (exp-005) &bull; Built for Freefall & Rattle Developers
     </footer>
-
     <script>
         function loadSample() {
             const sample = {
-                "agent_name": "desktop-operator-v2",
-                "runtime": "freefall-rust",
+                "agent_name": "freefall-local-01",
+                "model": "llama3.3:70b",
                 "sandbox": {
-                    "enabled": true,
+                    "enabled": false,
+                    "mode": "host",
                     "allow_shell_execution": true,
-                    "network_mode": "bridge",
-                    "max_token_budget": 50000
-                },
-                "mcp_servers": [
-                    {
-                        "name": "filesystem",
-                        "path": "/home/user/projects"
+                    "filesystem_mcp": {
+                        "root_path": "/",
+                        "read_only": false
                     }
-                ],
+                },
                 "guardrails": {
-                    "require_human_approval_for_delete": false,
-                    "log_all_prompts": true
+                    "max_tokens_per_call": 8000,
+                    "prompt_injection_filter": false
                 }
             };
             document.getElementById('configInput').value = JSON.stringify(sample, null, 2);
-            runValidation();
+            runAudit();
         }
-
-        function runValidation() {
-            const raw = document.getElementById('configInput').value;
-            const container = document.getElementById('resultsContainer');
-            const statusBadge = document.getElementById('statusBadge');
-            container.innerHTML = '';
-
+        function runAudit() {
             let config;
             try {
-                config = JSON.parse(raw);
+                config = JSON.parse(document.getElementById('configInput').value);
             } catch (e) {
-                container.innerHTML = `
-                    <div class="alert alert-error">
-                        <div class="alert-icon">❌</div>
-                        <div class="alert-content">
-                            <h4>JSON Syntax Error</h4>
-                            <p>${e.message}</p>
-                        </div>
-                    </div>
-                `;
-                statusBadge.textContent = 'Invalid JSON';
-                statusBadge.style.background = 'rgba(239,68,68,0.1)';
-                statusBadge.style.color = 'var(--error)';
-                statusBadge.style.borderColor = 'rgba(239,68,68,0.2)';
+                alert('Invalid JSON configuration syntax.');
                 return;
             }
+            let score = 100;
+            let critical = 0;
+            let warnings = 0;
+            let html = '';
 
-            let issues = [];
-
-            // Check sandbox enabled
-            if (!config.sandbox || !config.sandbox.enabled) {
-                issues.push({
-                    type: 'error',
-                    title: 'Sandbox Disabled',
-                    desc: 'Running desktop agents without sandbox isolation risks arbitrary system command execution or data leakage.'
-                });
-            } else {
-                issues.push({
-                    type: 'success',
-                    title: 'Sandbox Isolation Active',
-                    desc: 'Sandbox is enabled for agent execution.'
-                });
+            const sandbox = config.sandbox || {};
+            if (!sandbox.enabled || sandbox.mode === 'host') {
+                score -= 35;
+                critical++;
+                html += '<div class="issue-item error"><div class="issue-title">[CRITICAL] Host Sandbox Mode Enabled</div><div class="issue-desc">Agent runs directly on host machine with full system privileges.</div></div>';
             }
-
-            // Check shell execution
-            if (config.sandbox && config.sandbox.allow_shell_execution === true) {
-                issues.push({
-                    type: 'warning',
-                    title: 'Unrestricted Shell Execution Enabled',
-                    desc: 'allow_shell_execution: true allows the agent to run raw bash/cmd commands. Ensure command allowlists or gVisor container isolation is applied.'
-                });
+            if (sandbox.allow_shell_execution) {
+                score -= 25;
+                critical++;
+                html += '<div class="issue-item error"><div class="issue-title">[CRITICAL] Shell Execution Allowed</div><div class="issue-desc">Agent has direct access to bash/shell execution commands.</div></div>';
             }
-
-            // Check guardrails for delete
-            if (config.guardrails && config.guardrails.require_human_approval_for_delete === false) {
-                issues.push({
-                    type: 'warning',
-                    title: 'File Deletion Without Approval',
-                    desc: 'require_human_approval_for_delete is set to false. The agent can purge files without prompting the user.'
-                });
-            } else if (!config.guardrails || config.guardrails.require_human_approval_for_delete === true) {
-                issues.push({
-                    type: 'success',
-                    title: 'Destructive Action Guardrails Enabled',
-                    desc: 'Human approval required before file deletion operations.'
-                });
+            const fsmcp = sandbox.filesystem_mcp || {};
+            if (fsmcp.root_path === '/' && !fsmcp.read_only) {
+                score -= 30;
+                critical++;
+                html += '<div class="issue-item error"><div class="issue-title">[CRITICAL] Unrestricted Filesystem MCP Root</div><div class="issue-desc">Filesystem root is '/' with write access.</div></div>';
             }
-
-            // Check MCP servers
-            if (config.mcp_servers && config.mcp_servers.length > 0) {
-                issues.push({
-                    type: 'success',
-                    title: `Detected ${config.mcp_servers.length} MCP Server(s)`,
-                    desc: 'Model Context Protocol servers correctly declared. Verify file path boundaries in production.'
-                });
+            const guardrails = config.guardrails || {};
+            if (!guardrails.prompt_injection_filter) {
+                score -= 15;
+                warnings++;
+                html += '<div class="issue-item warning"><div class="issue-title">[WARNING] Prompt Injection Filter Disabled</div><div class="issue-desc">No regex or LLM guardrail proxy active.</div></div>';
             }
-
-            // Render results
-            let hasErrors = issues.some(i => i.type === 'error');
-            let hasWarnings = issues.some(i => i.type === 'warning');
-
-            if (hasErrors) {
-                statusBadge.textContent = 'Critical Risks Found';
-                statusBadge.style.background = 'rgba(239,68,68,0.1)';
-                statusBadge.style.color = 'var(--error)';
-                statusBadge.style.borderColor = 'rgba(239,68,68,0.2)';
-            } else if (hasWarnings) {
-                statusBadge.textContent = 'Warnings Detected';
-                statusBadge.style.background = 'rgba(245,158,11,0.1)';
-                statusBadge.style.color = 'var(--warning)';
-                statusBadge.style.borderColor = 'rgba(245,158,11,0.2)';
-            } else {
-                statusBadge.textContent = 'Production Ready';
-                statusBadge.style.background = 'rgba(16,185,129,0.1)';
-                statusBadge.style.color = 'var(--success)';
-                statusBadge.style.borderColor = 'rgba(16,185,129,0.2)';
+            if (score < 0) score = 0;
+            document.getElementById('scoreVal').innerText = score + '/100';
+            document.getElementById('criticalCount').innerText = critical;
+            document.getElementById('warnCount').innerText = warnings;
+            if (html === '') {
+                html = '<div class="issue-item success"><div class="issue-title">[PASSED] Configuration is secure!</div><div class="issue-desc">No critical vulnerabilities detected in agent config.</div></div>';
             }
-
-            issues.forEach(issue => {
-                let alertClass = 'alert-success';
-                let icon = '✅';
-                if (issue.type === 'warning') {
-                    alertClass = 'alert-warning';
-                    icon = '⚠️';
-                } else if (issue.type === 'error') {
-                    alertClass = 'alert-error';
-                    icon = '❌';
-                }
-
-                container.innerHTML += `
-                    <div class="alert ${alertClass}">
-                        <div class="alert-icon">${icon}</div>
-                        <div class="alert-content">
-                            <h4>${issue.title}</h4>
-                            <p>${issue.desc}</p>
-                        </div>
-                    </div>
-                `;
-            });
+            document.getElementById('issuesList').innerHTML = html;
         }
-
         function exportReport() {
-            const raw = document.getElementById('configInput').value;
-            const blob = new Blob([raw], { type: 'application/json' });
+            const text = document.getElementById('configInput').value;
+            const blob = new Blob([text], {type: 'application/json'});
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'agent.validated.config.json';
-            document.body.appendChild(a);
+            a.download = 'agent-audit-report.json';
             a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
         }
-
-        // Run initial validation on load
-        window.onload = runValidation;
     </script>
 </body>
 </html>

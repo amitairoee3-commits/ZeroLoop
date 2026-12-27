@@ -1,8 +1,20 @@
 {
   "schema_version": 1,
   "generation": 1,
-  "updated_at": "2026-12-27T06:59:51.925Z",
+  "updated_at": "2026-12-27T14:20:53.243Z",
   "population": [
+    {
+      "id": "hyp-offline-laptop-model-benchmark-v",
+      "title": "Offline Laptop Model Benchmark Validation CLI Script",
+      "niche": "Local LLM Developer Tooling",
+      "buyer_pain": "Developers running new laptop-sized open models lack a fast way to benchmark inference tokens/sec and memory overhead offline.",
+      "revenue_wedge": "Free static benchmark runner script -> $15 Pro Hardened Open Model Deployment & Benchmarking Suite via Gumroad (https://smartapplystudio.gumroad.com)",
+      "evidence_score": 91,
+      "status": "candidate",
+      "generation": 1,
+      "mutations": 0,
+      "created_at": "2026-12-27T14:20:53.243Z"
+    },
     {
       "id": "hyp-openai-claude-ai-agent-desktop-t",
       "title": "OpenAI / Claude AI Agent Desktop Tooling Starter Pack",
