@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T17:20:07.551Z",
+  "updated_at": "2026-12-27T17:43:32.210Z",
   "items": [
     {
       "id": "apr-1-1",
@@ -184,9 +184,9 @@
       "payload_summary": "Gumroad product listing for Local LLM Hardened Pro Suite at $15",
       "estimated_cost_usd": 0,
       "risk_level": "low",
-      "status": "pending",
-      "approved_by": null,
-      "decided_at": null
+      "status": "approved",
+      "approved_by": "owner_phone",
+      "decided_at": "2026-12-27T17:43:32.210Z"
     }
   ]
 }
