@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-27T00:03:05.964Z",
+  "generated_at": "2026-12-27T00:06:58.160Z",
   "workspace_count": 2,
   "total_files": 12,
   "workspaces": [
@@ -18,7 +18,7 @@
           "path": "workspaces/exp-001-freelance-rate-calc/app.js",
           "type": "script",
           "size_bytes": 3874,
-          "updated_at": "2026-12-26T22:25:39.577Z",
+          "updated_at": "2026-12-27T00:06:22.311Z",
           "summary": "(() => {",
           "previewable": false
         },
@@ -27,7 +27,7 @@
           "path": "workspaces/exp-001-freelance-rate-calc/change_order_checklist.md",
           "type": "document",
           "size_bytes": 900,
-          "updated_at": "2026-12-26T22:45:22.771Z",
+          "updated_at": "2026-12-27T00:06:22.311Z",
           "summary": "Change-Order & Scope Protection Checklist",
           "previewable": false
         },
@@ -36,7 +36,7 @@
           "path": "workspaces/exp-001-freelance-rate-calc/index.html",
           "type": "web-app",
           "size_bytes": 17890,
-          "updated_at": "2026-12-26T23:34:49.554Z",
+          "updated_at": "2026-12-27T00:06:22.311Z",
           "summary": "Calculate your true freelance hourly rate, project minimums, and generate professional client-ready scope quotes instantly.",
           "previewable": true
         },
@@ -45,7 +45,7 @@
           "path": "workspaces/exp-001-freelance-rate-calc/outreach_drafts.md",
           "type": "document",
           "size_bytes": 1118,
-          "updated_at": "2026-12-26T22:25:39.578Z",
+          "updated_at": "2026-12-27T00:06:22.311Z",
           "summary": "Value-First Distribution Drafts (NOT SENT)",
           "previewable": false
         },
@@ -54,7 +54,7 @@
           "path": "workspaces/exp-001-freelance-rate-calc/outreach/indie_hackers_post.md",
           "type": "document",
           "size_bytes": 769,
-          "updated_at": "2026-12-26T22:56:20.361Z",
+          "updated_at": "2026-12-27T00:06:22.311Z",
           "summary": "Title: How I launched RateCraft: A free freelance calculator with a $19 digital product upsell",
           "previewable": false
         },
@@ -63,7 +63,7 @@
           "path": "workspaces/exp-001-freelance-rate-calc/outreach/reddit_r_freelance.md",
           "type": "document",
           "size_bytes": 901,
-          "updated_at": "2026-12-26T22:56:20.363Z",
+          "updated_at": "2026-12-27T00:06:22.311Z",
           "summary": "Title: I built a free rate & scope calculator after watching too many freelancers undercharge due to hidden taxes and expenses.",
           "previewable": false
         },
@@ -72,7 +72,7 @@
           "path": "workspaces/exp-001-freelance-rate-calc/README.md",
           "type": "document",
           "size_bytes": 782,
-          "updated_at": "2026-12-26T23:34:49.554Z",
+          "updated_at": "2026-12-27T00:06:22.311Z",
           "summary": "RateCraft — Professional Freelance Rate & Quote Calculator",
           "previewable": false
         },
@@ -81,7 +81,7 @@
           "path": "workspaces/exp-001-freelance-rate-calc/styles.css",
           "type": "stylesheet",
           "size_bytes": 4518,
-          "updated_at": "2026-12-26T22:25:39.572Z",
+          "updated_at": "2026-12-27T00:06:22.311Z",
           "summary": ":root {",
           "previewable": false
         }
@@ -101,7 +101,7 @@
           "path": "workspaces/exp-002-n8n-lead-triage-pack/deploy.sh",
           "type": "asset",
           "size_bytes": 439,
-          "updated_at": "2026-12-26T23:40:18.247Z",
+          "updated_at": "2026-12-27T00:06:57.126Z",
           "summary": "!/usr/bin/env bash",
           "previewable": false
         },
@@ -110,7 +110,7 @@
           "path": "workspaces/exp-002-n8n-lead-triage-pack/public/index.html",
           "type": "web-app",
           "size_bytes": 3361,
-          "updated_at": "2026-12-26T23:40:18.247Z",
+          "updated_at": "2026-12-27T00:06:57.126Z",
           "summary": "Interactive HTML micro-tool: Agentic Lead Triage & Enrichment n8n Blueprint",
           "previewable": true
         },
@@ -119,7 +119,7 @@
           "path": "workspaces/exp-002-n8n-lead-triage-pack/README.md",
           "type": "document",
           "size_bytes": 719,
-          "updated_at": "2026-12-26T23:40:18.243Z",
+          "updated_at": "2026-12-27T00:06:57.125Z",
           "summary": "Agentic Lead Triage & Enrichment n8n Blueprint Pack",
           "previewable": false
         },
@@ -128,7 +128,7 @@
           "path": "workspaces/exp-002-n8n-lead-triage-pack/workflows/lead-triage-enrichment.json",
           "type": "data",
           "size_bytes": 3403,
-          "updated_at": "2026-12-26T23:40:18.247Z",
+          "updated_at": "2026-12-27T00:06:57.126Z",
           "summary": "{",
           "previewable": false
         }

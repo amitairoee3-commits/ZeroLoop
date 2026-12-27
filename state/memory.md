@@ -23,5 +23,7 @@
 
 - Shifted to n8n workflow blueprints (exp-002); ensure strict JSON syntax validation for generated workflow code before deployment.
 
+- Workflow JSON syntax validation failed in cycle 7; parser errors in blueprint JSON must be strictly tested prior to commit. | Ratchet REVERTED build: artifact validation failed. | Vitality 73 HP (THRIVING).
+
 ## Killed / Pivoted Niches
 - **exp-001-freelance-rate-calc** (Micro Web Utilities (Freelance & Indie Ops)): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).

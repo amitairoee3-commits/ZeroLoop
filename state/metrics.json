@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "total_cycles": 6,
-  "cycles_today": 6,
-  "last_cycle_date": "2026-12-26",
+  "total_cycles": 7,
+  "cycles_today": 1,
+  "last_cycle_date": "2026-12-27",
   "total_pivots": 1,
   "verified_clicks": 0,
   "verified_signups": 0,
   "verified_revenue_usd": 0,
   "note": "Real verified metrics only. ZeroLoop never fabricates clicks, signups, or revenue.",
-  "updated_at": "2026-12-26T23:39:22.638Z",
+  "updated_at": "2026-12-27T00:06:40.575Z",
   "by_experiment": {
     "exp-001-freelance-rate-calc": {
       "cycle_count": 5,
@@ -19,8 +19,9 @@
       "revenue_usd": 0
     },
     "exp-002-n8n-lead-triage-pack": {
-      "cycle_count": 1,
-      "last_score": 75,
+      "cycle_count": 2,
+      "last_score": 74,
+      "best_score": 74,
       "last_verdict": "OPTIMIZE",
       "clicks": 0,
       "signups": 0,

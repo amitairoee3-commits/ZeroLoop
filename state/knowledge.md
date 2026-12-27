@@ -1,7 +1,22 @@
 # ZeroLoop Team Knowledge Base
 
-> Real learnings gathered from live web research, Hacker News, GitHub, Reddit (read-only), and YouTube (when connected).
-> The team reads this BEFORE designing anything so it stops repeating generic ideas.
+> Real learnings gathered from live web research (Hacker News, Ask HN, GitHub Repos/Issues, npm, Reddit read-only, YouTube).
+> Read BEFORE every cycle so the team never repeats generic ideas.
+
+### Spreadsheet-to-JSON Data Pipelines
+- **Learned:** Raw parsers like SheetJS dump data without guardrails, creating silent downstream API failures for operations teams.
+- **Apply by:** Directs our product focus toward automated schema validation and instant error reporting, which B2B buyers will pay for.
+  Sources: https://github.com/chatmcp/mcpso/issues/1 · https://github.com/fly51fly/aicoco/issues/3 · https://github.com/me-fake-you/clearsheet-offers/issues/3 · https://www.npmjs.com/package/hyperformula
+
+### Spreadsheet to JSON Workflow Bottlenecks
+- **Learned:** Developers don't just want to read xlsx files; they need automated type-safety and row-level error reporting to prevent bad data from crashing internal databases.
+- **Apply by:** Ensures our utility solves a painful validation bottleneck rather than just duplicating basic open-source parsing libraries.
+  Sources: https://github.com/chatmcp/mcpso/issues/1 · https://github.com/fly51fly/aicoco/issues/3 · https://github.com/me-fake-you/clearsheet-offers/issues/3 · https://www.npmjs.com/package/hyperformula
+
+### Spreadsheet-to-JSON API workflow bottlenecks
+- **Learned:** Developers and ops teams rely heavily on raw libraries like exceljs and SheetJS but lack an instant, zero-setup transformer for schema validation.
+- **Apply by:** Directly targets a painful data-ingestion bottleneck where users will gladly pay $19 for a lifetime license to save hours of manual script writing.
+  Sources: https://github.com/chatmcp/mcpso/issues/1 · https://github.com/fly51fly/aicoco/issues/3 · https://github.com/me-fake-you/clearsheet-offers/issues/3 · https://www.npmjs.com/package/hyperformula
 
 ### High-Converting UI/UX Design Systems
 - **Learned:** Top-performing indie tools prioritize extreme typographic clarity and single-focus layouts over excessive visual flair.

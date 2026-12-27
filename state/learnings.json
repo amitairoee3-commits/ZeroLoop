@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-26T23:39:22.635Z",
+  "updated_at": "2026-12-27T00:06:40.568Z",
   "entries": [
     {
       "id": "learn-1798328359348-1",
@@ -25,6 +25,45 @@
       "takeaway": "Top-performing indie tools prioritize extreme typographic clarity and single-focus layouts over excessive visual flair.",
       "how_it_helps": "Keeps the RateCraft redesign focused on conversion mechanics rather than aesthetic noise.",
       "sources": []
+    },
+    {
+      "id": "learn-1798329994706-4",
+      "timestamp": "2026-12-27T00:06:34.706Z",
+      "topic": "Spreadsheet-to-JSON API workflow bottlenecks",
+      "takeaway": "Developers and ops teams rely heavily on raw libraries like exceljs and SheetJS but lack an instant, zero-setup transformer for schema validation.",
+      "how_it_helps": "Directly targets a painful data-ingestion bottleneck where users will gladly pay $19 for a lifetime license to save hours of manual script writing.",
+      "sources": [
+        "https://github.com/chatmcp/mcpso/issues/1",
+        "https://github.com/fly51fly/aicoco/issues/3",
+        "https://github.com/me-fake-you/clearsheet-offers/issues/3",
+        "https://www.npmjs.com/package/hyperformula"
+      ]
+    },
+    {
+      "id": "learn-1798329997490-5",
+      "timestamp": "2026-12-27T00:06:37.490Z",
+      "topic": "Spreadsheet to JSON Workflow Bottlenecks",
+      "takeaway": "Developers don't just want to read xlsx files; they need automated type-safety and row-level error reporting to prevent bad data from crashing internal databases.",
+      "how_it_helps": "Ensures our utility solves a painful validation bottleneck rather than just duplicating basic open-source parsing libraries.",
+      "sources": [
+        "https://github.com/chatmcp/mcpso/issues/1",
+        "https://github.com/fly51fly/aicoco/issues/3",
+        "https://github.com/me-fake-you/clearsheet-offers/issues/3",
+        "https://www.npmjs.com/package/hyperformula"
+      ]
+    },
+    {
+      "id": "learn-1798330000568-6",
+      "timestamp": "2026-12-27T00:06:40.568Z",
+      "topic": "Spreadsheet-to-JSON Data Pipelines",
+      "takeaway": "Raw parsers like SheetJS dump data without guardrails, creating silent downstream API failures for operations teams.",
+      "how_it_helps": "Directs our product focus toward automated schema validation and instant error reporting, which B2B buyers will pay for.",
+      "sources": [
+        "https://github.com/chatmcp/mcpso/issues/1",
+        "https://github.com/fly51fly/aicoco/issues/3",
+        "https://github.com/me-fake-you/clearsheet-offers/issues/3",
+        "https://www.npmjs.com/package/hyperformula"
+      ]
     }
   ]
 }

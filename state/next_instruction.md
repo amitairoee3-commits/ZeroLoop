@@ -1,1 +1,1 @@
-Fix the syntax error in workspaces/exp-002-n8n-lead-triage-pack/workflows/lead-triage-enrichment.json so that it passes all JSON validation checks, then test distribution paths.
+Fix the JSON syntax error in workflows/lead-triage-enrichment.json immediately by running a strict JSON parser validation check, then re-verify all node connections.
