@@ -16,6 +16,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createInitialPlaybooks, createInitialSkillsIndex } from './evolver.js';
+import { createInitialHypotheses } from './hypotheses.js';
 import { createInitialLedger } from './ledger.js';
 import { createDefaultPluginsState } from './plugins.js';
 import {
@@ -44,7 +45,13 @@ export const STATE_FILES = Object.freeze({
   playbooks: 'playbooks.json',
   skillsIndex: 'skills_index.json',
   soul: 'SOUL.md',
+  hypotheses: 'hypotheses.json',
+  wake: 'wake.json',
 });
+
+export function createDefaultWake() {
+  return { requested_at: null, reason: '' };
+}
 
 export function createDefaultLearnings() {
   return {
@@ -75,8 +82,11 @@ export function createDefaultBots() {
         name: 'ZeroLoop',
         role: 'Lead Builder & Strategist',
         personality: 'Sharp, pragmatic builder focused on shipping working $0 digital tools fast and measuring real traction.',
-        color: '#2dd4a0',
+        color: '#C8A04A',
         api_key_env: 'LLM_API_KEY',
+        hp: 100,
+        fitness: 82,
+        mutations: 0,
         is_lead: true,
         enabled: true,
       },
@@ -85,8 +95,11 @@ export function createDefaultBots() {
         name: 'Nova',
         role: 'Growth & Idea Partner',
         personality: 'Creative, candid strategist who brainstorms monetization angles, challenges weak ideas, and suggests smart $0 distribution.',
-        color: '#63aee8',
+        color: '#3B82B6',
         api_key_env: 'LLM_API_KEY_2',
+        hp: 100,
+        fitness: 80,
+        mutations: 0,
         is_lead: false,
         enabled: true,
       },
@@ -240,6 +253,8 @@ export async function initStateIfMissing(repoRoot) {
     [STATE_FILES.graveyard, createInitialGraveyard()],
     [STATE_FILES.playbooks, createInitialPlaybooks()],
     [STATE_FILES.skillsIndex, createInitialSkillsIndex()],
+    [STATE_FILES.hypotheses, createInitialHypotheses()],
+    [STATE_FILES.wake, createDefaultWake()],
   ];
 
   for (const [filename, value] of jsonSeeds) {
@@ -287,6 +302,7 @@ export async function loadAllState(repoRoot) {
     graveyard,
     playbooks,
     skillsIndex,
+    hypotheses,
     memory,
     knowledge,
     soul,
@@ -305,6 +321,7 @@ export async function loadAllState(repoRoot) {
     readJsonSafe(path.join(stateDir, STATE_FILES.graveyard), createInitialGraveyard()),
     readJsonSafe(path.join(stateDir, STATE_FILES.playbooks), createInitialPlaybooks()),
     readJsonSafe(path.join(stateDir, STATE_FILES.skillsIndex), createInitialSkillsIndex()),
+    readJsonSafe(path.join(stateDir, STATE_FILES.hypotheses), createInitialHypotheses()),
     readTextSafe(path.join(stateDir, STATE_FILES.memory), createDefaultMemory()),
     readTextSafe(path.join(stateDir, STATE_FILES.knowledge), createDefaultKnowledge()),
     readTextSafe(path.join(stateDir, STATE_FILES.soul), createInitialSoul()),
@@ -331,6 +348,7 @@ export async function loadAllState(repoRoot) {
     graveyard,
     playbooks,
     skillsIndex,
+    hypotheses,
     memory,
     knowledge,
     soul,

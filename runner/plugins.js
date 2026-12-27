@@ -13,6 +13,7 @@
  */
 
 import path from 'node:path';
+import { broadcastOwnerAlert } from './connectors.js';
 import { appendChatMessage, STATE_FILES, writeJsonAtomic } from './state.js';
 
 export const DEFAULT_PLUGINS = Object.freeze([
@@ -262,9 +263,9 @@ export async function recordPluginRequest({
 
   await appendChatMessage(repoRoot, cardMsg);
 
-  // Optional live ping via Discord webhook if connected
-  await notifyDiscordIfConfigured(
-    `🔌 **${requestedBy}** requested plugin **${plugin.name}**: ${plugin.request_reason}`,
+  // Optional live ping via Telegram & Discord if connected
+  await broadcastOwnerAlert(
+    `🔌 ${requestedBy} requested plugin ${plugin.name}: ${plugin.request_reason}`,
     process.env
   );
 

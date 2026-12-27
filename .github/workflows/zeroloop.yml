@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: '*/15 * * * *'
 
-  # Wakes up almost immediately whenever you send a chat message from your phone.
+  # Wakes up immediately whenever you chat, log revenue, connect a plugin, or tap Wake Team Now.
   push:
     branches:
       - main
@@ -13,6 +13,7 @@ on:
       - 'state/chat.jsonl'
       - 'state/ledger.json'
       - 'state/plugins.json'
+      - 'state/wake.json'
 
   workflow_dispatch:
     inputs:
@@ -60,15 +61,21 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 2
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Check kill switch & unanswered chat
+      - name: Check kill switch, wake trigger & unanswered chat
         id: check
         run: |
+          WAKE_CHANGED="false"
+          if git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -q '^state/wake.json$'; then
+            WAKE_CHANGED="true"
+          fi
+          echo "wake_changed=$WAKE_CHANGED" >> "$GITHUB_OUTPUT"
           node -e "
             const fs = require('fs');
             let paused = false;
@@ -105,6 +112,7 @@ jobs:
           PLUGIN_NOTION_API_KEY: ${{ secrets.PLUGIN_NOTION_API_KEY }}
           PLUGIN_GOOGLE_DRIVE_KEY: ${{ secrets.PLUGIN_GOOGLE_DRIVE_KEY }}
           PLUGIN_TELEGRAM_BOT_TOKEN: ${{ secrets.PLUGIN_TELEGRAM_BOT_TOKEN }}
+          PLUGIN_TELEGRAM_CHAT_ID: ${{ secrets.PLUGIN_TELEGRAM_CHAT_ID }}
           PLUGIN_DISCORD_WEBHOOK: ${{ secrets.PLUGIN_DISCORD_WEBHOOK }}
           PLUGIN_STORE_API_KEY: ${{ secrets.PLUGIN_STORE_API_KEY }}
           PLUGIN_X_API_KEY: ${{ secrets.PLUGIN_X_API_KEY }}
@@ -113,12 +121,15 @@ jobs:
         run: |
           EVENT="${{ github.event_name }}"
           MODE="${{ github.event.inputs.mode || 'auto' }}"
+          WAKE="${{ steps.check.outputs.wake_changed }}"
           FORCE_FLAG=""
-          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+          if [ "${{ github.event.inputs.force }}" = "true" ] || [ "$WAKE" = "true" ]; then
             FORCE_FLAG="--force"
           fi
 
-          if [ "$EVENT" = "push" ] || [ "$MODE" = "chat" ]; then
+          if [ "$WAKE" = "true" ]; then
+            node runner/cli.js heartbeat --force
+          elif [ "$EVENT" = "push" ] || [ "$MODE" = "chat" ]; then
             if [ "${{ steps.check.outputs.pending_chat }}" != "0" ]; then
               node runner/cli.js heartbeat --chat-only $FORCE_FLAG
             else

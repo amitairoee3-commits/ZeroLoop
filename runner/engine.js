@@ -1,21 +1,23 @@
 /**
- * ZeroLoop Apex Heartbeat Orchestrator
+ * ZeroLoop Apex v3 Heartbeat Orchestrator
  *
- * Executes one complete survival-driven, self-evolving cycle:
- *   1. Kill-switch check (state/config.json -> paused)
- *   2. Daily cycle limit check
+ * Executes one complete self-healing, tool-using, Darwinian autonomous cycle:
+ *   1. Kill-switch check (state/config.json -> paused) & daily cap check
+ *   2. Auto-sync REAL verified sales from connected store API (Gumroad)
  *   3. Hard $0.00 ledger invariant verification
- *   4. Survival Briefing + Evolved Playbooks + Workspace Self-Read
- *   5. Strategist -> Builder -> Static & Sandbox JS Verification -> Critic
- *   6. Karpathy Ratchet Gate (reverts broken or severely regressed edits)
- *   7. Voyager Skill Library archiving (for builds scoring >= 80)
- *   8. Digital Metabolism (vitality burn / revenue nourishment / extinction & rebirth)
- *   9. Meta-Evolver (self-rewrites playbooks.json & SOUL.md under Law I audit)
- *  10. Persist all state + rebuild artifacts_index.json
+ *   4. Survival Briefing + Evolved Playbooks + HypoEvolve Arena + On-Demand Tool Use
+ *   5. Self-Healing Builder Loop (Write -> Static & Sandbox JS Check -> Auto-Heal up to 2x!)
+ *   6. Ruthless Critic Audit + Karpathy Ratchet Rollback Gate
+ *   7. Voyager Skill Library archiving (builds scoring >= 80)
+ *   8. HypoEvolve population update + Individual Bot Darwinian Fitness & Mutation
+ *   9. Digital Metabolism (vitality burn / revenue nourishment / extinction & rebirth)
+ *  10. Meta-Evolver (self-rewrites playbooks.json & SOUL.md under Law I audit)
+ *  11. Broadcast critical alerts (Telegram/Discord) + persist all state
  */
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { broadcastOwnerAlert, fetchVerifiedStoreSales } from './connectors.js';
 import { IMMUTABLE_CONSTITUTION } from './constitution.js';
 import {
   archiveReusableSkill,
@@ -31,8 +33,10 @@ import {
   scanForSecrets,
   validateApprovalProposal,
 } from './guardrails.js';
+import { evolveHypotheses, updateBotFitness } from './hypotheses.js';
 import {
   evaluateSpendPermission,
+  logVerifiedRevenue,
   recordRefusedSpend,
   reservePendingSpend,
   validateLedgerInvariant,
@@ -45,13 +49,15 @@ import {
   appendChatMessage,
   appendDialogueEntry,
   loadAllState,
+  loadChatMessages,
   rebuildArtifactsIndex,
   STATE_FILES,
   writeJsonAtomic,
   writeTextAtomic,
 } from './state.js';
+import { AVAILABLE_TOOLS, executeToolBatch } from './tools.js';
 import { validateArtifacts } from './validate.js';
-import { applyCycleMetabolism, buildSurvivalBriefing } from './vitality.js';
+import { applyCycleMetabolism, buildSurvivalBriefing, SURVIVAL_TIERS } from './vitality.js';
 
 function todayUtc() {
   return new Date().toISOString().slice(0, 10);
@@ -72,16 +78,27 @@ SURVIVAL REALITY: ${survivalBrief.directive}
 YOUR EVOLVED PLAYBOOK RULES:
 ${rules}
 
+ON-DEMAND LIVE TOOLS AVAILABLE (optional, max 2 calls to gather fresh evidence before building):
+${AVAILABLE_TOOLS.join(', ')}
+
 Return ONLY valid JSON matching:
 {
   "action": "START_NEW_EXPERIMENT" | "ITERATE_ACTIVE_EXPERIMENT",
   "niche": "string",
-  "experiment_id": "lowercase-hyphen-slug (e.g. exp-003-workflow-pack)",
+  "experiment_id": "lowercase-hyphen-slug (e.g. exp-003-csv-schema-validator)",
   "title": "string",
   "hypothesis": "string",
   "target_buyer": "string",
   "revenue_model": "string (must be $0 upfront)",
   "cost_estimate_usd": 0,
+  "tool_calls": [{ "tool": "search_ask_hn | search_github_issues | search_npm | check_live_app | read_webpage", "query": "string", "url": "optional https URL" }],
+  "new_hypothesis_candidate": {
+    "title": "optional competing venture idea for HypoEvolve arena",
+    "niche": "string",
+    "buyer_pain": "string",
+    "revenue_wedge": "string",
+    "evidence_score": 70
+  } | null,
   "alternatives_considered": [{ "niche": "string", "rejected_reason": "string" }],
   "reasoning": "string"
 }`,
@@ -96,21 +113,30 @@ Return ONLY valid JSON matching:
         unlocked_budget_usd: state.ledger.unlocked_budget_usd,
       },
       active_experiment: activeExp || null,
+      hypotheses_arena: (state.hypotheses?.population || []).slice(0, 5),
       archived_experiments: state.experiments.experiments.filter((e) => e.status !== 'active').slice(-8),
       graveyard_lessons: (state.graveyard?.generations || []).slice(-3),
       reusable_skills: (state.skillsIndex?.skills || []).slice(-8),
       connected_plugins: pluginsCap.filter((p) => p.status === 'connected').map((p) => p.name),
       metrics: state.metrics,
       manual_directive: state.config.manual_directive || null,
-      soul_md: String(state.soul || '').slice(0, 1200),
-      knowledge_md: String(state.knowledge || '').slice(0, 2200),
-      memory_md: state.memory.slice(0, 1600),
-      next_instruction_md: state.nextInstruction.slice(0, 1800),
+      soul_md: String(state.soul || '').slice(0, 1100),
+      knowledge_md: String(state.knowledge || '').slice(0, 2000),
+      memory_md: state.memory.slice(0, 1500),
+      next_instruction_md: state.nextInstruction.slice(0, 1600),
     }),
   };
 }
 
-function buildBuilderPrompt(state, strategist, cycleNumber, survivalBrief, existingFiles) {
+function buildBuilderPrompt(
+  state,
+  strategist,
+  cycleNumber,
+  survivalBrief,
+  existingFiles,
+  toolEvidence = [],
+  healErrors = null
+) {
   const standards = (state.playbooks?.builder_standards || []).map((r, i) => `${i + 1}. ${r}`).join('\n');
 
   return {
@@ -147,12 +173,17 @@ Return ONLY valid JSON matching:
     }
   ]
 }
-IMPORTANT: Output paths MUST be relative to workspaces/${strategist.experiment_id}/ (e.g. "index.html", "workflows/flow.json", "README.md") — NEVER prefix with "workspaces/". Keep each file focused and concise (1-3 files per cycle, under ~150 lines per file) with properly escaped JSON strings.`,
+IMPORTANT: Output paths MUST be relative to workspaces/${strategist.experiment_id}/ (e.g. "index.html", "workflows/flow.json", "README.md") — NEVER prefix with "workspaces/". Keep each file focused and concise (1-3 files per cycle, under ~150 lines per file) with strictly valid JSON/JS/HTML syntax.${
+      healErrors
+        ? `\n\nSELF-HEAL MODE ACTIVATED: Your previous build attempt FAILED automated verification with these exact errors:\n${healErrors}\nFIX EVERY SINGLE ERROR NOW so validation and node --check pass 100%.`
+        : ''
+    }`,
     userPrompt: JSON.stringify({
       cycle_number: cycleNumber,
       survival: survivalBrief,
       unlocked_budget_usd: state.ledger.unlocked_budget_usd,
       strategist,
+      live_tool_evidence: toolEvidence,
       existing_workspace_files: existingFiles,
       reusable_skills_available: (state.skillsIndex?.skills || []).slice(-6),
       manual_directive: state.config.manual_directive || null,
@@ -160,7 +191,17 @@ IMPORTANT: Output paths MUST be relative to workspaces/${strategist.experiment_i
   };
 }
 
-function buildCriticPrompt(state, strategist, builder, validation, sandboxCheck, experiment, cycleNumber, survivalBrief) {
+function buildCriticPrompt(
+  state,
+  strategist,
+  builder,
+  validation,
+  sandboxCheck,
+  experiment,
+  cycleNumber,
+  survivalBrief,
+  selfHealCount
+) {
   const rubric = (state.playbooks?.critic_rubric || []).map((r, i) => `${i + 1}. ${r}`).join('\n');
 
   return {
@@ -193,6 +234,7 @@ Return ONLY valid JSON matching:
       unlocked_budget_usd: state.ledger.unlocked_budget_usd,
       strategist,
       builder_summary: builder.summary,
+      self_heal_attempts_used: selfHealCount,
       files_written: builder.files.map((f) => ({ path: f.path, summary: f.summary, bytes: f.content.length })),
       validation,
       sandbox_syntax_check: sandboxCheck,
@@ -232,8 +274,19 @@ function slugifyId(raw) {
   return cleaned.length >= 3 ? cleaned : `exp-${Date.now()}`;
 }
 
+function formatVerificationErrors(validation, sandboxCheck) {
+  const lines = [];
+  for (const c of validation?.checks || []) {
+    if (c.status === 'fail') lines.push(`[validate] ${c.file}: ${c.notes.join(' ')}`);
+  }
+  for (const s of sandboxCheck?.results || []) {
+    if (s.status === 'fail') lines.push(`[sandbox] ${s.file}: ${s.note}`);
+  }
+  return lines.join('\n');
+}
+
 /**
- * Execute one ZeroLoop survival-driven, self-evolving heartbeat cycle.
+ * Execute one ZeroLoop Apex v3 survival-driven, self-healing, self-evolving heartbeat cycle.
  */
 export async function runCycle({ repoRoot, env = process.env, dryRun, force = false }) {
   const isDryRun =
@@ -259,8 +312,30 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
     return { status: 'daily_cap_reached', cycles_today: cyclesToday, max_daily_cycles: maxDaily };
   }
 
-  // 3. Hard $0.00 ledger invariant verification
-  const ledgerCheck = validateLedgerInvariant(state.ledger);
+  // 3. Auto-sync REAL verified store sales (Gumroad) before invariant verification
+  let nextLedger = state.ledger;
+  if (!isDryRun) {
+    const storeSync = await fetchVerifiedStoreSales(env);
+    for (const sale of storeSync.sales || []) {
+      try {
+        const res = logVerifiedRevenue(nextLedger, {
+          ...sale,
+          verificationType: 'payment_webhook',
+        });
+        nextLedger = res.ledger;
+        console.log(`[store-sync] Auto-verified +$${sale.amountUsd.toFixed(2)} from ${sale.source} (${sale.referenceId})`);
+        await broadcastOwnerAlert(
+          `💰 VERIFIED SALE: +$${sale.amountUsd.toFixed(2)} from ${sale.source} (${sale.note}). Unlocked budget is now $${nextLedger.unlocked_budget_usd.toFixed(2)}!`,
+          env
+        );
+      } catch {
+        // Ignore already-logged duplicate reference IDs
+      }
+    }
+  }
+
+  // 4. Hard $0.00 ledger invariant verification
+  const ledgerCheck = validateLedgerInvariant(nextLedger);
   if (!ledgerCheck.valid) {
     throw new Error(`Ledger invariant violation detected — halting cycle: ${ledgerCheck.errors.join('; ')}`);
   }
@@ -271,24 +346,31 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
   const pluginsCap = getActivePluginCapabilities(state.plugins, env);
 
   console.log(
-    `[zeroloop] Starting Cycle #${cycleNumber} (${isDryRun ? 'DRY_RUN' : `LIVE:${env.LLM_PROVIDER || 'gemini'}`}) | Gen ${survivalBrief.generation} | ${survivalBrief.vitality_hp} HP (${survivalBrief.tier}) | Brain v${state.playbooks?.brain_version || 1} | Unlocked: $${state.ledger.unlocked_budget_usd.toFixed(2)}`
+    `[zeroloop] Starting Cycle #${cycleNumber} (${isDryRun ? 'DRY_RUN' : `LIVE:${env.LLM_PROVIDER || 'gemini'}`}) | Gen ${survivalBrief.generation} | ${survivalBrief.vitality_hp} HP (${survivalBrief.tier}) | Brain v${state.playbooks?.brain_version || 1} | Unlocked: $${nextLedger.unlocked_budget_usd.toFixed(2)}`
   );
 
   try {
-    // 4a. Strategist
+    // 5a. Strategist (with HypoEvolve arena + optional live tool calls)
     const strategist = isDryRun
       ? runMockStrategist(state, cycleNumber)
-      : await callLLMJson({ ...buildStrategistPrompt(state, cycleNumber, survivalBrief, pluginsCap), env });
+      : await callLLMJson({ ...buildStrategistPrompt({ ...state, ledger: nextLedger }, cycleNumber, survivalBrief, pluginsCap), env });
 
     const experimentId = slugifyId(
       strategist.experiment_id || state.experiments.active_experiment_id || `exp-${cycleNumber}`
     );
     strategist.experiment_id = experimentId;
 
-    // 4b. Spend guard check on any spend request / probe
-    let nextLedger = state.ledger;
-    const spendGuardEvents = [];
+    // 5b. Execute any on-demand live tool calls requested by Strategist (max 2)
+    const toolEvidence =
+      !isDryRun && Array.isArray(strategist.tool_calls) && strategist.tool_calls.length > 0
+        ? await executeToolBatch(strategist.tool_calls, { env, dryRun: false, maxCalls: 2 })
+        : [];
+    if (toolEvidence.length > 0) {
+      console.log(`[tools] Executed ${toolEvidence.length} live tool call(s): ${toolEvidence.map((t) => t.tool).join(', ')}`);
+    }
 
+    // 5c. Spend guard check on any spend request / probe
+    const spendGuardEvents = [];
     if (strategist.requested_spend_probe && Number(strategist.requested_spend_probe.amount_usd) > 0) {
       const probe = strategist.requested_spend_probe;
       const perm = evaluateSpendPermission(nextLedger, Number(probe.amount_usd), null);
@@ -311,51 +393,84 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
       }
     }
 
-    // 4c. Workspace self-read & pre-cycle snapshot (for surgical edits + Karpathy Ratchet rollback)
+    // 5d. Workspace self-read & pre-cycle snapshot (surgical edits + Ratchet rollback)
     const preSnapshot = await snapshotWorkspace(repoRoot, experimentId);
     const existingFilesContext = formatWorkspaceContext(preSnapshot);
 
-    // 4d. Builder
-    const builder = isDryRun
-      ? runMockBuilder(state, strategist, cycleNumber)
-      : await callLLMJson({
-          ...buildBuilderPrompt(state, strategist, cycleNumber, survivalBrief, existingFilesContext),
-          env,
-        });
+    // 5e. SELF-HEALING BUILDER LOOP (Write -> Validate -> JS Sandbox Check -> Auto-Heal up to 2x!)
+    const maxSelfHeal = isDryRun ? 0 : 2;
+    let builder = null;
+    let validation = { passed: false, checks: [] };
+    let sandboxCheck = { passed: false, results: [] };
+    let writtenFiles = [];
+    let writtenRelPaths = [];
+    let contentByRel = new Map();
+    let selfHealAttempts = 0;
+    let healErrors = null;
 
-    const files = Array.isArray(builder.files) ? builder.files : [];
-    const validation = validateArtifacts(files);
+    for (let attempt = 0; attempt <= maxSelfHeal; attempt += 1) {
+      builder = isDryRun
+        ? runMockBuilder(state, strategist, cycleNumber)
+        : await callLLMJson({
+            ...buildBuilderPrompt(
+              { ...state, ledger: nextLedger },
+              strategist,
+              cycleNumber,
+              survivalBrief,
+              existingFilesContext,
+              toolEvidence,
+              healErrors
+            ),
+            env,
+          });
 
-    // Persist validated files inside jailed workspaces/<experimentId>/
-    const writtenFiles = [];
-    const writtenRelPaths = [];
-    const contentByRel = new Map();
+      const files = Array.isArray(builder.files) ? builder.files : [];
+      validation = validateArtifacts(files);
 
-    for (const file of files) {
-      const normalizedRelPath = String(file.path ?? '')
-        .replace(/\\/g, '/')
-        .replace(/^\.\//, '')
-        .replace(new RegExp(`^workspaces/${experimentId}/`), '');
-      const targetPath = resolveSafeWorkspacePath(repoRoot, experimentId, normalizedRelPath);
-      const textContent = String(file.content ?? '');
-      const secretCheck = scanForSecrets(textContent);
-      if (!secretCheck.clean) {
-        console.warn(`[guardrails] Blocked writing ${normalizedRelPath} due to detected secret: ${secretCheck.findings.join(', ')}`);
-        continue;
+      // Restore clean pre-snapshot before writing retry attempt
+      if (attempt > 0 && preSnapshot.size > 0) {
+        await restoreWorkspaceSnapshot(repoRoot, experimentId, preSnapshot, writtenRelPaths);
       }
-      await fs.mkdir(path.dirname(targetPath), { recursive: true });
-      await fs.writeFile(targetPath, textContent, 'utf8');
-      writtenRelPaths.push(normalizedRelPath);
-      contentByRel.set(normalizedRelPath, textContent);
-      writtenFiles.push({
-        path: `workspaces/${experimentId}/${normalizedRelPath}`,
-        summary: file.summary || '',
-        size_bytes: Buffer.byteLength(textContent, 'utf8'),
-      });
-    }
 
-    // 4e. Real sandbox JS syntax verification
-    const sandboxCheck = await verifyWrittenCodeSandbox(repoRoot, experimentId, writtenRelPaths);
+      writtenFiles = [];
+      writtenRelPaths = [];
+      contentByRel = new Map();
+
+      for (const file of files) {
+        const normalizedRelPath = String(file.path ?? '')
+          .replace(/\\/g, '/')
+          .replace(/^\.\//, '')
+          .replace(new RegExp(`^workspaces/${experimentId}/`), '');
+        const targetPath = resolveSafeWorkspacePath(repoRoot, experimentId, normalizedRelPath);
+        const textContent = String(file.content ?? '');
+        const secretCheck = scanForSecrets(textContent);
+        if (!secretCheck.clean) {
+          console.warn(`[guardrails] Blocked writing ${normalizedRelPath} due to detected secret: ${secretCheck.findings.join(', ')}`);
+          continue;
+        }
+        await fs.mkdir(path.dirname(targetPath), { recursive: true });
+        await fs.writeFile(targetPath, textContent, 'utf8');
+        writtenRelPaths.push(normalizedRelPath);
+        contentByRel.set(normalizedRelPath, textContent);
+        writtenFiles.push({
+          path: `workspaces/${experimentId}/${normalizedRelPath}`,
+          summary: file.summary || '',
+          size_bytes: Buffer.byteLength(textContent, 'utf8'),
+        });
+      }
+
+      sandboxCheck = await verifyWrittenCodeSandbox(repoRoot, experimentId, writtenRelPaths);
+      if (validation.passed && sandboxCheck.passed) {
+        if (attempt > 0) console.log(`[self-heal] Builder repaired its own code on retry #${attempt}!`);
+        break;
+      }
+
+      healErrors = formatVerificationErrors(validation, sandboxCheck);
+      if (attempt < maxSelfHeal) {
+        selfHealAttempts += 1;
+        console.warn(`[self-heal] Verification failed on attempt ${attempt + 1}; feeding errors back to Builder:\n${healErrors}`);
+      }
+    }
 
     // Prepare experiment record
     let nextExperiments = structuredClone(state.experiments);
@@ -377,11 +492,7 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
         created_at: startedAt,
         updated_at: startedAt,
         pivot_reason: null,
-        metrics: {
-          clicks: 0,
-          signups: 0,
-          revenue_usd: 0,
-        },
+        metrics: { clicks: 0, signups: 0, revenue_usd: 0 },
       };
       nextExperiments.experiments.push(exp);
     }
@@ -399,7 +510,6 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
         console.warn(`[guardrails] Rejected forbidden approval proposal "${rawItem.title}": ${check.reason}`);
         continue;
       }
-
       const duplicate = nextQueue.items.some(
         (existing) =>
           existing.experiment_id === experimentId &&
@@ -450,26 +560,27 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
     }
     nextQueue.updated_at = startedAt;
 
-    // 4f. Critic / Auditor
+    // 5f. Critic / Auditor
     const critic = isDryRun
       ? runMockCritic({ strategist, builder, validation, cycleNumber, experiment: exp })
       : await callLLMJson({
           ...buildCriticPrompt(
-            state,
+            { ...state, ledger: nextLedger },
             strategist,
             builder,
             validation,
             sandboxCheck,
             exp,
             cycleNumber,
-            survivalBrief
+            survivalBrief,
+            selfHealAttempts
           ),
           env,
         });
 
     const score = Number(critic.score ?? 0);
 
-    // 5. Karpathy Ratchet Gate — revert broken or sharply regressed edits
+    // 6. Karpathy Ratchet Gate — revert broken or sharply regressed edits
     const ratchet = evaluateRatchet({
       hadPreviousFiles: preSnapshot.size > 0,
       previousBestScore: priorBestScore,
@@ -495,11 +606,11 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
         reason: critic.plugin_request.reason,
         category: critic.plugin_request.category || 'Integration',
         requestedBy: 'Auditor',
-        senderColor: '#C8A24A',
+        senderColor: '#C8A04A',
       });
     }
 
-    // 6. Voyager Skill Library — archive reusable asset when score >= 80 and ratchet kept
+    // 7. Voyager Skill Library — archive reusable asset when score >= 80 and ratchet kept
     let archivedSkill = null;
     if (ratchet.keep && score >= 80 && builder.reusable_skill?.name && builder.reusable_skill?.source_path) {
       const cleanSrc = String(builder.reusable_skill.source_path)
@@ -522,7 +633,7 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
       }
     }
 
-    // 7. Deterministic Pivot Evaluation
+    // 8. Deterministic Pivot Evaluation + HypoEvolve Arena Update
     const pivotDecision = evaluatePivotDecision({
       experiment: exp,
       critic,
@@ -536,7 +647,24 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
       pivotInfo = { id: experimentId, niche: exp.niche, reason: pivotDecision.reason };
     }
 
-    // 8. Digital Metabolism (Survival burn / revenue nourishment / extinction & rebirth!)
+    const nextHypotheses = evolveHypotheses(state.hypotheses, {
+      newCandidate: strategist.new_hypothesis_candidate || null,
+      activeExperimentId: experimentId,
+      activeScore: score,
+      verdict: pivotDecision.verdict,
+      timestamp: startedAt,
+    });
+
+    // 9. Individual Bot Darwinian Fitness & Mutation
+    const recentChat = await loadChatMessages(repoRoot);
+    const botFitness = updateBotFitness(state.bots, {
+      transcript: recentChat.slice(-6),
+      cycleScore: score,
+      ratchetKept: ratchet.keep,
+      timestamp: startedAt,
+    });
+
+    // 10. Digital Metabolism (Team survival burn / revenue nourishment / extinction & rebirth!)
     const metabolism = applyCycleMetabolism({
       vitality: state.vitality,
       graveyard: state.graveyard,
@@ -552,7 +680,7 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
 
     const postVitalityBrief = buildSurvivalBriefing(metabolism.vitality);
 
-    // 9. Meta-Evolver (self-rewrites playbooks.json & SOUL.md)
+    // 11. Meta-Evolver (self-rewrites playbooks.json & SOUL.md)
     const evolution = await runMetaEvolution({
       repoRoot,
       state,
@@ -562,6 +690,7 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
         score,
         verdict: pivotDecision.verdict,
         ratchet,
+        self_heal_attempts: selfHealAttempts,
         sandbox_passed: sandboxCheck.passed,
         summary: builder.summary,
         critiques: critic.critiques || [],
@@ -573,7 +702,7 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
       dryRun: isDryRun,
     });
 
-    // 10. Update metrics, memory, next_instruction, dialogue log & chat status
+    // 12. Update metrics, memory, next_instruction, dialogue log & chat status
     const nextMetrics = structuredClone(state.metrics);
     nextMetrics.total_cycles = cycleNumber;
     nextMetrics.last_cycle_date = today;
@@ -610,9 +739,12 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
       generation: postVitalityBrief.generation,
       brain_version: evolution.brain_version,
       vitality_snapshot: postVitalityBrief,
+      self_heal_attempts: selfHealAttempts,
+      tools_used: toolEvidence.map((t) => t.tool),
       ratchet,
       sandbox_check: sandboxCheck,
       archived_skill: archivedSkill?.id || null,
+      bot_mutations: botFitness.mutations,
       ledger_snapshot: {
         verified_revenue_usd: nextLedger.verified_revenue_usd,
         spent_usd: nextLedger.spent_usd,
@@ -652,6 +784,7 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
       `Brain v${evolution.brain_version}`,
       `${pivotDecision.verdict} ${score}/100`,
     ];
+    if (selfHealAttempts > 0 && ratchet.keep) statusPieces.push(`Self-Healed ×${selfHealAttempts}`);
     if (!ratchet.keep) statusPieces.push('Ratchet Reverted');
     if (archivedSkill) statusPieces.push(`+Skill: ${archivedSkill.name}`);
 
@@ -675,18 +808,31 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
       writeJsonAtomic(path.join(stateDir, STATE_FILES.approvalQueue), nextQueue),
       writeJsonAtomic(path.join(stateDir, STATE_FILES.vitality), metabolism.vitality),
       writeJsonAtomic(path.join(stateDir, STATE_FILES.graveyard), metabolism.graveyard),
+      writeJsonAtomic(path.join(stateDir, STATE_FILES.hypotheses), nextHypotheses),
+      writeJsonAtomic(path.join(stateDir, STATE_FILES.bots), botFitness.botsState),
       writeTextAtomic(path.join(stateDir, STATE_FILES.memory), nextMemoryText),
       writeTextAtomic(path.join(stateDir, STATE_FILES.nextInstruction), nextInstructionText),
       appendDialogueEntry(repoRoot, dialogueEntry),
       appendChatMessage(repoRoot, chatStatus),
     ];
 
-    // Clear one-shot manual directive once executed so team never gets stuck on old orders
     if (state.config.manual_directive && String(state.config.manual_directive).trim()) {
       const nextConfig = structuredClone(state.config);
       nextConfig.manual_directive = '';
       nextConfig.updated_at = startedAt;
       writes.push(writeJsonAtomic(path.join(stateDir, STATE_FILES.config), nextConfig));
+    }
+
+    for (const mut of botFitness.mutations) {
+      writes.push(
+        appendChatMessage(repoRoot, {
+          id: `msg-mut-${Date.now()}-${mut.bot_id}`,
+          timestamp: startedAt,
+          role: 'assistant',
+          mode: 'status',
+          text: `BOT EVOLUTION: ${mut.bot_name} hit 0 HP and mutated (${mut.old_role} → ${mut.new_role}, Mutation #${mut.mutation_count}).`,
+        })
+      );
     }
 
     if (metabolism.died && metabolism.autopsy) {
@@ -698,6 +844,20 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
           mode: 'status',
           text: `EXTINCTION & REBIRTH: Generation ${metabolism.autopsy.generation} starved at 0 HP (${metabolism.autopsy.cause_of_death}). Generation ${metabolism.vitality.generation} has spawned with mutated Brain v${evolution.brain_version} and full graveyard memory.`,
         })
+      );
+      if (!isDryRun) {
+        await broadcastOwnerAlert(
+          `💀 EXTINCTION: ZeroLoop Gen ${metabolism.autopsy.generation} died at 0 HP. Gen ${metabolism.vitality.generation} born (Brain v${evolution.brain_version}).`,
+          env
+        );
+      }
+    } else if (
+      !isDryRun &&
+      (postVitalityBrief.tier === SURVIVAL_TIERS.CRITICAL || postVitalityBrief.tier === SURVIVAL_TIERS.FLATLINING)
+    ) {
+      await broadcastOwnerAlert(
+        `⚠️ SURVIVAL ALERT: ZeroLoop Gen ${postVitalityBrief.generation} dropped to ${postVitalityBrief.vitality_hp} HP (${postVitalityBrief.tier})!`,
+        env
       );
     }
 
@@ -714,6 +874,7 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
       experiment_id: experimentId,
       verdict: pivotDecision.verdict,
       score,
+      self_heal_attempts: selfHealAttempts,
       ratchet_kept: ratchet.keep,
       files_written: writtenFiles.length,
       approvals_queued: addedApprovals.length,

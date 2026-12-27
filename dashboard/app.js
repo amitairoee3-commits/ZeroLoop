@@ -1,10 +1,13 @@
 /**
- * ZeroLoop — Luxury Liquid-Glass Dynamic Island & 2-Mode Multi-Bot Chat
+ * ZeroLoop v3 — Optical Liquid Glass Dynamic Island & 2-Mode Autonomous Team Chat
  *
- * - Floating Dynamic Island morphs open with spring physics into 4 clean panels:
- *   Pulse (Survival Vitality + Log Real Revenue + Pause), Team, Plugins, Vault.
- * - Main screen stays an ultra-clean 2-mode mobile chat ("Ask" / "Order · Idea").
- * - Zero hardcoded secrets: GitHub PAT is stored strictly on-device in localStorage.
+ * Features:
+ * - Gyroscope-tilt & pointer-reactive specular light glint across glass surfaces
+ * - 1-tap ⚡ Wake Team Now button (commits state/wake.json via existing Contents PAT)
+ * - Live Golden Heartbeat EKG waveform reflecting real survival tier
+ * - Individual bot survival HP bars & Darwinian mutation counters
+ * - HypoEvolve competing idea arena + in-app sandboxed Live App Preview modal
+ * - Zero hardcoded secrets: GitHub PAT stored strictly on-device in localStorage.
  */
 
 const REPO = 'amitairoee3-commits/ZeroLoop';
@@ -12,7 +15,7 @@ const BRANCH = 'main';
 const TOKEN_KEY = 'zeroloop_gh_token_v1';
 const SECRETS_URL = `https://github.com/${REPO}/settings/secrets/actions/new`;
 const BOT_COLORS = ['#C8A04A', '#3B82B6', '#2A8C64', '#B5637A', '#7C6FB0', '#C47B17'];
-const RING_CIRCUMFERENCE = 2 * Math.PI * 14.5; // ~91.1
+const RING_CIRCUMFERENCE = 2 * Math.PI * 14.5;
 
 const MODE_COPY = {
   ask: {
@@ -33,14 +36,16 @@ const state = {
   config: { paused: false },
   ledger: { starting_capital_usd: 0, verified_revenue_usd: 0, spent_usd: 0, pending_spend_usd: 0, unlocked_budget_usd: 0, transactions: [] },
   metrics: { total_cycles: 0 },
-  vitality: { generation: 1, vitality_hp: 84, tier: 'THRIVING', total_deaths: 0, cycles_without_revenue: 0 },
-  playbooks: { brain_version: 1 },
+  vitality: { generation: 1, vitality_hp: 73, tier: 'THRIVING', total_deaths: 0, cycles_without_revenue: 0 },
+  playbooks: { brain_version: 2 },
   botsState: { schema_version: 1, team_huddle_turns: 3, bots: [] },
   pluginsState: { schema_version: 1, plugins: [] },
+  hypotheses: { population: [], culled: [] },
   artifactsIndex: { workspaces: [] },
   soulText: '',
   knowledgeText: '',
   waitingForReplyId: null,
+  wakingUntilCycle: null,
   pollTimer: null,
   basePrefix: '.',
 };
@@ -119,6 +124,39 @@ function computeUnlocked(ledger) {
   const s = Math.round(Number(ledger?.spent_usd ?? 0) * 100);
   const p = Math.round(Number(ledger?.pending_spend_usd ?? 0) * 100);
   return Math.max(0, v - s - p) / 100;
+}
+
+/**
+ * Optical Light Physics: subtly glide specular gold sheen via mouse/pointer or mobile gyroscope tilt.
+ */
+function initOpticalLightPhysics() {
+  const root = document.documentElement;
+  const setLight = (xPct, yPct) => {
+    root.style.setProperty('--light-x', `${Math.max(8, Math.min(92, xPct)).toFixed(1)}%`);
+    root.style.setProperty('--light-y', `${Math.max(4, Math.min(80, yPct)).toFixed(1)}%`);
+  };
+
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (window.innerWidth <= 0 || window.innerHeight <= 0) return;
+      setLight((e.clientX / window.innerWidth) * 100, (e.clientY / window.innerHeight) * 55);
+    },
+    { passive: true }
+  );
+
+  if (typeof window.DeviceOrientationEvent !== 'undefined') {
+    window.addEventListener(
+      'deviceorientation',
+      (ev) => {
+        if (typeof ev.gamma !== 'number' || typeof ev.beta !== 'number') return;
+        const x = 50 + Math.max(-35, Math.min(35, ev.gamma)) * 1.1;
+        const y = 24 + Math.max(-25, Math.min(35, ev.beta - 40)) * 0.7;
+        setLight(x, y);
+      },
+      { passive: true }
+    );
+  }
 }
 
 async function fetchStatic(relPath, asText = false) {
@@ -203,6 +241,7 @@ async function refreshState() {
       playbooks,
       botsState,
       pluginsState,
+      hypotheses,
       artifactsIndex,
       soulText,
       knowledgeText,
@@ -215,6 +254,7 @@ async function refreshState() {
       loadJson('state/playbooks.json'),
       loadJson('state/bots.json'),
       loadJson('state/plugins.json'),
+      loadJson('state/hypotheses.json'),
       loadJson('state/artifacts_index.json'),
       loadText('state/SOUL.md'),
       loadText('state/knowledge.md'),
@@ -228,6 +268,7 @@ async function refreshState() {
     if (playbooks) state.playbooks = playbooks;
     if (botsState) state.botsState = botsState;
     if (pluginsState) state.pluginsState = pluginsState;
+    if (hypotheses) state.hypotheses = hypotheses;
     if (artifactsIndex) state.artifactsIndex = artifactsIndex;
     if (soulText) state.soulText = soulText;
     if (knowledgeText) state.knowledgeText = knowledgeText;
@@ -240,6 +281,12 @@ async function refreshState() {
         state.waitingForReplyId = null;
         stopPolling();
       }
+    }
+
+    if (state.wakingUntilCycle !== null && Number(state.metrics?.total_cycles || 0) > state.wakingUntilCycle) {
+      state.wakingUntilCycle = null;
+      stopPolling();
+      showToast(`Sprint Cycle #${state.metrics.total_cycles} finished!`);
     }
 
     renderAll();
@@ -257,16 +304,16 @@ function tierToneClass(tier) {
 
 function renderIsland() {
   const paused = state.config?.paused === true;
-  const hp = Math.max(0, Math.min(100, Math.round(Number(state.vitality?.vitality_hp ?? 84))));
+  const hp = Math.max(0, Math.min(100, Math.round(Number(state.vitality?.vitality_hp ?? 73))));
   const tier = String(state.vitality?.tier || 'THRIVING').toUpperCase();
   const tone = tierToneClass(tier);
   const gen = Number(state.vitality?.generation ?? 1);
-  const brainV = Number(state.playbooks?.brain_version ?? 1);
+  const brainV = Number(state.playbooks?.brain_version ?? 2);
   const activeBots = (state.botsState?.bots || []).filter((b) => b.enabled !== false).length || 1;
   const requestedPlugins = (state.pluginsState?.plugins || []).filter((p) => p.status === 'requested').length;
   const unlocked = computeUnlocked(state.ledger);
+  const busy = Boolean(state.waitingForReplyId) || state.wakingUntilCycle !== null;
 
-  // Compact Pill Ring + Text
   const offset = RING_CIRCUMFERENCE * (1 - hp / 100);
   $('vital-arc').style.strokeDasharray = `${RING_CIRCUMFERENCE.toFixed(1)}`;
   $('vital-arc').style.strokeDashoffset = `${offset.toFixed(1)}`;
@@ -278,11 +325,13 @@ function renderIsland() {
 
   const dot = $('island-tier-dot');
   dot.className = 'island-tier-dot';
-  if (state.waitingForReplyId) dot.classList.add('working');
+  if (busy) dot.classList.add('working');
   else if (paused) dot.classList.add('paused');
   else if (tone !== 'thriving') dot.classList.add(tone);
 
-  if (state.waitingForReplyId) {
+  if (state.wakingUntilCycle !== null) {
+    $('island-sub').textContent = 'Running live sprint & evolution…';
+  } else if (state.waitingForReplyId) {
     $('island-sub').textContent = 'Team thinking & researching…';
   } else if (paused) {
     $('island-sub').textContent = 'Paused · tap to resume';
@@ -293,12 +342,13 @@ function renderIsland() {
   $('island-alert-jewel').hidden = Boolean(getToken()) && requestedPlugins === 0;
   $('plugins-tab-dot').hidden = requestedPlugins === 0;
 
-  // Pulse Panel
+  // Pulse Panel + Live EKG
   $('pulse-hp').textContent = `${hp}%`;
   $('pulse-tier').textContent = paused ? 'PAUSED' : tier;
   $('pulse-tier').className = `tier-pill ${tone}`;
   $('pulse-bar').style.width = `${hp}%`;
   $('pulse-bar').className = `survival-bar-fill ${tone}`;
+  $('ekg-strip').className = `ekg-strip ${paused ? 'paused' : tone}`;
   $('pulse-gen').textContent = `Gen ${gen}`;
   $('pulse-brain').textContent = `v${brainV}`;
   $('pulse-cycles').textContent = String(state.metrics?.total_cycles ?? 0);
@@ -311,7 +361,7 @@ function renderIsland() {
   const dryCycles = Number(state.vitality?.cycles_without_revenue ?? 0);
   $('pulse-note').textContent =
     dryCycles > 0
-      ? `${dryCycles} consecutive cycle${dryCycles === 1 ? '' : 's'} at $0 revenue. Real sales restore HP & unlock budget — hitting 0% triggers extinction & Gen ${gen + 1} rebirth.`
+      ? `${dryCycles} consecutive cycle${dryCycles === 1 ? '' : 's'} at $0 revenue. Real sales restore HP & unlock budget — 0% triggers extinction & Gen ${gen + 1} rebirth.`
       : 'Every cycle burns vitality. Real verified sales restore HP and unlock budget.';
 
   $('token-status').textContent = getToken() ? 'Connected on phone ✓' : 'Not connected';
@@ -359,12 +409,8 @@ function renderMessages() {
   const html = state.messages
     .map((m) => {
       if (m.mode === 'plugin_request') return renderPluginCard(m);
-
       if (m.mode === 'status') {
-        return `
-          <div class="msg status">
-            <div class="bubble" dir="auto">${escapeHtml(m.text)}</div>
-          </div>`;
+        return `<div class="msg status"><div class="bubble" dir="auto">${escapeHtml(m.text)}</div></div>`;
       }
 
       const isUser = m.role === 'user';
@@ -386,12 +432,10 @@ function renderMessages() {
     })
     .join('');
 
-  const waitingHtml = state.waitingForReplyId
-    ? `
-      <div class="msg assistant">
-        <div class="bubble"><div class="typing" aria-label="Team is replying"><span></span><span></span><span></span></div></div>
-      </div>`
-    : '';
+  const waitingHtml =
+    state.waitingForReplyId || state.wakingUntilCycle !== null
+      ? `<div class="msg assistant"><div class="bubble"><div class="typing" aria-label="Team is working"><span></span><span></span><span></span></div></div></div>`
+      : '';
 
   el.innerHTML = html + waitingHtml;
 
@@ -420,22 +464,25 @@ function renderTeam() {
 
   const list = $('team-list');
   list.innerHTML = bots
-    .map(
-      (b) => `
+    .map((b) => {
+      const hp = typeof b.hp === 'number' ? b.hp : 100;
+      const mutLabel = b.mutations > 0 ? ` · M${b.mutations}` : '';
+      return `
       <div class="item-row">
         <div class="item-left">
           <span class="bot-jewel" style="background:${escapeHtml(b.color || '#C8A04A')}"></span>
           <div class="item-text">
-            <strong>${escapeHtml(b.name)}${b.is_lead ? ' · Lead' : ''}</strong>
-            <span>${escapeHtml(b.role)} · ${escapeHtml((b.api_key_env || 'LLM_API_KEY').replace('LLM_API_', ''))}</span>
+            <strong>${escapeHtml(b.name)}${b.is_lead ? ' · Lead' : ''}${mutLabel}</strong>
+            <span>${escapeHtml(b.role)} · ${hp} HP</span>
+            <div class="bot-hp-bar"><div class="bot-hp-fill" style="width:${hp}%"></div></div>
           </div>
         </div>
         <div class="item-actions">
           <button type="button" class="mini-pill ${b.enabled === false ? 'off' : 'on'}" data-toggle-bot="${escapeHtml(b.id)}">${b.enabled === false ? 'Off' : 'On'}</button>
           ${!b.is_lead ? `<button type="button" class="mini-pill danger" data-remove-bot="${escapeHtml(b.id)}">×</button>` : ''}
         </div>
-      </div>`
-    )
+      </div>`;
+    })
     .join('');
 
   list.querySelectorAll('[data-toggle-bot]').forEach((btn) => {
@@ -508,30 +555,60 @@ function renderVault() {
 
   const list = $('vault-apps-list');
   if (!workspaces.length) {
-    list.innerHTML = `<div class="muted" style="text-align:center;padding:12px;">No projects built yet.</div>`;
-    return;
+    list.innerHTML = `<div class="muted" style="text-align:center;padding:10px;">No projects built yet.</div>`;
+  } else {
+    list.innerHTML = [...workspaces]
+      .reverse()
+      .map((w) => {
+        const htmlFile = w.entry_url || (w.files || []).find((f) => f.previewable)?.path || null;
+        const liveUrl = htmlFile ? `${state.basePrefix}/${htmlFile.replace(/^workspaces\//, 'apps/')}` : null;
+        const ghUrl = `https://github.com/${REPO}/tree/${BRANCH}/workspaces/${w.experiment_id}`;
+        return `
+        <div class="item-row">
+          <div class="item-left">
+            <div class="item-text">
+              <strong>${escapeHtml(w.title || w.experiment_id)}</strong>
+              <span>${escapeHtml(w.experiment_id)} · ${w.file_count} files</span>
+            </div>
+          </div>
+          <div class="item-actions">
+            ${liveUrl ? `<button type="button" class="mini-pill on" data-preview-app="${escapeHtml(liveUrl)}" data-preview-title="${escapeHtml(w.title || w.experiment_id)}">Preview</button>` : ''}
+            <a class="mini-pill" href="${escapeHtml(ghUrl)}" target="_blank" rel="noopener">Code</a>
+          </div>
+        </div>`;
+      })
+      .join('');
+
+    list.querySelectorAll('[data-preview-app]').forEach((btn) => {
+      btn.addEventListener('click', () => openAppPreviewModal(btn.dataset.previewTitle, btn.dataset.previewApp));
+    });
   }
 
-  list.innerHTML = [...workspaces]
-    .reverse()
-    .map((w) => {
-      const liveEntry = w.entry_url
-        ? `${state.basePrefix}/${w.entry_url.replace(/^workspaces\//, 'apps/')}`
-        : `https://github.com/${REPO}/tree/${BRANCH}/workspaces/${w.experiment_id}`;
-      return `
+  // HypoEvolve Competing Ideas
+  const pop = state.hypotheses?.population || [];
+  $('hypo-count').textContent = `${pop.length} competing`;
+  const hypoList = $('hypo-list');
+  if (!pop.length) {
+    hypoList.innerHTML = `<div class="muted" style="text-align:center;padding:8px;">Arena populating next sprint…</div>`;
+  } else {
+    hypoList.innerHTML = pop
+      .slice(0, 4)
+      .map(
+        (h) => `
       <div class="item-row">
         <div class="item-left">
           <div class="item-text">
-            <strong>${escapeHtml(w.title || w.experiment_id)}</strong>
-            <span>${escapeHtml(w.experiment_id)} · ${w.file_count} files</span>
+            <strong>${escapeHtml(h.title)}</strong>
+            <span>${escapeHtml(h.niche || '')} · ${escapeHtml(h.status)}</span>
           </div>
         </div>
         <div class="item-actions">
-          <a class="mini-pill on" href="${escapeHtml(liveEntry)}" target="_blank" rel="noopener">Open</a>
+          <span class="mini-pill ${h.status === 'testing' ? 'on' : 'req'}">${escapeHtml(h.evidence_score ?? 70)}</span>
         </div>
-      </div>`;
-    })
-    .join('');
+      </div>`
+      )
+      .join('');
+  }
 }
 
 function renderAll() {
@@ -581,9 +658,10 @@ function startPolling() {
   state.pollTimer = setInterval(async () => {
     ticks += 1;
     await refreshState();
-    if (!state.waitingForReplyId || ticks >= 35) {
-      if (ticks >= 35) {
+    if ((!state.waitingForReplyId && state.wakingUntilCycle === null) || ticks >= 45) {
+      if (ticks >= 45) {
         state.waitingForReplyId = null;
+        state.wakingUntilCycle = null;
         renderIsland();
         renderMessages();
       }
@@ -596,6 +674,41 @@ function stopPolling() {
   if (state.pollTimer) {
     clearInterval(state.pollTimer);
     state.pollTimer = null;
+  }
+}
+
+async function handleWakeNow() {
+  if (!getToken()) {
+    setIslandPanel('vault');
+    showToast('Save your GitHub token first in Vault to wake the team.');
+    return;
+  }
+  try {
+    let sha;
+    try {
+      const existing = await ghGetFile('state/wake.json');
+      sha = existing.sha;
+    } catch {
+      sha = undefined;
+    }
+    const payload = {
+      requested_at: new Date().toISOString(),
+      reason: 'Manual ⚡ Wake sprint triggered from Dynamic Island',
+    };
+    await ghPutFile(
+      'state/wake.json',
+      `${JSON.stringify(payload, null, 2)}\n`,
+      sha,
+      'chore(zeroloop): wake team sprint from phone'
+    );
+    state.wakingUntilCycle = Number(state.metrics?.total_cycles || 0);
+    setIslandExpanded(false);
+    renderIsland();
+    renderMessages();
+    startPolling();
+    showToast('⚡ Waking team for a full live sprint (~45s)…');
+  } catch (err) {
+    showToast(err.message);
   }
 }
 
@@ -781,12 +894,27 @@ async function updateBotList(mutator, toastOk) {
 
 function openDocModal(title, content) {
   $('doc-modal-title').textContent = title;
+  $('doc-modal-iframe').hidden = true;
+  $('doc-modal-iframe').src = 'about:blank';
+  $('doc-open-ext').hidden = true;
+  $('doc-modal-body').hidden = false;
   $('doc-modal-body').textContent = content || 'No content yet.';
+  $('doc-modal').hidden = false;
+}
+
+function openAppPreviewModal(title, url) {
+  $('doc-modal-title').textContent = title;
+  $('doc-modal-body').hidden = true;
+  $('doc-modal-iframe').hidden = false;
+  $('doc-modal-iframe').src = url;
+  $('doc-open-ext').href = url;
+  $('doc-open-ext').hidden = false;
   $('doc-modal').hidden = false;
 }
 
 function closeDocModal() {
   $('doc-modal').hidden = true;
+  $('doc-modal-iframe').src = 'about:blank';
 }
 
 function bindEvents() {
@@ -814,6 +942,7 @@ function bindEvents() {
     }
   });
 
+  $('btn-wake-now').addEventListener('click', handleWakeNow);
   $('btn-toggle-pause').addEventListener('click', handleTogglePause);
   $('revenue-form').addEventListener('submit', handleRevenueSubmit);
 
@@ -835,6 +964,9 @@ function bindEvents() {
         personality: `Sharp survival-driven teammate specializing in ${role}. Researches deeply before building and refuses generic filler.`,
         color,
         api_key_env: apiKeyEnv,
+        hp: 100,
+        fitness: 78,
+        mutations: 0,
         is_lead: false,
         enabled: true,
       });
@@ -875,10 +1007,13 @@ function bindEvents() {
   });
 
   setInterval(() => {
-    if (!document.hidden && !state.waitingForReplyId) refreshState();
+    if (!document.hidden && !state.waitingForReplyId && state.wakingUntilCycle === null) {
+      refreshState();
+    }
   }, 25000);
 }
 
+initOpticalLightPhysics();
 bindEvents();
 setMode('ask');
 refreshState();
