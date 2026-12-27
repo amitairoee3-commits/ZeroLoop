@@ -35,6 +35,9 @@
 
 - Exp-003 expanded with a CLI validation script and targeted outreach playbooks; next critical step is active real-world distribution execution to generate traffic and conversion data. | Ratchet KEPT iteration (score 76 vs prior best 58). | Vitality 40 HP (HUNGRY).
 
+- Passive YouTube trend kits fail without automated publishing and real checkout links; pivoting to high-intent developer tooling with active outreach. | Ratchet KEPT new experiment build (45/100). | Vitality 30 HP (CRITICAL).
+
 ## Killed / Pivoted Niches
 - **exp-001-freelance-rate-calc** (Micro Web Utilities (Freelance & Indie Ops)): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).
 - **exp-002-n8n-lead-triage-pack** (n8n & Make Workflow Automation Blueprints): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).
+- **exp-004-seahawks-playoff-shorts** (NFL Playoff & Sports Analytics Viral Shorts / Video Kit): Failed to establish a verified live payment endpoint and lacks active outbound distribution, risking total starvation before generating revenue.

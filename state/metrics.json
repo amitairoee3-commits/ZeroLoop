@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "total_cycles": 12,
-  "cycles_today": 6,
+  "total_cycles": 13,
+  "cycles_today": 7,
   "last_cycle_date": "2026-12-27",
-  "total_pivots": 2,
+  "total_pivots": 3,
   "verified_clicks": 0,
   "verified_signups": 0,
   "verified_revenue_usd": 0,
   "note": "Real verified metrics only. ZeroLoop never fabricates clicks, signups, or revenue.",
-  "updated_at": "2026-12-27T01:35:41.757Z",
+  "updated_at": "2026-12-27T06:48:51.109Z",
   "by_experiment": {
     "exp-001-freelance-rate-calc": {
       "cycle_count": 5,
@@ -32,6 +32,15 @@
       "last_score": 76,
       "best_score": 76,
       "last_verdict": "OPTIMIZE",
+      "clicks": 0,
+      "signups": 0,
+      "revenue_usd": 0
+    },
+    "exp-004-seahawks-playoff-shorts": {
+      "cycle_count": 1,
+      "last_score": 45,
+      "best_score": 45,
+      "last_verdict": "KILL_AND_PIVOT",
       "clicks": 0,
       "signups": 0,
       "revenue_usd": 0

@@ -3,16 +3,16 @@
   "generation": 1,
   "lineage_id": "gen-1-genesis",
   "born_at": "2026-12-27T00:00:25.448Z",
-  "vitality_hp": 40,
+  "vitality_hp": 30,
   "max_hp": 100,
-  "tier": "HUNGRY",
-  "cycles_alive": 6,
-  "cycles_without_revenue": 6,
+  "tier": "CRITICAL",
+  "cycles_alive": 7,
+  "cycles_without_revenue": 7,
   "total_deaths": 0,
-  "last_burn_hp": 6.5,
+  "last_burn_hp": 10,
   "last_gain_hp": 0,
   "last_verified_revenue_usd": 0,
-  "updated_at": "2026-12-27T01:35:41.757Z",
+  "updated_at": "2026-12-27T06:48:51.109Z",
   "history": [
     {
       "timestamp": "2026-12-27T00:06:40.575Z",
@@ -73,6 +73,16 @@
       "gain": 0,
       "tier": "HUNGRY",
       "note": "Solid iteration (76/100), still $0 revenue (-5.5 HP). Starvation acceleration (-1 HP)."
+    },
+    {
+      "timestamp": "2026-12-27T06:48:51.109Z",
+      "generation": 1,
+      "cycle_in_gen": 7,
+      "hp": 30,
+      "burn": 10,
+      "gain": 0,
+      "tier": "CRITICAL",
+      "note": "Dead-end niche killed (-9 HP). Starvation acceleration (-1 HP)."
     }
   ]
 }

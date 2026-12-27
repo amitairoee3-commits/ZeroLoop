@@ -1,8 +1,20 @@
 {
   "schema_version": 1,
   "generation": 1,
-  "updated_at": "2026-12-27T01:35:41.757Z",
+  "updated_at": "2026-12-27T06:48:51.109Z",
   "population": [
+    {
+      "id": "hyp-openai-claude-ai-agent-desktop-t",
+      "title": "OpenAI / Claude AI Agent Desktop Tooling Starter Pack",
+      "niche": "AI Agent Developer Tooling",
+      "buyer_pain": "Developers experimenting with new open-source agent tools (like freefall and rattle) struggle with setup boilerplate and security sandboxing.",
+      "revenue_wedge": "Free drop-in configuration template -> $29 AI Agent Secure Sandbox & Orchestration Kit via Gumroad.",
+      "evidence_score": 88,
+      "status": "candidate",
+      "generation": 1,
+      "mutations": 0,
+      "created_at": "2026-12-27T06:48:51.109Z"
+    },
     {
       "id": "hyp-sheet-to-validated-json",
       "title": "Zero-Dependency Messy CSV/Excel to Strict JSON Schema Validator",

@@ -1,1 +1,1 @@
-Execute the outbound distribution playbook: post the Show HN / Reddit announcements to drive initial traffic, embed the Gumroad payment link directly into the CLI tool output and web UI, and track real click/conversion metrics for the next cycle.
+Pivot to the developer AI agent tooling niche candidate (OpenAI / Claude AI Agent Desktop Tooling Starter Pack) which has higher concrete buyer intent among developers, set up a real Stripe/Gumroad payment link, and build a direct outbound distribution mechanism.

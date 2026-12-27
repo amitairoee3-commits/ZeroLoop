@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T01:35:41.757Z",
+  "updated_at": "2026-12-27T06:48:51.109Z",
   "items": [
     {
       "id": "apr-1-1",
@@ -116,6 +116,21 @@
       "title": "Publish CSV Schema Validator to GitHub Pages & Gumroad",
       "description": "Deploy the standalone index.html utility to GitHub Pages and list the $19 Pro Schema Preset Pack on Gumroad to begin capturing backend developer search traffic.",
       "payload_summary": "Deploy static HTML tool and link to $19 Gumroad product.",
+      "estimated_cost_usd": 0,
+      "risk_level": "low",
+      "status": "pending",
+      "approved_by": null,
+      "decided_at": null
+    },
+    {
+      "id": "apr-13-9",
+      "created_at": "2026-12-27T06:48:51.109Z",
+      "experiment_id": "exp-004-seahawks-playoff-shorts",
+      "action_type": "publish_youtube_video",
+      "autonomy_tier": "REQUIRES_APPROVAL",
+      "title": "Publish Seahawks No. 6 Seed Viral Short & Production Kit",
+      "description": "Deploy the viral 30-second shorts script, thumbnail preview, and SEO metadata targeting the 1,000+ Google searches for 'seahawks no 6 seed chances' with a direct link to the Gumroad monetization store.",
+      "payload_summary": "Publishing YouTube Short 'Seahawks No. 6 Seed Playoff Scenario Explained' with Gumroad CTA.",
       "estimated_cost_usd": 0,
       "risk_level": "low",
       "status": "pending",
