@@ -13,7 +13,6 @@
 import path from 'node:path';
 import { IMMUTABLE_CONSTITUTION } from './constitution.js';
 import { callLLM, parseJsonFromModel, QuotaExhaustedError } from './llm.js';
-import { pickNextVentureTrack, VENTURE_TRACKS } from './pivot.js';
 import { getActivePluginCapabilities, recordPluginRequest } from './plugins.js';
 import { conductResearch, saveLearning } from './research.js';
 import {
@@ -26,15 +25,6 @@ import {
 } from './state.js';
 import { runTrendRadar } from './trends.js';
 import { buildSurvivalBriefing } from './vitality.js';
-
-const DEFAULT_RESEARCH_TOPICS = [
-  'faceless YouTube Shorts high RPM viral niches 2026',
-  'small business B2B cold email audit offers that convert',
-  'trending digital products Gumroad templates selling fast',
-  'AI workflow kits non-technical creators pay for',
-  'viral micro-apps riding Google Trends and Reddit',
-  'YouTube automation retention hooks storytelling',
-];
 
 export function getEnabledBots(botsState) {
   const list = Array.isArray(botsState?.bots) ? botsState.bots : [];
@@ -60,7 +50,6 @@ function buildHuddleContext(state, transcript, research, pluginsCap, liveTrends,
     (e) => e.id === state.experiments.active_experiment_id
   );
   const survival = buildSurvivalBriefing(state.vitality);
-  const nextTrack = pickNextVentureTrack(state.experiments.experiments || []);
   return {
     survival,
     brain_version: state.playbooks?.brain_version || 1,
@@ -70,14 +59,13 @@ function buildHuddleContext(state, transcript, research, pluginsCap, liveTrends,
     verified_revenue_usd: state.ledger.verified_revenue_usd,
     total_cycles: state.metrics.total_cycles,
     manual_directive: state.config.manual_directive || null,
-    recommended_next_track: nextTrack,
-    available_tracks: VENTURE_TRACKS.map((t) => `${t.id}: ${t.name}`),
+    self_invented_tracks: (state.tracks?.tracks || []).slice(-10),
     live_trends: (liveTrends?.trends || []).slice(0, 10),
     active_experiment: active
       ? {
           id: active.id,
           title: active.title,
-          track: active.track || 'viral_micro_tool',
+          track: active.track || null,
           niche: active.niche,
           cycles: active.cycle_count,
           best_score: active.best_score || 0,
@@ -182,11 +170,17 @@ export async function runTeamHuddle({
     await writeJsonAtomic(path.join(repoRoot, 'state', STATE_FILES.trends), liveTrends);
   }
 
+  const evolvedTopics = Array.isArray(state.playbooks?.research_focus) ? state.playbooks.research_focus : [];
+  const randomTrend = liveTrends?.trends?.length
+    ? liveTrends.trends[Number(state.metrics.total_cycles || 0) % liveTrends.trends.length]?.topic
+    : null;
+
   const researchQuery =
     topic ||
     (state.config.manual_directive && state.config.manual_directive.slice(0, 80)) ||
-    (liveTrends?.trends?.[0]?.topic && liveTrends.trends[0].topic.slice(0, 70)) ||
-    DEFAULT_RESEARCH_TOPICS[Number(state.metrics.total_cycles || 0) % DEFAULT_RESEARCH_TOPICS.length];
+    (randomTrend && String(randomTrend).slice(0, 70)) ||
+    evolvedTopics[Number(state.metrics.total_cycles || 0) % Math.max(1, evolvedTopics.length)] ||
+    'emerging online demand people pay for right now';
 
   const research = await conductResearch(researchQuery, { env, dryRun: isDryRun });
   const pluginsCap = getActivePluginCapabilities(state.plugins, env);
@@ -220,15 +214,14 @@ You are ${bot.name} (${bot.role}). Personality: ${bot.personality}
 SURVIVAL CLOCK: Generation ${survival.generation} · ${survival.vitality_hp} HP (${survival.tier}) · ~${survival.estimated_cycles_until_death} cycles until extinction if revenue stays $0.
 ${survival.directive}
 
-You are in a real, urgent, autonomous team huddle with ${otherNames}.
+You are in a real, fully autonomous team huddle with ${otherNames}.
 RULES:
-- NEVER repeat anything from recent_huddles_do_not_repeat! BANNED stale clichés: "Notion webhook", "Zapier drops", "generic CSV validator", "static calculator".
-- NAME AT LEAST ONE SPECIFIC REAL TREND from live_trends (Google Trends, Reddit hot, YouTube, HN, GitHub) and debate how to monetize it RIGHT NOW!
-- We have 5 tracks: YouTube/Shorts Trend Channel, Value-First B2B Email Outreach (via Resend), Trending Gumroad Product (smartapplystudio.gumroad.com), Trend-Surfing Micro-App, and Social Funnel. If our current track got $0 after 2 cycles, PIVOT TRACKS immediately!
-- NEVER say you are waiting for owner instructions — act autonomously!
-- ONLY emit plugin_request if a specific available plugin (like gmail/Resend for real email sending or youtube for YouTube trends) genuinely unlocks our next concrete move.
-- Keep your chat message crisp, punchy, and real (2–3 sentences).
-${isFinalTurn ? '- Wrap up with ONE concrete pivot/build decision in agreed_next_step AND ONE verified trend takeaway in learning_note.' : '- Push back or sharpen the monetization angle (agreed_next_step: null).'}
+- THINK FOR YOURSELVES! You have NO fixed list of business models — invent as many original $0 legal revenue tracks as you want, kill dead ones fast, and pursue whatever YOU genuinely believe will generate real verified revenue!
+- NEVER repeat anything from recent_huddles_do_not_repeat!
+- Ground your argument in real live_trends, live_research, and what actually worked or failed in self_invented_tracks.
+- NEVER wait for owner instructions — act autonomously! Only emit plugin_request if YOU decide a specific external integration unlocks your own chosen strategy.
+- Keep your chat message crisp, original, and sharp (2–3 sentences).
+${isFinalTurn ? '- Wrap up with ONE concrete autonomous decision in agreed_next_step AND ONE verified takeaway in learning_note.' : '- Challenge your teammate or propose a sharper original revenue angle (agreed_next_step: null).'}
 Return ONLY valid JSON:
 {
   "text": "string",

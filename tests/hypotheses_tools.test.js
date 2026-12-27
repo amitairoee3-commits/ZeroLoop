@@ -7,24 +7,24 @@ import { executeAgentTool, executeToolBatch } from '../runner/tools.js';
 describe('HypoEvolve Arena & Individual Bot Darwinian Fitness', () => {
   it('scores, adds, mutates, and culls weakest competing hypotheses', () => {
     let h = createInitialHypotheses();
-    assert.equal(h.population.length, 3);
+    assert.equal(h.population.length, 0);
 
-    // Add 4 candidates to force culling down to maxSize=4
-    for (let i = 1; i <= 4; i += 1) {
+    // Bots invent 6 competing ideas, forcing culling down to maxSize=4
+    for (let i = 1; i <= 6; i += 1) {
       h = evolveHypotheses(h, {
         newCandidate: {
-          title: `Candidate Tool ${i}`,
-          niche: 'DevOps',
-          buyer_pain: 'Manual config validation breaks CI pipelines.',
-          revenue_wedge: '$19 template kit',
-          evidence_score: 50 + i * 10,
+          title: `Bot Invented Idea ${i}`,
+          niche: 'Autonomous',
+          buyer_pain: 'Real buyer pain point discovered live.',
+          revenue_wedge: '$19 digital offer',
+          evidence_score: 40 + i * 9,
         },
         maxSize: 4,
       });
     }
 
     assert.equal(h.population.length, 4);
-    assert.ok(h.culled.length >= 3);
+    assert.ok(h.culled.length >= 2);
     assert.ok(h.population[0].evidence_score >= h.population[3].evidence_score);
   });
 

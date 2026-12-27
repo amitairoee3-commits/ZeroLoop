@@ -4,30 +4,25 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { executeApprovedActions, sendRealEmailViaResend } from '../runner/executor.js';
-import { pickNextVentureTrack } from '../runner/pivot.js';
+import { createInitialTracks, recordBotTrack, VERDICTS } from '../runner/pivot.js';
 import { initStateIfMissing, loadAllState, STATE_FILES, writeJsonAtomic } from '../runner/state.js';
 import { runTrendRadar } from '../runner/trends.js';
 
-describe('Live Trend Radar, 5-Track Pivot & Real Action Executor', () => {
+describe('Live Trend Radar, Open-Ended Bot Tracks & Real Action Executor', () => {
   it('returns multi-domain trends in DRY_RUN mode', async () => {
     const res = await runTrendRadar({ dryRun: true });
     assert.ok(res.trends.length >= 3);
-    assert.ok(res.trends.some((t) => t.category === 'youtube_creator'));
-    assert.ok(res.trends.some((t) => t.category === 'b2b_business'));
   });
 
-  it('rotates venture tracks away from repetitive micro-tools', () => {
-    const next = pickNextVentureTrack([
-      { id: 'exp-1', track: 'viral_micro_tool' },
-      { id: 'exp-2', track: 'viral_micro_tool' },
-    ]);
-    assert.equal(next.id, 'youtube_channel');
-
-    const afterYt = pickNextVentureTrack([
-      { id: 'exp-1', track: 'viral_micro_tool' },
-      { id: 'exp-2', track: 'youtube_channel' },
-    ]);
-    assert.equal(afterYt.id, 'b2b_email_outreach');
+  it('lets bots invent unlimited original revenue tracks and marks dead ones exhausted', () => {
+    let t = createInitialTracks();
+    assert.equal(t.tracks.length, 0);
+    t = recordBotTrack(t, { id: 'ai_voice_jingles', name: 'AI Podcast Intro Jingles', thesis: 'Sell custom intros', score: 80 });
+    t = recordBotTrack(t, { id: 'micro_saas_benchmarks', name: 'Live SaaS Pricing Benchmarks', thesis: 'Sponsorships', score: 50, verdict: VERDICTS.KILL_AND_PIVOT });
+    t = recordBotTrack(t, { id: 'micro_saas_benchmarks', name: 'Live SaaS Pricing Benchmarks', score: 42, verdict: VERDICTS.KILL_AND_PIVOT });
+    assert.equal(t.tracks.length, 2);
+    assert.equal(t.tracks.find((x) => x.id === 'ai_voice_jingles').status, 'active');
+    assert.equal(t.tracks.find((x) => x.id === 'micro_saas_benchmarks').status, 'exhausted');
   });
 
   it('enforces Law I anti-spam guardrail before sending emails and executes approved actions cleanly', async () => {

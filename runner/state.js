@@ -18,6 +18,7 @@ import path from 'node:path';
 import { createInitialPlaybooks, createInitialSkillsIndex } from './evolver.js';
 import { createInitialHypotheses } from './hypotheses.js';
 import { createInitialLedger } from './ledger.js';
+import { createInitialTracks } from './pivot.js';
 import { createDefaultPluginsState } from './plugins.js';
 import {
   createInitialGraveyard,
@@ -50,6 +51,7 @@ export const STATE_FILES = Object.freeze({
   storeSnapshot: 'store_snapshot.json',
   liveTrace: 'live_trace.json',
   trends: 'trends.json',
+  tracks: 'tracks.json',
 });
 
 export function createDefaultWake() {
@@ -297,6 +299,7 @@ export async function initStateIfMissing(repoRoot) {
     [STATE_FILES.storeSnapshot, createDefaultStoreSnapshot()],
     [STATE_FILES.liveTrace, createDefaultLiveTrace()],
     [STATE_FILES.trends, createDefaultTrends()],
+    [STATE_FILES.tracks, createInitialTracks()],
   ];
 
   for (const [filename, value] of jsonSeeds) {
@@ -348,6 +351,7 @@ export async function loadAllState(repoRoot) {
     storeSnapshot,
     liveTrace,
     trends,
+    tracks,
     memory,
     knowledge,
     soul,
@@ -370,6 +374,7 @@ export async function loadAllState(repoRoot) {
     readJsonSafe(path.join(stateDir, STATE_FILES.storeSnapshot), createDefaultStoreSnapshot()),
     readJsonSafe(path.join(stateDir, STATE_FILES.liveTrace), createDefaultLiveTrace()),
     readJsonSafe(path.join(stateDir, STATE_FILES.trends), createDefaultTrends()),
+    readJsonSafe(path.join(stateDir, STATE_FILES.tracks), createInitialTracks()),
     readTextSafe(path.join(stateDir, STATE_FILES.memory), createDefaultMemory()),
     readTextSafe(path.join(stateDir, STATE_FILES.knowledge), createDefaultKnowledge()),
     readTextSafe(path.join(stateDir, STATE_FILES.soul), createInitialSoul()),
@@ -400,6 +405,7 @@ export async function loadAllState(repoRoot) {
     storeSnapshot,
     liveTrace,
     trends,
+    tracks,
     memory,
     knowledge,
     soul,

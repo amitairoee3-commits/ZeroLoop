@@ -426,15 +426,10 @@ function renderIsland() {
   renderLiveRibbon();
 }
 
-function trackBadgeLabel(track) {
-  const map = {
-    youtube_channel: '🎬 YouTube Channel',
-    b2b_email_outreach: '✉️ B2B Email Outreach',
-    gumroad_product: '🏪 Gumroad Product',
-    viral_micro_tool: '⚡ Viral Micro-App',
-    social_distribution: '📣 Growth Funnel',
-  };
-  return map[track] || '';
+function trackBadgeLabel(track, trackName) {
+  const label = String(trackName || track || '').replaceAll('_', ' ').trim();
+  if (!label) return '';
+  return `🧭 ${label.slice(0, 34)}`;
 }
 
 function renderPendingActionsCard() {
@@ -630,7 +625,7 @@ function renderWorkCard(m) {
   const summaryText = String(m.text || '').includes(' — ')
     ? String(m.text).split(' — ').slice(1).join(' — ')
     : m.text;
-  const trackTag = trackBadgeLabel(wc.track);
+  const trackTag = trackBadgeLabel(wc.track, wc.track_name);
 
   const filesHtml = (wc.files || [])
     .map((f) => {

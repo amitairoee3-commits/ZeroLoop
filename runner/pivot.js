@@ -14,49 +14,77 @@ export const VERDICTS = Object.freeze({
   KILL_AND_PIVOT: 'KILL_AND_PIVOT',
 });
 
-export const VENTURE_TRACKS = Object.freeze([
-  {
-    id: 'youtube_channel',
-    name: 'Trending Faceless YouTube / Shorts Channel',
-    description: 'Ride a live spiking Google/YouTube/Reddit trend with a complete viral Shorts/Video production kit (hook, retention script, visual HTML storyboard + thumbnail studio preview, SEO title/tags, and monetization link to Gumroad).',
-  },
-  {
-    id: 'b2b_email_outreach',
-    name: 'Value-First B2B Audit & Personalized Email Outreach',
-    description: 'Target a real small-business or agency pain point, build a genuinely useful free mini-audit/deliverable, and draft personalized value-first emails (with recipient, subject, body) queued for 1-tap Approve & Send via Resend.',
-  },
-  {
-    id: 'gumroad_product',
-    name: 'Trending Gumroad Digital Product Pack',
-    description: 'Build a high-margin digital kit/template/blueprint riding a hot current trend, packaged with ready-to-upload files and sales copy for smartapplystudio.gumroad.com.',
-  },
-  {
-    id: 'viral_micro_tool',
-    name: 'Trend-Surfing Interactive Consumer/Creator Utility',
-    description: 'Build a viral, shareable browser app directly riding a live spiking trend (NO generic calculators or boring developer CSV tools!).',
-  },
-  {
-    id: 'social_distribution',
-    name: 'Multi-Channel Viral Distribution & Conversion Funnel',
-    description: 'Build high-converting landing funnels, lead magnets, and organic community playbooks driving real traffic to our Gumroad products and YouTube channel.',
-  },
-]);
+/**
+ * Open-ended, bot-authored revenue tracks registry (state/tracks.json).
+ * Zero hardcoded business models — the bots invent as many tracks as they want,
+ * track real revenue/attempts on each, and abandon or create new ones freely.
+ */
+export function createInitialTracks() {
+  return {
+    schema_version: 1,
+    updated_at: new Date().toISOString(),
+    tracks: [],
+  };
+}
 
 /**
- * Pick the next venture track to force genuine channel pivoting rather than repeating dev tools.
+ * Record or update a bot-invented revenue track in state/tracks.json.
  */
-export function pickNextVentureTrack(experiments = []) {
-  const recentTracks = experiments
-    .slice(-3)
-    .map((e) => String(e.track || 'viral_micro_tool'));
-  const lastTrack = recentTracks[recentTracks.length - 1] || '';
+export function recordBotTrack(tracksState, {
+  id,
+  name,
+  thesis = '',
+  verdict = null,
+  score = null,
+  revenueUsd = 0,
+  timestamp = new Date().toISOString(),
+}) {
+  const next = structuredClone(tracksState || createInitialTracks());
+  if (!Array.isArray(next.tracks)) next.tracks = [];
 
-  // Prioritize tracks not tried recently (starting with YouTube & B2B Email Outreach!)
-  const untried = VENTURE_TRACKS.find((t) => !recentTracks.includes(t.id));
-  if (untried) return untried;
+  const cleanId = String(id || name || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 48);
+  if (!cleanId) return next;
 
-  const different = VENTURE_TRACKS.find((t) => t.id !== lastTrack);
-  return different || VENTURE_TRACKS[0];
+  let track = next.tracks.find((t) => t.id === cleanId);
+  if (!track) {
+    track = {
+      id: cleanId,
+      name: String(name || cleanId.replaceAll('_', ' ')).trim().slice(0, 80),
+      thesis: String(thesis || '').trim().slice(0, 220),
+      status: 'active',
+      attempts: 0,
+      kills: 0,
+      best_score: 0,
+      verified_revenue_usd: 0,
+      created_at: timestamp,
+      updated_at: timestamp,
+    };
+    next.tracks.push(track);
+  }
+
+  track.attempts = Number(track.attempts || 0) + 1;
+  if (thesis) track.thesis = String(thesis).trim().slice(0, 220);
+  if (Number.isFinite(Number(score)) && Number(score) > Number(track.best_score || 0)) {
+    track.best_score = Number(score);
+  }
+  if (Number(revenueUsd) > 0) {
+    track.verified_revenue_usd = Math.round((Number(track.verified_revenue_usd || 0) + Number(revenueUsd)) * 100) / 100;
+  }
+  if (verdict === VERDICTS.KILL_AND_PIVOT) {
+    track.kills = Number(track.kills || 0) + 1;
+    if (track.kills >= 2 && Number(track.verified_revenue_usd || 0) === 0) {
+      track.status = 'exhausted';
+    }
+  } else {
+    track.status = 'active';
+  }
+  track.updated_at = timestamp;
+  next.updated_at = timestamp;
+  return next;
 }
 
 /**

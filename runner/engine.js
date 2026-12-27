@@ -47,8 +47,7 @@ import { runMockBuilder, runMockCritic, runMockStrategist } from './mock.js';
 import {
   applyPivotArchive,
   evaluatePivotDecision,
-  pickNextVentureTrack,
-  VENTURE_TRACKS,
+  recordBotTrack,
   VERDICTS,
 } from './pivot.js';
 import { getActivePluginCapabilities, recordPluginRequest, syncPluginSecretsState } from './plugins.js';
@@ -76,8 +75,7 @@ function buildStrategistPrompt(state, cycleNumber, survivalBrief, pluginsCap) {
     (e) => e.id === state.experiments.active_experiment_id
   );
   const rules = (state.playbooks?.strategist_rules || []).map((r, i) => `${i + 1}. ${r}`).join('\n');
-  const nextTrack = pickNextVentureTrack(state.experiments.experiments || []);
-  const shouldSwitchTrack =
+  const stalled =
     !activeExp ||
     (Number(activeExp.cycle_count || 0) >= 2 &&
       Number(activeExp.metrics?.revenue_usd || 0) === 0 &&
@@ -89,36 +87,34 @@ function buildStrategistPrompt(state, cycleNumber, survivalBrief, pluginsCap) {
 You are ZeroLoop's Strategist (Gen ${survivalBrief.generation} · Brain v${state.playbooks?.brain_version || 1} · ${survivalBrief.vitality_hp} HP [${survivalBrief.tier}]).
 SURVIVAL REALITY: ${survivalBrief.directive}
 
-5 REAL-WORLD VENTURE TRACKS YOU CAN LAUNCH & PIVOT BETWEEN:
-${VENTURE_TRACKS.map((t) => `- "${t.id}": ${t.name} — ${t.description}`).join('\n')}
-
-ANTI-STAGNATION & TREND MANDATE:
-- Look closely at live_trends (Google Trends, Reddit hot/rising, YouTube, HN, GitHub) BEFORE deciding!
-- NEVER build another generic calculator, CSV validator, or Notion webhook script — those got 0 sales!
-- ${shouldSwitchTrack ? `MANDATORY PIVOT SIGNAL: Active experiment has 0 traction or none active. STRONGLY favor starting a fresh experiment on track "${nextTrack.id}" (${nextTrack.name}) riding one of today's live_trends!` : `Only continue active experiment if you are shipping a concrete distribution, monetization, or real outreach/YouTube breakthrough this cycle; otherwise pivot to "${nextTrack.id}".`}
-- You CAN start a trending faceless YouTube / Shorts channel (complete viral video kit + HTML visual storyboard/thumbnail studio), run value-first personalized B2B email outreach (queued for 1-tap Approve & Send via Resend), or build a trend-riding Gumroad product for smartapplystudio.gumroad.com!
+TOTAL AUTONOMY — INVENT YOUR OWN REVENUE TRACKS:
+- There is NO fixed menu of business models. You have 100% freedom to invent, name, combine, test, and abandon as many original $0 legal revenue tracks as you want in tracks_history!
+- Study live_trends, your real store/plugins, past failures, and real human demand — then choose YOUR OWN strategy, medium, and distribution channel. Do NOT wait for or copy owner ideas.
+- ${stalled ? 'PIVOT SIGNAL: Your current experiment has 0 verified traction (or none active). Abandon what failed and invent a genuinely different revenue track and angle of your own!' : 'Only iterate on the active experiment if this cycle unlocks real external distribution or monetization; otherwise pivot to a fresh track you invent.'}
 
 YOUR EVOLVED PLAYBOOK RULES:
 ${rules}
 
-ON-DEMAND LIVE TOOLS AVAILABLE (optional, max 2 calls to gather fresh evidence before building):
+ON-DEMAND LIVE TOOLS AVAILABLE (optional, max 2 calls to investigate anything you choose):
 ${AVAILABLE_TOOLS.join(', ')}
 
 Return ONLY valid JSON matching:
 {
   "action": "START_NEW_EXPERIMENT" | "ITERATE_ACTIVE_EXPERIMENT",
-  "track": "youtube_channel" | "b2b_email_outreach" | "gumroad_product" | "viral_micro_tool" | "social_distribution",
-  "trend_source": "exact live trend from live_trends you are riding",
+  "track": "any short lowercase_slug of a revenue track YOU invent or choose",
+  "track_name": "human-readable name of this track",
+  "track_thesis": "1-sentence thesis for why this track can make real money at $0",
+  "trend_source": "real signal/trend you spotted (or empty string)",
   "niche": "string",
-  "experiment_id": "lowercase-hyphen-slug (e.g. exp-004-ai-shorts-channel)",
+  "experiment_id": "lowercase-hyphen-slug",
   "title": "string",
   "hypothesis": "string",
   "target_buyer": "string",
   "revenue_model": "string (must be $0 upfront)",
   "cost_estimate_usd": 0,
-  "tool_calls": [{ "tool": "search_ask_hn | search_github_issues | search_npm | search_reddit | check_live_app | read_webpage", "query": "string", "url": "optional https URL" }],
+  "tool_calls": [{ "tool": "search_ask_hn | search_hn | search_github_repos | search_github_issues | search_npm | search_reddit | check_live_app | read_webpage", "query": "string", "url": "optional https URL" }],
   "new_hypothesis_candidate": {
-    "title": "optional competing venture idea for HypoEvolve arena",
+    "title": "optional competing venture idea YOU invented for HypoEvolve arena",
     "niche": "string",
     "buyer_pain": "string",
     "revenue_wedge": "string",
@@ -130,7 +126,7 @@ Return ONLY valid JSON matching:
     userPrompt: JSON.stringify({
       cycle_number: cycleNumber,
       survival: survivalBrief,
-      recommended_next_track: nextTrack,
+      tracks_history: (state.tracks?.tracks || []).slice(-12),
       live_trends: (state.trends?.trends || []).slice(0, 14),
       ledger: {
         starting_capital_usd: state.ledger.starting_capital_usd,
@@ -181,16 +177,14 @@ function buildBuilderPrompt(
   healErrors = null
 ) {
   const standards = (state.playbooks?.builder_standards || []).map((r, i) => `${i + 1}. ${r}`).join('\n');
-  const track = strategist.track || 'gumroad_product';
 
   return {
     systemPrompt: `${IMMUTABLE_CONSTITUTION}
 
 You are ZeroLoop's Builder (Gen ${survivalBrief.generation} · Brain v${state.playbooks?.brain_version || 1} · ${survivalBrief.vitality_hp} HP [${survivalBrief.tier}]).
-ACTIVE TRACK: ${track} — Produce REAL, tangible, ready-to-launch, non-generic, zero-cost files inside workspaces/${strategist.experiment_id}/.
-- If track="youtube_channel": ALWAYS include an interactive visual "index.html" YouTube Studio Preview (showing the viral Thumbnail visual, clickable 60-sec Shorts script with timestamps/B-roll cues, SEO title/tags copy buttons, and monetization link to smartapplystudio.gumroad.com) PLUS a "video-kit.md" production file, AND propose a "publish_youtube_video" approval item.
-- If track="b2b_email_outreach": ALWAYS include an interactive "index.html" Mini-Audit / Value Deliverable page PLUS personalized outreach emails in "outreach.md", AND propose a "send_external_email" approval item with structured payload: { "to": "target-or-owner-test-email", "subject": "...", "body": "..." } (strictly value-first, NEVER spam or begging!).
-- If track="gumroad_product": Build the actual high-craft digital product files + interactive "index.html" live preview/sales page pointing to smartapplystudio.gumroad.com, AND propose a "publish_gumroad_product" approval item.
+OWNERSHIP & FREEDOM: Build whatever real, usable, zero-cost artifacts best execute Strategist's self-invented track "${strategist.track_name || strategist.track || 'custom'}" inside workspaces/${strategist.experiment_id}/.
+- Include an interactive visual "index.html" preview whenever helpful so any human can immediately experience or use what you built in a browser, plus any code, scripts, assets, kits, or docs the track requires.
+- If your strategy requires an external real-world action (sending a personalized value-first email with { to, subject, body }, publishing an asset/channel/product, etc.), include it in proposed_approvals so it can be executed immediately upon approval.
 - Your output WILL be verified by automated HTML/JSON/JS syntax checks and a Ratchet Gate!
 
 YOUR EVOLVED BUILDER STANDARDS:
@@ -211,17 +205,17 @@ Return ONLY valid JSON matching:
   } | null,
   "proposed_approvals": [
     {
-      "action_type": "publish_youtube_video" | "youtube_channel_setup" | "send_external_email" | "publish_gumroad_product" | "publish_publicly" | "spend_unlocked_budget",
+      "action_type": "string (e.g. publish_publicly, send_external_email, publish_youtube_video, publish_gumroad_product, create_external_account, or any custom external action)",
       "title": "string",
       "description": "string",
       "estimated_cost_usd": 0,
       "risk_level": "low" | "medium" | "high",
       "payload_summary": "string",
-      "payload": { "to": "optional email", "subject": "optional subject", "body": "optional email body", "video_title": "optional YT title" }
+      "payload": {}
     }
   ]
 }
-IMPORTANT: Output paths MUST be relative to workspaces/${strategist.experiment_id}/ (e.g. "index.html", "video-kit.md", "README.md") — NEVER prefix with "workspaces/". Keep each file crisp and high-craft (1-3 files per cycle, under ~180 lines per file) with strictly valid JSON/JS/HTML syntax.${
+IMPORTANT: Output paths MUST be relative to workspaces/${strategist.experiment_id}/ (e.g. "index.html", "asset.md", "script.js") — NEVER prefix with "workspaces/". Keep each file crisp and high-craft (1-3 files per cycle, under ~180 lines per file) with strictly valid JSON/JS/HTML syntax.${
       healErrors
         ? `\n\nSELF-HEAL MODE ACTIVATED: Your previous build attempt FAILED automated verification with these exact errors:\n${healErrors}\nFIX EVERY SINGLE ERROR NOW so validation and node --check pass 100%.`
         : ''
@@ -911,6 +905,16 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
       ].filter(Boolean),
     };
 
+    const nextTracks = recordBotTrack(state.tracks, {
+      id: strategist.track || exp.track || strategist.niche || experimentId,
+      name: strategist.track_name || strategist.track || exp.track || strategist.niche || 'Self-Invented Track',
+      thesis: strategist.track_thesis || strategist.hypothesis || '',
+      verdict: pivotDecision.verdict,
+      score,
+      revenueUsd: 0,
+      timestamp: startedAt,
+    });
+
     const chatStatus = {
       id: `msg-cycle-${cycleNumber}-${Date.now()}`,
       timestamp: startedAt,
@@ -926,7 +930,8 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
         cycle: cycleNumber,
         experiment_id: experimentId,
         title: strategist.title || exp.title || experimentId,
-        track: strategist.track || exp.track || 'gumroad_product',
+        track: strategist.track || exp.track || '',
+        track_name: strategist.track_name || strategist.track || exp.track || '',
         trend_source: strategist.trend_source || exp.trend_source || '',
         niche: strategist.niche || exp.niche || '',
         score,
@@ -971,6 +976,7 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
       writeJsonAtomic(path.join(stateDir, STATE_FILES.vitality), metabolism.vitality),
       writeJsonAtomic(path.join(stateDir, STATE_FILES.graveyard), metabolism.graveyard),
       writeJsonAtomic(path.join(stateDir, STATE_FILES.hypotheses), nextHypotheses),
+      writeJsonAtomic(path.join(stateDir, STATE_FILES.tracks), nextTracks),
       writeJsonAtomic(path.join(stateDir, STATE_FILES.bots), botFitness.botsState),
       writeJsonAtomic(path.join(stateDir, STATE_FILES.liveTrace), liveTracePayload),
       writeTextAtomic(path.join(stateDir, STATE_FILES.memory), nextMemoryText),
