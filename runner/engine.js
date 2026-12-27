@@ -37,7 +37,7 @@ import {
   reservePendingSpend,
   validateLedgerInvariant,
 } from './ledger.js';
-import { callLLM, parseJsonFromModel, QuotaExhaustedError } from './llm.js';
+import { callLLMJson, QuotaExhaustedError } from './llm.js';
 import { runMockBuilder, runMockCritic, runMockStrategist } from './mock.js';
 import { applyPivotArchive, evaluatePivotDecision, VERDICTS } from './pivot.js';
 import { getActivePluginCapabilities, recordPluginRequest } from './plugins.js';
@@ -147,7 +147,7 @@ Return ONLY valid JSON matching:
     }
   ]
 }
-IMPORTANT: Output paths MUST be relative to workspaces/${strategist.experiment_id}/ (e.g. "index.html", "workflows/flow.json", "README.md") — NEVER prefix with "workspaces/".`,
+IMPORTANT: Output paths MUST be relative to workspaces/${strategist.experiment_id}/ (e.g. "index.html", "workflows/flow.json", "README.md") — NEVER prefix with "workspaces/". Keep each file focused and concise (1-3 files per cycle, under ~150 lines per file) with properly escaped JSON strings.`,
     userPrompt: JSON.stringify({
       cycle_number: cycleNumber,
       survival: survivalBrief,
@@ -278,9 +278,7 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
     // 4a. Strategist
     const strategist = isDryRun
       ? runMockStrategist(state, cycleNumber)
-      : parseJsonFromModel(
-          await callLLM({ ...buildStrategistPrompt(state, cycleNumber, survivalBrief, pluginsCap), env })
-        );
+      : await callLLMJson({ ...buildStrategistPrompt(state, cycleNumber, survivalBrief, pluginsCap), env });
 
     const experimentId = slugifyId(
       strategist.experiment_id || state.experiments.active_experiment_id || `exp-${cycleNumber}`
@@ -320,12 +318,10 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
     // 4d. Builder
     const builder = isDryRun
       ? runMockBuilder(state, strategist, cycleNumber)
-      : parseJsonFromModel(
-          await callLLM({
-            ...buildBuilderPrompt(state, strategist, cycleNumber, survivalBrief, existingFilesContext),
-            env,
-          })
-        );
+      : await callLLMJson({
+          ...buildBuilderPrompt(state, strategist, cycleNumber, survivalBrief, existingFilesContext),
+          env,
+        });
 
     const files = Array.isArray(builder.files) ? builder.files : [];
     const validation = validateArtifacts(files);
@@ -457,21 +453,19 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
     // 4f. Critic / Auditor
     const critic = isDryRun
       ? runMockCritic({ strategist, builder, validation, cycleNumber, experiment: exp })
-      : parseJsonFromModel(
-          await callLLM({
-            ...buildCriticPrompt(
-              state,
-              strategist,
-              builder,
-              validation,
-              sandboxCheck,
-              exp,
-              cycleNumber,
-              survivalBrief
-            ),
-            env,
-          })
-        );
+      : await callLLMJson({
+          ...buildCriticPrompt(
+            state,
+            strategist,
+            builder,
+            validation,
+            sandboxCheck,
+            exp,
+            cycleNumber,
+            survivalBrief
+          ),
+          env,
+        });
 
     const score = Number(critic.score ?? 0);
 
@@ -686,6 +680,14 @@ export async function runCycle({ repoRoot, env = process.env, dryRun, force = fa
       appendDialogueEntry(repoRoot, dialogueEntry),
       appendChatMessage(repoRoot, chatStatus),
     ];
+
+    // Clear one-shot manual directive once executed so team never gets stuck on old orders
+    if (state.config.manual_directive && String(state.config.manual_directive).trim()) {
+      const nextConfig = structuredClone(state.config);
+      nextConfig.manual_directive = '';
+      nextConfig.updated_at = startedAt;
+      writes.push(writeJsonAtomic(path.join(stateDir, STATE_FILES.config), nextConfig));
+    }
 
     if (metabolism.died && metabolism.autopsy) {
       writes.push(

@@ -157,6 +157,7 @@ export async function callLLM({ systemPrompt, userPrompt, env = process.env, api
         contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
         generationConfig: {
           temperature: 0.4,
+          maxOutputTokens: 8192,
           responseMimeType: 'application/json',
         },
       };
@@ -245,3 +246,29 @@ export async function callLLM({ systemPrompt, userPrompt, env = process.env, api
     throw err;
   }
 }
+
+/**
+ * Call LLM and parse strict JSON, retrying automatically if output JSON is malformed/truncated.
+ */
+export async function callLLMJson({
+  systemPrompt,
+  userPrompt,
+  env = process.env,
+  apiKeyEnv = 'LLM_API_KEY',
+  maxParseRetries = 2,
+}) {
+  let currentPrompt = userPrompt;
+  let lastErr = null;
+  for (let attempt = 0; attempt <= maxParseRetries; attempt += 1) {
+    const raw = await callLLM({ systemPrompt, userPrompt: currentPrompt, env, apiKeyEnv });
+    try {
+      return parseJsonFromModel(raw);
+    } catch (err) {
+      lastErr = err;
+      console.warn(`[llm] Malformed JSON on attempt ${attempt + 1}/${maxParseRetries + 1}: ${err.message}`);
+      currentPrompt = `${userPrompt}\n\nCRITICAL RETRY INSTRUCTION: Your previous response produced invalid JSON (${err.message}). Return ONLY compact, strictly valid JSON with properly escaped quotes and newlines, and keep each generated file concise (under 140 lines) so JSON never truncates.`;
+    }
+  }
+  throw lastErr || new Error('Model failed to produce valid JSON after retries.');
+}
+
