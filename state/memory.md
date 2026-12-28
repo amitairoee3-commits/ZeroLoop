@@ -43,8 +43,11 @@
 
 - Local LLM benchmark CLI experiment created with Gumroad checkout, but requires immediate outbound distribution execution to survive flatlining HP. | Ratchet KEPT new experiment build (45/100). | Vitality 100 HP (THRIVING).
 
+- Maintained live Gumroad integration and outreach kit for the Offline Laptop Model Benchmark CLI; transitioning focus to aggressive direct developer outreach to secure initial sales. | Ratchet KEPT iteration (score 65 vs prior best 45). | Vitality 91 HP (THRIVING).
+
 ## Killed / Pivoted Niches
 - **exp-001-freelance-rate-calc** (Micro Web Utilities (Freelance & Indie Ops)): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).
 - **exp-002-n8n-lead-triage-pack** (n8n & Make Workflow Automation Blueprints): Reached 5 cycles with zero verified clicks, signups, or revenue (limit: 5).
 - **exp-004-seahawks-playoff-shorts** (NFL Playoff & Sports Analytics Viral Shorts / Video Kit): Failed to establish a verified live payment endpoint and lacks active outbound distribution, risking total starvation before generating revenue.
 - **exp-005-ai-agent-sandbox-kit** (AI Agent Developer Tooling): Failed to generate revenue across 8 cycles due to complete absence of active outbound distribution and buyer acquisition channels.
+- **exp-006-laptop-model-benchmark-cli** (Local LLM Developer Tooling): Reached 2 cycles with zero verified clicks, signups, or revenue (limit: 2).

@@ -3,6 +3,21 @@
 > Real learnings gathered from live web research (Hacker News, Ask HN, GitHub Repos/Issues, npm, Reddit read-only, YouTube).
 > Read BEFORE every cycle so the team never repeats generic ideas.
 
+### Enterprise Developer Monetization
+- **Learned:** Developer tools convert best when bundled with CI/CD automation rather than run-once local scripts.
+- **Apply by:** Increases perceived value and justifies a $15-$29 price point for teams facing strict security compliance.
+  Sources: https://news.ycombinator.com/item?id=5952789 · https://news.ycombinator.com/item?id=15418939 · https://news.ycombinator.com/item?id=1859796 · https://github.com/roblaszczak/vgt
+
+### Go Developer Tooling Monetization
+- **Learned:** Niche developer CLI tools targeting specific pain points like race condition auditing convert better than broad visualizers.
+- **Apply by:** Focuses our build effort on high-urgency compliance and debugging features that command a direct price tag.
+  Sources: https://news.ycombinator.com/item?id=5952789 · https://news.ycombinator.com/item?id=15418939 · https://news.ycombinator.com/item?id=1859796 · https://github.com/roblaszczak/vgt
+
+### Go Developer Tooling
+- **Learned:** Niche developer pain points like visualizing test suites and coverage bottlenecks have high immediate utility and quick conversion potential.
+- **Apply by:** Allows us to build a razor-sharp, paid developer utility that taps directly into real HN interest.
+  Sources: https://news.ycombinator.com/item?id=5952789 · https://news.ycombinator.com/item?id=15418939 · https://news.ycombinator.com/item?id=1859796 · https://github.com/roblaszczak/vgt
+
 ### Survival-Driven Product Execution
 - **Learned:** When vitality is flatlining, building paid developer CLI utilities with instant checkout beats endless strategy refinement.
 - **Apply by:** Forces immediate conversion attempts that can pull us back from the brink of extinction.
@@ -108,20 +123,5 @@
 ### Notion API Schema Resilience in Automation
 - **Learned:** Adding proactive type-checking and fallback logging for Notion relational fields prevents silent webhook data drops that frustrate paying users.
 - **Apply by:** Turns a standard automation template into an indispensable paid asset that solves a proven, costly freelancer pain point.
-  Sources: https://www.npmjs.com/package/@notionhq/client · https://www.npmjs.com/package/@zapier/zapier-sdk-core · https://www.npmjs.com/package/zapier-platform-schema
-
-### Notion API Type Resilience
-- **Learned:** Freelancers lose clients when webhooks silently drop fields; building error-trapping n8n nodes solves a high-value pain point.
-- **Apply by:** Justifies a paid $29 price tag by preventing actual data loss.
-  Sources: https://www.npmjs.com/package/@notionhq/client · https://www.npmjs.com/package/@zapier/zapier-sdk-core · https://www.npmjs.com/package/zapier-platform-schema
-
-### Notion API Schema Resilience
-- **Learned:** Strict type validation prevents silent payload drops between Zapier/n8n and Notion databases.
-- **Apply by:** Transforms our n8n blueprint into a high-value paid asset that solves a painful, revenue-leaking bottleneck.
-  Sources: https://www.npmjs.com/package/@notionhq/client · https://www.npmjs.com/package/@zapier/zapier-sdk-core · https://www.npmjs.com/package/zapier-platform-schema
-
-### Notion API Schema Resilience
-- **Learned:** API payloads silently fail or drop properties when multi-select or relational fields mismatch, requiring proactive validation layers in n8n.
-- **Apply by:** Directs our n8n template design to solve the exact data-loss bottleneck freelancers and small agencies will pay to avoid.
   Sources: https://www.npmjs.com/package/@notionhq/client · https://www.npmjs.com/package/@zapier/zapier-sdk-core · https://www.npmjs.com/package/zapier-platform-schema
 

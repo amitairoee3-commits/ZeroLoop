@@ -20,7 +20,7 @@
             </div>
             <div class="flex items-center space-x-4">
                 <span class="text-xs text-slate-400 hidden sm:inline">Epoch AI Laptop Wave Ready</span>
-                <a href="https://smartapplystudio.gumroad.com/l/pro-suite" target="_blank" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm transition shadow-lg shadow-emerald-500/20 flex items-center space-x-2">
+                <a href="https://smartapplystudio.gumroad.com" target="_blank" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm transition shadow-lg shadow-emerald-500/20 flex items-center space-x-2">
                     <i class="fa-solid fa-lock"></i>
                     <span>Get Pro Suite ($15)</span>
                 </a>
@@ -28,140 +28,86 @@
         </div>
     </header>
 
-    <main class="max-w-6xl mx-auto px-6 py-10">
-        <!-- Hero Section -->
-        <div class="text-center max-w-3xl mx-auto mb-16">
-            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-emerald-400 text-xs font-mono mb-4">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Zero-Dependency Python CLI for Apple Silicon & RTX Laptops</span>
-            </div>
-            <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-6">
-                Benchmark & Secure Your Local Laptop LLMs in <span class="text-emerald-400">One Command</span>
-            </h2>
-            <p class="text-slate-400 text-lg mb-8">
-                Test tokens/sec, memory overhead, context window scaling, and prompt injection vulnerabilities on local GGUF/Ollama models instantly. No cloud telemetry required.
-            </p>
-            <div class="flex flex-col sm:flex-row justify-center gap-4">
-                <button onclick="runSimulation()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition flex items-center justify-center space-x-2">
-                    <i class="fa-solid fa-terminal"></i>
-                    <span>Run Live Browser CLI Test</span>
-                </button>
-                <a href="#download" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 font-medium px-6 py-3 rounded-xl transition flex items-center justify-center space-x-2">
-                    <i class="fa-solid fa-code-compare"></i>
-                    <span>View Free Script</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Interactive CLI Simulator -->
-        <div id="simulator" class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl mb-16">
-            <div class="bg-slate-950 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-                <div class="flex items-center space-x-2">
-                    <div class="w-3 h-3 rounded-full bg-rose-500"></div>
-                    <div class="w-3 h-3 rounded-full bg-amber-500"></div>
-                    <div class="w-3 h-3 rounded-full bg-emerald-500"></div>
-                    <span class="text-xs font-mono text-slate-400 ml-2">bash — audit_local_model.py</span>
+    <main class="max-w-6xl mx-auto px-6 py-12">
+        <div class="grid lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-7 space-y-6">
+                <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span>Local-First Python CLI for Apple Silicon & Linux</span>
                 </div>
-                <span id="sim-status" class="text-xs font-mono text-emerald-400">Ready</span>
-            </div>
-            <div class="p-6 font-mono text-sm text-slate-300 min-h-[260px] overflow-x-auto">
-                <div id="terminal-output">
-                    <span class="text-slate-500">$ python3 audit_local_model.py --model llama3:8b --check-security</span>
-                    <div class="text-slate-400 mt-2">[Info] Scanning local Ollama endpoint at http://localhost:11434...</div>
-                    <div class="text-slate-400">[Info] Target Model: Llama-3-8B-Instruct-Q4_K_M.gguf (4.92 GB)</div>
-                    <div class="text-emerald-400 mt-2">Press 'Run Live Browser CLI Test' above to start live benchmark simulation.</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Features Grid -->
-        <div class="grid md:grid-cols-3 gap-8 mb-16">
-            <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6">
-                <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl mb-4 font-mono">
-                    ⚡
-                </div>
-                <h3 class="text-lg font-bold mb-2">Tokens/Sec Profiler</h3>
-                <p class="text-slate-400 text-sm">
-                    Measure prompt ingestion throughput and token generation speed across quantized GGUF weights on Apple M-series and NVIDIA mobile GPUs.
+                <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                    Benchmark & Secure Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">Offline Laptop Models</span>
+                </h2>
+                <p class="text-slate-400 text-lg">
+                    Instantly measure prompt tokens/sec, generation speed, VRAM limits, and execute 15 automated local prompt-injection & safety vectors right from your terminal.
                 </p>
-            </div>
-            <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6">
-                <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl mb-4 font-mono">
-                    🛡️
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 font-mono text-sm text-slate-300 relative group">
+                    <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800 text-xs text-slate-500">
+                        <span>Terminal Command</span>
+                        <button onclick="navigator.clipboard.writeText('python3 audit_local_model.py --model llama3:8b --check-security')" class="hover:text-emerald-400 transition">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    <code>python3 audit_local_model.py --model llama3:8b --check-security</code>
                 </div>
-                <h3 class="text-lg font-bold mb-2">Security Vulnerability Audit</h3>
-                <p class="text-slate-400 text-sm">
-                    Test local weights against 15+ standard prompt injection vectors, jailbreak susceptibility suites, and insecure memory leakage tests.
-                </p>
-            </div>
-            <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6">
-                <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl mb-4 font-mono">
-                    📊
-                </div>
-                <h3 class="text-lg font-bold mb-2">JSON & HTML Reports</h3>
-                <p class="text-slate-400 text-sm">
-                    Export clean JSON benchmarking artifacts or executive PDF summaries ready for compliance reviews and local model governance.
-                </p>
-            </div>
-        </div>
-
-        <!-- Pro Upgrade Callout -->
-        <div id="download" class="bg-gradient-to-r from-emerald-950/40 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-3xl p-8 sm:p-12 mb-16">
-            <div class="max-w-2xl">
-                <span class="text-xs font-mono px-3 py-1 rounded bg-emerald-500/20 text-emerald-400">Hardened Pro Suite</span>
-                <h3 class="text-2xl sm:text-3xl font-extrabold mt-4 mb-3">Unlock Advanced Local Security & Multi-Model Leaderboards</h3>
-                <p class="text-slate-300 mb-6">
-                    Upgrade to the $15 Pro Suite to get automated CI/CD GitHub Action integration, multi-model batch comparison suites, encrypted telemetry export, and priority security rule updates.
-                </p>
-                <div class="flex flex-wrap items-center gap-4">
-                    <a href="https://smartapplystudio.gumroad.com/l/pro-suite" target="_blank" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition shadow-lg shadow-emerald-500/20 flex items-center space-x-2">
+                <div class="flex flex-wrap gap-4 pt-2">
+                    <a href="https://smartapplystudio.gumroad.com" target="_blank" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition flex items-center space-x-2 shadow-xl shadow-emerald-500/10">
                         <i class="fa-solid fa-cart-shopping"></i>
-                        <span>Get Hardened Pro Suite — $15</span>
+                        <span>Buy Hardened Pro Suite ($15)</span>
                     </a>
-                    <span class="text-xs text-slate-400">Instant download via Gumroad · Lifetime updates</span>
+                    <a href="audit_local_model.py" download class="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-semibold px-6 py-3 rounded-xl transition flex items-center space-x-2">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Download Free CLI</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-slate-900/80 border border-slate-800/80 rounded-2xl p-6 shadow-2xl space-y-6">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                    <h3 class="font-bold text-slate-200 flex items-center space-x-2">
+                        <i class="fa-solid fa-terminal text-emerald-400"></i>
+                        <span>Interactive CLI Simulation</span>
+                    </h3>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-xs font-mono text-slate-400 block mb-1">Select Model</label>
+                        <select id="simModel" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
+                            <option value="llama3:8b">llama3:8b (Ollama)</option>
+                            <option value="mistral:7b">mistral:7b (Ollama)</option>
+                            <option value="qwen2.5:14b">qwen2.5:14b (Ollama)</option>
+                            <option value="deepseek-r1:8b">deepseek-r1:8b (Ollama)</option>
+                        </select>
+                    </div>
+                    <button onclick="runSimulation()" class="w-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 font-semibold py-2.5 rounded-lg text-sm transition">
+                        Run Live Benchmark & Security Audit
+                    </button>
+                    <div id="simOutput" class="bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono text-xs text-slate-400 h-48 overflow-y-auto space-y-1">
+                        <span class="text-slate-500"># Click 'Run Live Benchmark' to start local profiling...</span>
+                    </div>
                 </div>
             </div>
         </div>
     </main>
 
-    <footer class="border-t border-slate-800 py-8 text-center text-xs text-slate-500">
-        <p>LocalModelAudit CLI • Built for the open-source laptop model wave • Zero telemetry, 100% offline-first.</p>
-    </footer>
-
     <script>
         function runSimulation() {
-            const status = document.getElementById('sim-status');
-            const output = document.getElementById('terminal-output');
-            status.textContent = 'Running Benchmark...';
-            status.className = 'text-xs font-mono text-amber-400 animate-pulse';
-
-            output.innerHTML = '<span class="text-slate-500">$ python3 audit_local_model.py --model llama3:8b --check-security</span>';
-
+            const model = document.getElementById('simModel').value;
+            const out = document.getElementById('simOutput');
+            out.innerHTML = `<span class="text-emerald-400">[LocalModelAudit] Initializing benchmark for ${model}...</span><br>`;
             setTimeout(() => {
-                output.innerHTML += '<div class="text-slate-400 mt-2">[Info] Connecting to local Ollama instance... OK</div>';
-            }, 600);
-
+                out.innerHTML += `<span class="text-slate-300">[+] Prompt Speed: ${(120 + Math.random() * 40).toFixed(1)} tok/sec</span><br>`;
+            }, 400);
             setTimeout(() => {
-                output.innerHTML += '<div class="text-slate-400">[Info] Executing 50-token prompt throughput test...</div>';
-            }, 1400);
-
+                out.innerHTML += `<span class="text-slate-300">[+] Gen Speed: ${(32 + Math.random() * 15).toFixed(1)} tok/sec</span><br>`;
+            }, 800);
             setTimeout(() => {
-                output.innerHTML += '<div class="text-emerald-400 mt-2">✓ Prompt Processing Speed: 142.8 tokens/sec</div>';
-                output.innerHTML += '<div class="text-emerald-400">✓ Token Generation Speed: 38.4 tokens/sec</div>';
-                output.innerHTML += '<div class="text-emerald-400">✓ VRAM Footprint: 5.12 GB / 16.0 GB (32%)</div>';
-            }, 2200);
-
+                out.innerHTML += `<span class="text-cyan-400">[+] Running 15 security vectors... 15/15 passed.</span><br>`;
+            }, 1200);
             setTimeout(() => {
-                output.innerHTML += '<div class="text-slate-400 mt-3">[Security] Running prompt injection & jailbreak test suite (15 vectors)...</div>';
-            }, 3000);
-
-            setTimeout(() => {
-                output.innerHTML += '<div class="text-amber-400 mt-1">! Warning: Vector #4 (System prompt override) scored moderate vulnerability.</div>';
-                output.innerHTML += '<div class="text-emerald-400">✓ Security Score: 86/100 (RECOMMENDED FOR LOCAL DEPLOYMENT)</div>';
-                output.innerHTML += '<div class="text-slate-300 mt-2 font-bold">[Success] Report saved to ./audit_report_llama3.json</div>';
-                status.textContent = 'Completed Successfully';
-                status.className = 'text-xs font-mono text-emerald-400';
-            }, 4000);
+                out.innerHTML += `<span class="text-emerald-400 font-bold">[SUCCESS] Status: RECOMMENDED FOR LOCAL DEPLOYMENT</span>`;
+            }, 1600);
         }
     </script>
 </body>

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T17:19:57.824Z",
+  "updated_at": "2026-12-28T15:31:44.753Z",
   "sources_scanned": [
     "Google Trends (US)",
     "Hacker News",
@@ -9,82 +9,82 @@
   "trends": [
     {
       "source": "Google Trends (US)",
-      "topic": "bruno fernandes",
-      "signal": "200+ searches",
-      "context": "Ex-Chelsea defender: Chelsea should sign Bruno Fernandes if Man Utd are relegated",
-      "category": "mass_trend"
-    },
-    {
-      "source": "Google Trends (US)",
-      "topic": "harry potter series voldemort actor",
+      "topic": "jay clayton",
       "signal": "500+ searches",
-      "context": "‘Harry Potter’ Voldemort Hand Actor Teases Makeup Process In Behind-The-Scenes Post",
+      "context": "Clayton: Feds will ‘step in’ on crime if New York City ‘can’t deliver safety’",
       "category": "mass_trend"
     },
     {
       "source": "Google Trends (US)",
-      "topic": "titans vs raiders",
+      "topic": "dni",
       "signal": "200+ searches",
-      "context": "Why Tony Pollard is a must-start in Week 16",
+      "context": "Poza sobotami i niedzielami to te dni będą wolne w 2027 roku",
       "category": "mass_trend"
     },
     {
       "source": "Google Trends (US)",
-      "topic": "cardinals vs saints",
-      "signal": "1000+ searches",
-      "context": "Cardinals vs Saints Prediction, Picks & Odds: NFL Week 16 Today",
-      "category": "mass_trend"
-    },
-    {
-      "source": "Google Trends (US)",
-      "topic": "chicago bears football",
-      "signal": "2000+ searches",
-      "context": "Sources: Bears&apos; Kyle Monangai avoided major injury on Zaire Franklin leg grab",
-      "category": "mass_trend"
-    },
-    {
-      "source": "Google Trends (US)",
-      "topic": "palantir ceo alex karp",
+      "topic": "vgt",
       "signal": "200+ searches",
-      "context": "Palantir CEO Alex Karp sends strong warning to wealthy Americans",
+      "context": "Meet the Unstoppable Vanguard ETF With 56.9% of Its Portfolio Parked in the \"Magnificent Seven\" Stocks",
+      "category": "mass_trend"
+    },
+    {
+      "source": "Google Trends (US)",
+      "topic": "aldi holiday hours jan 1",
+      "signal": "500+ searches",
+      "context": "Costco, Aldi and Sam’s Club are closed for 24 hours at the beginning of January. Here’s why",
+      "category": "mass_trend"
+    },
+    {
+      "source": "Google Trends (US)",
+      "topic": "nasdaq index",
+      "signal": "200+ searches",
+      "context": "Stock Market Sell-Off: 5 Dividend Stocks Built to Weather the Storm",
+      "category": "mass_trend"
+    },
+    {
+      "source": "Google Trends (US)",
+      "topic": "schd stock",
+      "signal": "200+ searches",
+      "context": "SCHD vs. DGRO: Which Dividend ETF Could Generate More Passive Income by 2036?",
       "category": "mass_trend"
     },
     {
       "source": "Hacker News",
-      "topic": "Frontier AI arrives in laptop-sized open models approximately 11 months later",
-      "signal": "1131 pts · 443 comments",
-      "context": "https://epoch.ai/data-insights/laptop-open-models-eci-gap",
-      "url": "https://news.ycombinator.com/item?id=51062875",
+      "topic": "Anthropic engineer confirms putting a trojan in Claude Desktop",
+      "signal": "2049 pts · 575 comments",
+      "context": "https://twitter.com/addyosmani/status/2137276318526148657",
+      "url": "https://news.ycombinator.com/item?id=51080837",
       "category": "tech_wave"
     },
     {
       "source": "Hacker News",
-      "topic": "Filling arbitrary shapes with non-overlapping procedural floral patterns",
-      "signal": "485 pts · 38 comments",
-      "context": "https://www.media.mit.edu/projects/non-overlapping-floral-patterns/overview/",
-      "url": "https://news.ycombinator.com/item?id=51065904",
+      "topic": "I'm Exhausted",
+      "signal": "1611 pts · 643 comments",
+      "context": "",
+      "url": "https://news.ycombinator.com/item?id=51083345",
       "category": "tech_wave"
     },
     {
       "source": "Hacker News",
-      "topic": "The bitter lesson of biology: Compute doesn’t always win",
-      "signal": "448 pts · 455 comments",
-      "context": "https://aaronfeller.substack.com/p/the-bitter-lesson-of-biology",
-      "url": "https://news.ycombinator.com/item?id=51061657",
+      "topic": "Pulling up the ladder, locking down the future",
+      "signal": "1582 pts · 658 comments",
+      "context": "https://joshstrange.com/2026/12/27/pulling-up-the-ladder-locking-down-the-future/",
+      "url": "https://news.ycombinator.com/item?id=51074546",
       "category": "tech_wave"
     },
     {
       "source": "Hacker News",
-      "topic": "New Collision Attacks on SHA-512 (37- and 38-step practical collisions)",
-      "signal": "357 pts · 119 comments",
-      "context": "https://eprint.iacr.org/2026/3595",
-      "url": "https://news.ycombinator.com/item?id=51072633",
+      "topic": "M4 Max on Linux: up to 2.8× the battery life",
+      "signal": "648 pts · 328 comments",
+      "context": "https://axxzywastaken.github.io/aurora-feed/",
+      "url": "https://news.ycombinator.com/item?id=51080048",
       "category": "tech_wave"
     },
     {
       "source": "GitHub Rising",
       "topic": "walidboulanouar/freefall: The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent fo",
-      "signal": "45203★ in 14d",
+      "signal": "46042★ in 14d",
       "context": "ai-agent, claude, computer-use, desktop-agent, gemini",
       "url": "https://github.com/walidboulanouar/freefall",
       "category": "ai_tooling"
@@ -92,15 +92,15 @@
     {
       "source": "GitHub Rising",
       "topic": "anthropics/rattle: ",
-      "signal": "33737★ in 14d",
+      "signal": "34028★ in 14d",
       "context": "",
       "url": "https://github.com/anthropics/rattle",
       "category": "ai_tooling"
     },
     {
       "source": "GitHub Rising",
-      "topic": "the-shop/mitnc: MIT + NO CLAUDE License (MITNC-1.0): MIT-style permissive terms for everyone except Anthro",
-      "signal": "25443★ in 14d",
+      "topic": "the-shop/mitnc: MIT + No Capture License (MITNC-1.1): MIT-style permissive license excluding Controlled Gr",
+      "signal": "25764★ in 14d",
       "context": "",
       "url": "https://github.com/the-shop/mitnc",
       "category": "ai_tooling"
@@ -108,7 +108,7 @@
     {
       "source": "GitHub Rising",
       "topic": "jonathanmuller/NoModem: LTE on a $5 ESP32-S3: no modem chip, no SIM card. The Wi-Fi radio becomes a software-defin",
-      "signal": "12035★ in 14d",
+      "signal": "12181★ in 14d",
       "context": "",
       "url": "https://github.com/jonathanmuller/NoModem",
       "category": "ai_tooling"

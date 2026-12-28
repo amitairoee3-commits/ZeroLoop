@@ -1,13 +1,13 @@
 {
   "status": "completed",
-  "cycle_number": 16,
+  "cycle_number": 17,
   "experiment_id": "exp-006-laptop-model-benchmark-cli",
-  "experiment_title": "Offline Laptop Model Benchmark & Security Auditor CLI",
+  "experiment_title": "Offline Laptop Model Benchmark & Security Auditor CLI (Active Distribution & Monetization)",
   "phase": "completed",
   "actor": "ZeroLoop Team",
-  "detail": "OPTIMIZE (45/100) · 2 file(s) · Brain v10",
-  "started_at": "2026-12-27T17:20:07.551Z",
-  "updated_at": "2026-12-27T17:20:56.005Z",
+  "detail": "KILL_AND_PIVOT (65/100) · 2 file(s) · Brain v11",
+  "started_at": "2026-12-28T15:31:54.686Z",
+  "updated_at": "2026-12-28T15:32:22.932Z",
   "steps": [
     {
       "phase": "store_sync",
@@ -16,7 +16,7 @@
     },
     {
       "phase": "strategist",
-      "label": "Strategy: Offline Laptop Model Benchmark & Security Auditor CLI (1 live tool call)",
+      "label": "Strategy: Offline Laptop Model Benchmark & Security Auditor CLI (Active Distribution & Monetization) (1 live tool call)",
       "ok": true
     },
     {
@@ -26,12 +26,12 @@
     },
     {
       "phase": "critic",
-      "label": "Audit 45/100 · OPTIMIZE",
+      "label": "Audit 65/100 · KILL_AND_PIVOT",
       "ok": true
     },
     {
       "phase": "evolver",
-      "label": "Brain v10",
+      "label": "Brain v11",
       "ok": true
     }
   ]

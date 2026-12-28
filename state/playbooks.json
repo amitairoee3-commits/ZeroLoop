@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "brain_version": 10,
-  "updated_at": "2026-12-27T17:20:51.872Z",
+  "brain_version": 11,
+  "updated_at": "2026-12-28T15:32:13.134Z",
   "strategist_rules": [
-    "Every product proposal must now include a specific outbound distribution wedge (where the exact target buyer hangs out and how to reach them without spam) before build approval.",
     "Every distribution playbook must define exact direct-outbound targets (e.g. specific open-source maintainers or Slack communities) with non-spammy value hooks.",
     "Every product proposal must incorporate an immediate transaction or checkout integration point (e.g. Gumroad/Stripe link) rather than placeholder distribution notes, eliminating passive gaps.",
     "Every product proposal must specify the exact distribution wedge and include a pre-written outreach script for a targeted community or direct buyer.",
     "Every product proposal must specify the exact checkout/payment integration link (e.g. live Gumroad or Stripe test/live mode link) before build approval to guarantee monetization readiness.",
     "Every product proposal must target a concrete developer/operator workflow pain point with an immediate browser-based utility or CLI tool, completely abandoning content/media kits.",
     "Every product proposal must define an aggressive, active direct-outbound distribution sequence (e.g., specific developer forums, GitHub discussions, or direct operator outreach) executed immediately upon build completion",
-    "Every cycle starting a new build must allocate 50% of its execution steps to active distribution, direct outreach, and user acquisition rather than code enhancements."
+    "Every cycle starting a new build must allocate 50% of its execution steps to active distribution, direct outreach, and user acquisition rather than code enhancements.",
+    "Every build cycle must conclude with a verified outbound transmission log (e.g., specific issues targeted, pull requests opened, or direct developer messages sent) to prevent zero-touch distribution failures."
   ],
   "builder_standards": [
     "ALWAYS read existing workspace files first and make surgical, compounding upgrades — never discard working features accidentally.",
@@ -23,22 +23,22 @@
     "Every web tool must be delivered as a single zero-dependency HTML file containing embedded functional JavaScript and an active Stripe/Gumroad payment link directly in the primary UI."
   ],
   "critic_rubric": [
-    "Instantly dock score below 60 if distribution assets rely solely on passive waiting rather than concrete outbound execution steps.",
     "Instantly fail any build to score < 50 if it lacks an explicit, functional payment or download acquisition endpoint.",
     "Instantly fail any build to score < 50 if the payment integration link or checkout endpoint is a placeholder or missing.",
     "Instantly fail any build scoring < 50 if the product relies on content creation, social media algorithms, or passive discovery instead of direct utility.",
     "Instantly fail any build scoring < 50 if it lacks an explicit, executed direct-outbound distribution plan or relies solely on passive repository hosting.",
-    "Instantly fail any build scoring < 50 if it lacks proof of outbound distribution activity or direct buyer contact attempts."
+    "Instantly fail any build scoring < 50 if it lacks proof of outbound distribution activity or direct buyer contact attempts.",
+    "Instantly dock score below 60 if the execution phase omits a concrete log of outbound developer contact or direct community engagement."
   ],
   "research_focus": [
-    "B2B buyer acquisition channels with zero ad spend for developer productivity tools",
     "B2B SaaS founders looking for custom n8n lead enrichment pipelines",
     "Stripe and Gumroad frictionless micro-digital product checkout mechanisms for dev toolkits",
     "Direct developer outreach strategies for open-source micro-tool creators",
     "Stripe Checkout links setup and frictionless digital product delivery mechanisms for single-file web utilities",
     "Ask HN developer workflow automation pain points and open source CLI utilities",
     "High-conversion direct developer outreach channels with zero ad spend",
-    "Direct developer community distribution tactics without getting banned for spam"
+    "Direct developer community distribution tactics without getting banned for spam",
+    "High-response rate GitHub PR and issue contribution workflows for dev tools"
   ],
   "evolution_log": [
     {
@@ -103,6 +103,13 @@
       "generation": 2,
       "cycle": 16,
       "reason": "The autopsy of Gen 1 explicitly cited starvation due to building software without execution of direct outbound distribution. We must enforce active distribution channels to survive."
+    },
+    {
+      "version": 11,
+      "timestamp": "2026-12-28T15:32:13.134Z",
+      "generation": 2,
+      "cycle": 17,
+      "reason": "The previous cycle proved that having an outreach script is insufficient if active execution and logging do not occur. Adding a mandatory outbound transmission log rule forces immediate conversion fro"
     }
   ]
 }

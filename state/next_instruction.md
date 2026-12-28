@@ -1,1 +1,1 @@
-Execute aggressive direct-outbound distribution: generate outreach messages targeting active open-source AI developers on GitHub issues/Discussions and Hacker News comment threads discussing local laptop models, driving them directly to the Gumroad checkout link. Verify deployment of index.html and audit_local_model.py.
+Execute direct outbound distribution using outreach_kit.py by identifying 10 high-relevance open-source local LLM GitHub repositories or issues, posting value-first benchmark insights, and tracking click-through conversion to the live Gumroad store.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T17:20:07.302Z",
+  "updated_at": "2026-12-28T15:31:54.437Z",
   "entries": [
     {
       "id": "learn-1798328359348-1",
@@ -381,6 +381,45 @@
         "https://github.com/cmgfender/factrack/issues/440",
         "https://github.com/cmgfender/factrack/issues/436",
         "https://www.npmjs.com/package/xpath"
+      ]
+    },
+    {
+      "id": "learn-1798471907754-34",
+      "timestamp": "2026-12-28T15:31:47.754Z",
+      "topic": "Go Developer Tooling",
+      "takeaway": "Niche developer pain points like visualizing test suites and coverage bottlenecks have high immediate utility and quick conversion potential.",
+      "how_it_helps": "Allows us to build a razor-sharp, paid developer utility that taps directly into real HN interest.",
+      "sources": [
+        "https://news.ycombinator.com/item?id=5952789",
+        "https://news.ycombinator.com/item?id=15418939",
+        "https://news.ycombinator.com/item?id=1859796",
+        "https://github.com/roblaszczak/vgt"
+      ]
+    },
+    {
+      "id": "learn-1798471912182-35",
+      "timestamp": "2026-12-28T15:31:52.182Z",
+      "topic": "Go Developer Tooling Monetization",
+      "takeaway": "Niche developer CLI tools targeting specific pain points like race condition auditing convert better than broad visualizers.",
+      "how_it_helps": "Focuses our build effort on high-urgency compliance and debugging features that command a direct price tag.",
+      "sources": [
+        "https://news.ycombinator.com/item?id=5952789",
+        "https://news.ycombinator.com/item?id=15418939",
+        "https://news.ycombinator.com/item?id=1859796",
+        "https://github.com/roblaszczak/vgt"
+      ]
+    },
+    {
+      "id": "learn-1798471914437-36",
+      "timestamp": "2026-12-28T15:31:54.437Z",
+      "topic": "Enterprise Developer Monetization",
+      "takeaway": "Developer tools convert best when bundled with CI/CD automation rather than run-once local scripts.",
+      "how_it_helps": "Increases perceived value and justifies a $15-$29 price point for teams facing strict security compliance.",
+      "sources": [
+        "https://news.ycombinator.com/item?id=5952789",
+        "https://news.ycombinator.com/item?id=15418939",
+        "https://news.ycombinator.com/item?id=1859796",
+        "https://github.com/roblaszczak/vgt"
       ]
     }
   ]
