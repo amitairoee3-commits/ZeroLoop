@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28T05:19:27.518Z",
+  "updated_at": "2026-12-28T15:31:31.021Z",
   "items": [
     {
       "id": "apr-1-1",
@@ -186,7 +186,7 @@
       "risk_level": "low",
       "status": "approved",
       "approved_by": "owner_phone",
-      "decided_at": "2026-12-28T05:19:27.518Z",
+      "decided_at": "2026-12-28T15:31:31.021Z",
       "executed_at": "2026-12-27T17:43:45.747Z",
       "execution_status": "executed",
       "execution_note": "✅ Approved action logged & marked ready: Publish Hardened Pro Suite ($15) on Gumroad"
